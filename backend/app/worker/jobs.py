@@ -1,0 +1,104 @@
+"""Background jobs — tech spec, `worker` service: "Fon ishlari: AI
+import, tushuntirishlar, median vaqtlar, ball hisoblash, bot xabarlari."
+Score calculation stays synchronous in the attempt-submit request (the
+student is waiting on that response), everything else here runs off the
+Arq queue via `app.worker.queue.enqueue`.
+
+Every job is a plain `async def job(ctx, ...)` function, which is the
+Arq calling convention (`ctx` is Arq's per-job context dict) — that also
+makes each one directly callable/testable without a running worker.
+"""
+
+import logging
+import statistics
+
+from sqlalchemy import select
+
+from app.core.database import AsyncSessionLocal
+from app.models.attempt import Answer
+from app.models.test import Question
+
+logger = logging.getLogger("upscore.worker")
+
+MEDIAN_MIN_SAMPLES = 20  # tech spec: "Kamida 20 ta urinish yig'ilguncha bo'lim me'yori ishlatiladi"
+
+
+async def generate_explanation(ctx, question_id: str) -> bool:
+    """Tech spec: "tasdiqlangan savollar uchun o'zbekcha tushuntirish
+    Batch API orqali fon rejimida yoziladi". Runs after an AI-import
+    confirm, one job per newly created question.
+    """
+    from app.services.ai_import.ai_client import get_ai_client
+
+    async with AsyncSessionLocal() as db:
+        question = await db.get(Question, question_id)
+        if question is None:
+            return False
+
+        client = get_ai_client()
+        explanation = await client.generate_explanation(
+            {
+                "prompt": question.prompt,
+                "options": question.options,
+                "answer": question.answer,
+                "type": question.type,
+            }
+        )
+        question.explanation_uz = explanation
+        await db.commit()
+    return True
+
+
+async def recompute_median_times(ctx) -> int:
+    """Tech spec: "Median kechasi bir marta qayta hisoblanadi va
+    questions.median_time_ms ga yoziladi" — median of `time_spent_ms`
+    across students who answered that question *correctly*, skipped
+    until enough samples exist (section defaults from tech spec apply
+    until then: R&W ≈71s, Math ≈95s — enforced at the call site, not
+    stored here).
+    """
+    updated = 0
+    async with AsyncSessionLocal() as db:
+        result = await db.execute(select(Question))
+        questions = result.scalars().all()
+
+        for question in questions:
+            answers_result = await db.execute(
+                select(Answer).where(Answer.question_id == question.id)
+            )
+            correct_times = [
+                a.time_spent_ms
+                for a in answers_result.scalars().all()
+                if a.value == question.answer and a.time_spent_ms > 0
+            ]
+            if len(correct_times) < MEDIAN_MIN_SAMPLES:
+                continue
+            question.median_time_ms = int(statistics.median(correct_times))
+            updated += 1
+
+        await db.commit()
+
+    logger.info("recompute_median_times: %s savol yangilandi", updated)
+    return updated
+
+
+async def notify_telegram(ctx, telegram_chat_id: str, text: str) -> bool:
+    """Tech spec: worker's "bot xabarlari" job — e.g. streak reminders,
+    result-ready notifications. Not wired to a scheduler yet; available
+    for `enqueue("notify_telegram", chat_id, text)` calls.
+    """
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    if not settings.telegram_bot_token:
+        logger.warning("notify_telegram: TELEGRAM_BOT_TOKEN yo'q, xabar yuborilmadi")
+        return False
+
+    from aiogram import Bot
+
+    bot = Bot(token=settings.telegram_bot_token)
+    try:
+        await bot.send_message(chat_id=telegram_chat_id, text=text)
+        return True
+    finally:
+        await bot.session.close()

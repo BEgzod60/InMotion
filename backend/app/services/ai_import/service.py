@@ -1,0 +1,174 @@
+"""Orchestrates the AI-import pipeline end to end — tech spec "Oqim":
+
+1. Yuklash — file hash computed; a re-upload of the same bytes returns
+   the cached `QuestionImport` instead of re-parsing.
+2. Lokal parsing (AI'siz) — `parsing.extract_lines`.
+3. Qoidaga asoslangan ajratish (AI'siz) — `extraction.split_blocks` +
+   `extraction.extract_question`.
+4. AI bilan tuzish — only for blocks the rule pass couldn't finish
+   (`extraction.needs_ai_assist`), via the pluggable `AIClient`.
+5. Avtomatik tekshiruv — `validation.validate_draft`; failures flag the
+   draft instead of blocking the upload.
+6. (Ko'rib chiqish ekrani and Bazaga yozish are the API layer —
+   `app/api/v1/endpoints/admin_imports.py`.)
+"""
+
+import hashlib
+from typing import Optional
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.question_import import ImportDraftQuestion, QuestionImport
+from app.models.test import Module, Question
+from app.services.ai_import import extraction, parsing, validation
+from app.services.ai_import.ai_client import get_ai_client
+
+
+async def _existing_content_hashes(db: AsyncSession, test_id: str) -> set:
+    result = await db.execute(
+        select(Question.prompt).join(Module, Module.id == Question.module_id).where(
+            Module.test_id == test_id
+        )
+    )
+    return {validation.content_hash(prompt) for prompt in result.scalars().all() if prompt}
+
+
+async def import_docx(
+    db: AsyncSession,
+    *,
+    test_id: str,
+    module_id: Optional[str],
+    uploaded_by: str,
+    filename: str,
+    file_bytes: bytes,
+) -> QuestionImport:
+    file_hash = hashlib.sha256(file_bytes).hexdigest()
+
+    cached = (
+        await db.execute(select(QuestionImport).where(QuestionImport.file_hash == file_hash))
+    ).scalar_one_or_none()
+    if cached is not None:
+        # Re-upload hit the cache (tech spec: same file → no re-parse), but
+        # the caller may be binding it to a module for the first time —
+        # e.g. it was uploaded once without picking a module yet. Don't
+        # silently ignore that.
+        if module_id and not cached.module_id and cached.status != "confirmed":
+            cached.module_id = module_id
+            await db.commit()
+            await db.refresh(cached)
+        return cached
+
+    lines = parsing.extract_lines(file_bytes)
+    blocks = extraction.split_blocks(lines)
+
+    existing_hashes = await _existing_content_hashes(db, test_id)
+    seen_in_file: set = set()
+
+    question_import = QuestionImport(
+        test_id=test_id,
+        module_id=module_id,
+        original_filename=filename,
+        file_hash=file_hash,
+        uploaded_by=uploaded_by,
+        status="parsed",
+    )
+    db.add(question_import)
+    await db.flush()
+
+    ai_client = get_ai_client()
+
+    for order, block in enumerate(blocks, start=1):
+        draft = extraction.extract_question(block)
+
+        if extraction.needs_ai_assist(draft):
+            line_numbers = [n for n, _ in block["lines"]]
+            ai_result = await ai_client.structure_block(parsing.numbered_text(lines, line_numbers))
+            if ai_result:
+                draft = extraction.apply_ai_result(draft, ai_result)
+
+        flagged, reasons, chash = validation.validate_draft(
+            draft, existing_hashes | seen_in_file
+        )
+        if chash:
+            seen_in_file.add(chash)
+
+        db.add(
+            ImportDraftQuestion(
+                import_id=question_import.id,
+                order=order,
+                source_lines=draft["source_lines"],
+                raw_text=draft["raw_text"],
+                type=draft["type"],
+                prompt=draft["prompt"],
+                passage=draft.get("passage"),
+                options=draft["options"],
+                answer=draft["answer"],
+                domain=draft.get("domain"),
+                difficulty=draft.get("difficulty"),
+                flagged=flagged,
+                flag_reasons=reasons,
+                source=draft.get("source", "rule"),
+            )
+        )
+
+    await db.commit()
+    await db.refresh(question_import)
+    return question_import
+
+
+async def confirm_import(db: AsyncSession, import_id: str) -> list:
+    """"Hammasini tasdiqlash" bosilgach, savollar bitta tranzaksiyada
+    questions jadvaliga modulga biriktirib yoziladi" — rejected drafts
+    are skipped; everything else (including still-flagged drafts the
+    editor chose to confirm anyway) gets written.
+    """
+    question_import = await db.get(QuestionImport, import_id)
+    if question_import is None:
+        raise ValueError("Import topilmadi")
+    if question_import.status == "confirmed":
+        raise ValueError("Import allaqachon tasdiqlangan")
+    if question_import.module_id is None:
+        raise ValueError("Import hali modulga biriktirilmagan")
+
+    drafts = (
+        await db.execute(
+            select(ImportDraftQuestion)
+            .where(
+                ImportDraftQuestion.import_id == import_id,
+                ImportDraftQuestion.status != "rejected",
+            )
+            .order_by(ImportDraftQuestion.order)
+        )
+    ).scalars().all()
+
+    max_order = (
+        await db.execute(
+            select(Question.order)
+            .where(Question.module_id == question_import.module_id)
+            .order_by(Question.order.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none() or 0
+
+    created_ids = []
+    for offset, draft in enumerate(drafts, start=1):
+        question = Question(
+            module_id=question_import.module_id,
+            order=max_order + offset,
+            type=draft.type,
+            passage=draft.passage,
+            prompt=draft.prompt,
+            options=draft.options,
+            answer=draft.answer,
+            domain=draft.domain,
+            difficulty=draft.difficulty,
+        )
+        db.add(question)
+        await db.flush()
+        draft.status = "confirmed"
+        created_ids.append(question.id)
+
+    question_import.status = "confirmed"
+    await db.commit()
+    return created_ids
