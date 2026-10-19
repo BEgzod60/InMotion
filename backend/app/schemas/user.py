@@ -1,0 +1,34 @@
+from datetime import datetime
+from typing import Optional
+
+from pydantic import BaseModel, ConfigDict
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    name: Optional[str]
+    phone: Optional[str]
+    email: Optional[str]
+    avatar_url: Optional[str]
+    role: str
+    language: str
+    points: int
+
+
+class TelegramAuthIn(BaseModel):
+    init_data: str
+    referral_code: Optional[str] = None
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut
+
+
+class LinkTokenOut(BaseModel):
+    token: str
+    expires_at: datetime
+    deep_link: Optional[str]
