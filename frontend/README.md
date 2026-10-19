@@ -93,6 +93,12 @@ BACKEND_URL=http://127.0.0.1:8001 npm run dev
 > `localhost`ni IPv6 (`::1`)ga hal qilib, noto'g'ri servisga ulanib qolishi
 > mumkin.
 
+> **`npm run dev` ishlab turganda `npm run build` qilmang.** Ikkalasi bitta
+> `.next/` papkasini ishlatadi: production build dev serverning chunk
+> fayllarini qayta yozib yuboradi va sahifa `Cannot find module './819.js'`
+> xatosi bilan yiqiladi. Tuzatish: dev serverni to'xtatib,
+> `rm -rf .next` qiling va qaytadan ishga tushiring.
+
 ## Admin panel (`app/admin/`)
 
 - `app/admin/login` — dev-only kirish (`telegram_id` bilan backend'ning
