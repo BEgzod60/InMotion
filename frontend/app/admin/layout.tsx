@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { clearToken, getToken } from "@/lib/adminApi";
+import { getToken, logout } from "@/lib/adminApi";
 
 const NAV = [
   { href: "/admin", label: "Bosh sahifa" },
@@ -48,8 +48,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </Link>
         ))}
         <button
-          onClick={() => {
-            clearToken();
+          onClick={async () => {
+            await logout();
             router.replace("/admin/login");
           }}
           className="mt-auto rounded px-2 py-1.5 text-left text-sm text-red-600 hover:bg-red-50"

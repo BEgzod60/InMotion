@@ -13,6 +13,16 @@ export function clearStudentToken(): void {
   window.localStorage.removeItem(TOKEN_KEY);
 }
 
+/** Clears the local token and revokes the server-side session. */
+export async function logout(): Promise<void> {
+  try {
+    await fetch("/api/v1/auth/logout", { method: "POST" });
+  } catch {
+    // signing out locally still matters if the request fails
+  }
+  clearStudentToken();
+}
+
 export class ApiError extends Error {
   status: number;
 
@@ -22,9 +32,43 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+/**
+ * Access tokens last 15 minutes; a full mock runs 134. When one expires
+ * mid-module the httpOnly refresh cookie buys a new one silently, so the
+ * student never gets bounced to the login screen mid-question.
+ *
+ * Concurrent 401s share one in-flight refresh — autosave can have several
+ * requests in the air at once, and they must not each start their own
+ * rotation (the loser would present an already-rotated token and get the
+ * whole session revoked).
+ */
+let refreshInFlight: Promise<boolean> | null = null;
+
+async function refreshAccessToken(): Promise<boolean> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      try {
+        const res = await fetch("/api/v1/auth/refresh", { method: "POST" });
+        if (!res.ok) return false;
+        const data = await res.json();
+        setStudentToken(data.access_token);
+        return true;
+      } catch {
+        return false;
+      } finally {
+        // allow the next 401 to try again
+        window.setTimeout(() => {
+          refreshInFlight = null;
+        }, 0);
+      }
+    })();
+  }
+  return refreshInFlight;
+}
+
+function send(path: string, init?: RequestInit): Promise<Response> {
   const token = getStudentToken();
-  const res = await fetch(`/api/v1${path}`, {
+  return fetch(`/api/v1${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -32,6 +76,16 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       ...init?.headers,
     },
   });
+}
+
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  let res = await send(path, init);
+
+  if (res.status === 401 && !path.startsWith("/auth/")) {
+    if (await refreshAccessToken()) {
+      res = await send(path, init);
+    }
+  }
 
   if (!res.ok) {
     const text = await res.text().catch(() => "");

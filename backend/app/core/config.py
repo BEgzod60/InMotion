@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     jwt_secret: str = "change-me"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 15
+    # Sliding window: a session survives this long between refreshes, so an
+    # exam in progress never expires but an abandoned device eventually does.
+    refresh_token_expire_days: int = 30
+    # Cookies must be Secure in production; local dev is plain http.
+    cookie_secure: bool = False
 
     telegram_bot_token: str = ""
     telegram_bot_username: str = ""  # without "@", used to build t.me deep links
