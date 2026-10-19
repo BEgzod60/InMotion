@@ -4,6 +4,15 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { api, ApiError, ResultOut, ResultQuestion } from "@/lib/studentApi";
+import { MathText } from "@/components/MathText";
+
+/** Strips math delimiters and figure placeholders for one-line summaries. */
+function plainSummary(text: string): string {
+  return text
+    .replace(/\$\$?([^$]*)\$\$?/g, "$1")
+    .replace(/\[IMG_\d+\]/g, "")
+    .trim();
+}
 
 function seconds(ms: number): string {
   if (ms < 60_000) return `${Math.round(ms / 1000)} s`;
@@ -211,7 +220,8 @@ function QuestionReview({
           {question.correct ? "✓" : "✕"}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm">{question.prompt}</span>
+          {/* Plain text here: KaTeX spans don't truncate cleanly on one line. */}
+          <span className="block truncate text-sm">{plainSummary(question.prompt)}</span>
           <span className="text-xs text-gray-500">
             {question.section === "rw" ? "R&W" : "Math"} · {question.order}-savol ·{" "}
             {seconds(question.time_spent_ms)}
@@ -223,6 +233,9 @@ function QuestionReview({
 
       {expanded && (
         <div className="border-t border-gray-100 p-3 text-sm">
+          <div className="mb-3 whitespace-pre-wrap">
+            <MathText images={question.images}>{question.prompt}</MathText>
+          </div>
           {question.type === "mcq" ? (
             <ul className="mb-3 flex flex-col gap-1">
               {Object.entries(question.options).map(([letter, text]) => {
@@ -239,7 +252,8 @@ function QuestionReview({
                           : ""
                     }`}
                   >
-                    <b>{letter}.</b> {text}
+                    <b>{letter}.</b>{" "}
+                    <MathText images={question.images}>{text}</MathText>
                     {isCorrect && <span className="ml-2 text-xs">to&apos;g&apos;ri javob</span>}
                     {isStudent && !isCorrect && (
                       <span className="ml-2 text-xs">sizning javobingiz</span>

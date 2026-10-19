@@ -211,12 +211,26 @@ ruff check app bot scripts tests --ignore FA100  # lint
 | `PATCH .../drafts/{id}`, `POST .../drafts/{id}/reject` | admin+editor | qoralamani tahrirlash/rad etish |
 | `POST /admin/imports/{id}/confirm` | admin+editor | qolgan qoralamalarni `questions`ga yozish |
 
+## Savol mazmuni: formulalar va rasmlar
+
+- **Rasmlar**: `.docx` ichidagi inline rasmlar chiqarib olinadi, matnda
+  `[IMG_1]`, `[IMG_2]` ... belgilari qoladi, fayllar
+  `app/services/media.py` orqali saqlanadi va `/api/media/questions/...`
+  dan beriladi. Fayl nomi — mazmun xeshi, ya'ni bir xil rasm ikki marta
+  saqlanmaydi. Tech spec buni S3'da (presigned URL bilan) talab qiladi —
+  `store_image()` almashtirish uchun yagona nuqta.
+- **Formulalar**: Word tenglamalari (OMML) avtomatik LaTeX'ga
+  **aylantirilmaydi**. Buzib o'girilgan formula — yo'qolganidan ham
+  yomonroq, shuning uchun bunday savol `[FORMULA]` belgisi bilan
+  "flagged" bo'ladi va muharrir LaTeX'ni qo'lda kiritadi (`$...$` yoki
+  `$$...$$`). Talaba tomonda u KaTeX bilan render bo'ladi.
+- Jadvallardagi savollar ham o'qiladi (savol banklarida keng tarqalgan).
+
 ## Hali qilinmagan (texnik topshiriqdan, keyingi bosqichlar)
 
-- AI import: `.docx` formulalar/rasmlar (`pandoc`ning LaTeX/`[IMG_n]`
-  xususiyati) — hozir `python-docx` faqat paragraf matnini o'qiydi,
-  formula/rasm bo'lsa savol flagged bo'lib qoladi. Fayl S3'ga
-  saqlanmaydi (faqat vaqtincha xotirada parse qilinadi).
+- OMML → LaTeX avtomatik konvertatsiyasi (hozir qo'lda kiritiladi).
+- Rasmlarni S3'ga ko'chirish (hozir lokal `media/` papkasi).
+- Yuklangan `.docx` faylning o'zi saqlanmaydi (faqat xeshi).
 - Worker: `notify_telegram` hali hech qanday hodisadan avtomatik
   chaqirilmaydi (streak/natija eslatmalari uchun tayyor, lekin
   trigger yo'q); AI-assist eskalatsiyasi (`structure_block`) real

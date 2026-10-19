@@ -21,6 +21,11 @@ def validate_draft(draft: dict, seen_hashes: set) -> tuple:
     if not draft["prompt"]:
         reasons.append("Savol matni topilmadi")
 
+    # Word equations aren't converted automatically — flag rather than ship a
+    # question whose formula silently vanished.
+    if "[FORMULA]" in (draft.get("prompt") or "") or "[FORMULA]" in (draft.get("passage") or ""):
+        reasons.append("Word formulasi bor — LaTeX ko'rinishida qo'lda kiriting ($...$)")
+
     if draft["type"] == "mcq":
         if len(draft["options"]) != 4:
             reasons.append("4 ta variant topilmadi")

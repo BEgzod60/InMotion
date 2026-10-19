@@ -56,6 +56,7 @@ class ImportDraftQuestion(Base):
     prompt: Mapped[str] = mapped_column(Text, default="")
     passage: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     options: Mapped[dict] = mapped_column(JSON, default=dict)
+    images: Mapped[list] = mapped_column(JSON, default=list)
     answer: Mapped[str] = mapped_column(String(255), default="")
     domain: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     difficulty: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
