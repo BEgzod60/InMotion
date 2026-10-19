@@ -52,6 +52,9 @@ class Question(Base):
     prompt: Mapped[str] = mapped_column(Text)
     options: Mapped[dict] = mapped_column(JSON, default=dict)  # {"A": "...", "B": "...", ...} for mcq
     answer: Mapped[str] = mapped_column(String(255))  # "A".."D" for mcq, raw value for spr
+    # Figure URLs, referenced from the text as [IMG_1], [IMG_2], ... — the
+    # placeholder scheme the AI-import pipeline writes.
+    images: Mapped[list] = mapped_column(JSON, default=list)
     domain: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     difficulty: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     explanation_uz: Mapped[Optional[str]] = mapped_column(Text, nullable=True)

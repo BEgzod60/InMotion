@@ -16,6 +16,7 @@ class DraftQuestionOut(BaseModel):
     prompt: str
     passage: Optional[str]
     options: dict
+    images: list
     answer: str
     domain: Optional[str]
     difficulty: Optional[int]
@@ -30,6 +31,7 @@ class DraftQuestionUpdate(BaseModel):
     prompt: Optional[str] = None
     passage: Optional[str] = None
     options: Optional[dict] = None
+    images: Optional[list] = None
     answer: Optional[str] = None
     domain: Optional[str] = None
     difficulty: Optional[int] = None

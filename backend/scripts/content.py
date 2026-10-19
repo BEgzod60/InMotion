@@ -132,13 +132,37 @@ RW_QUESTIONS = [
 
 MATH_QUESTIONS = [
     {
-        "prompt": "If 3x + 5 = 20, what is the value of x?",
+        # LaTeX between $...$ renders through KaTeX on the student side.
+        "prompt": "If $3x + 5 = 20$, what is the value of $x$?",
         "options": {"A": "3", "B": "5", "C": "7", "D": "15"},
         "answer": "B",
         "type": "mcq",
         "domain": "algebra",
         "difficulty": 1,
-        "explanation_uz": "3x + 5 = 20 → 3x = 15 → x = 5. To'g'ri javob B.",
+        "explanation_uz": "$3x + 5 = 20 \\Rightarrow 3x = 15 \\Rightarrow x = 5$. To'g'ri javob B.",
+    },
+    {
+        "prompt": (
+            "What is the value of $x$ in the equation "
+            "$$\\frac{x}{4} + \\frac{3}{2} = \\frac{11}{4}$$"
+        ),
+        "options": {"A": "1", "B": "3", "C": "5", "D": "7"},
+        "answer": "C",
+        "type": "mcq",
+        "domain": "algebra",
+        "difficulty": 2,
+        "explanation_uz": (
+            "Ikkala tomonni 4 ga ko'paytiring: $x + 6 = 11$, demak $x = 5$. To'g'ri javob C."
+        ),
+    },
+    {
+        "prompt": "If $f(x) = \\sqrt{x^2 + 9}$, what is $f(4)$?",
+        "options": {},
+        "answer": "5",
+        "type": "spr",
+        "domain": "advanced_math",
+        "difficulty": 2,
+        "explanation_uz": "$f(4) = \\sqrt{16 + 9} = \\sqrt{25} = 5$.",
     },
     {
         "prompt": (

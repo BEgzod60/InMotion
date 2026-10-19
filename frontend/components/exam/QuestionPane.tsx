@@ -2,6 +2,7 @@
 
 import { QuestionOut } from "@/lib/studentApi";
 import { LocalAnswer } from "@/lib/useExam";
+import { MathText } from "@/components/MathText";
 import { SprAnswer } from "./SprAnswer";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -73,7 +74,9 @@ export function QuestionPane({
         )}
       </div>
 
-      <p className="mb-5 whitespace-pre-wrap leading-relaxed text-gray-900">{question.prompt}</p>
+      <div className="mb-5 whitespace-pre-wrap leading-relaxed text-gray-900">
+        <MathText images={question.images}>{question.prompt}</MathText>
+      </div>
 
       {question.type === "spr" ? (
         <SprAnswer value={answer.value} onChange={(value) => onChange({ value })} />
@@ -101,7 +104,7 @@ export function QuestionPane({
                     {letter}
                   </span>
                   <span className={isEliminated ? "line-through" : ""}>
-                    {question.options[letter]}
+                    <MathText images={question.images}>{question.options[letter]}</MathText>
                   </span>
                 </button>
                 {eliminatorOn && (

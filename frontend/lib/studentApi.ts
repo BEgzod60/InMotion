@@ -144,6 +144,8 @@ export interface QuestionOut {
   passage: string | null;
   prompt: string;
   options: Record<string, string>;
+  /** Figure URLs referenced from the text as [IMG_1], [IMG_2], ... */
+  images: string[];
 }
 
 export interface AnswerOut {
@@ -199,6 +201,7 @@ export interface ResultQuestion {
   type: string;
   prompt: string;
   options: Record<string, string>;
+  images: string[];
   correct_answer: string;
   student_answer: string | null;
   correct: boolean;

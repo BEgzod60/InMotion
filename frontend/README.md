@@ -59,6 +59,19 @@ o'zgaruvchilarni aniqlash), `viewport.ts` (koordinata almashtirishlari,
 uzilish). Desmos litsenziyasi olinsa, faqat shu komponent almashtiriladi —
 test ekranining qolgan qismi unga bog'liq emas.
 
+### Formulalar va rasmlar
+
+`components/MathText.tsx` savol matnini render qiladi: `$...$` — ichki
+formula, `$$...$$` — alohida qatordagi blok formula (KaTeX orqali),
+`[IMG_n]` — savolga biriktirilgan rasm. Noto'g'ri LaTeX **savolni
+bo'shatib qo'ymaydi** — xom matn qizil rangda ko'rinadi, ya'ni muharrir
+xatoni darhol sezadi, talaba esa bo'sh savol ko'rmaydi.
+
+Savol matni, variantlar, natija sahifasidagi tahlil va tushuntirishlar —
+hammasi shu komponent orqali o'tadi. R&W matn panelida rasmlar matn
+**ostida** chiqariladi: highlight belgilash belgi-ofsetlariga bog'liq,
+rasmni matn orasiga qo'yish ularni buzib yuborardi.
+
 Boshqa muhim xatti-harakatlar:
 
 - **Taymer serverdan**: `lib/useServerTimer.ts` qolgan vaqtni

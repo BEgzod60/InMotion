@@ -85,6 +85,7 @@ class ResultQuestionOut(BaseModel):
     type: str
     prompt: str
     options: dict
+    images: list
     correct_answer: str
     student_answer: Optional[str]
     correct: bool

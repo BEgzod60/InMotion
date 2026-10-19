@@ -58,6 +58,7 @@ class QuestionCreate(BaseModel):
     passage: Optional[str] = None
     prompt: str
     options: dict = {}
+    images: list = []
     answer: str
     domain: Optional[str] = None
     difficulty: Optional[int] = None
@@ -70,6 +71,7 @@ class QuestionUpdate(BaseModel):
     passage: Optional[str] = None
     prompt: Optional[str] = None
     options: Optional[dict] = None
+    images: Optional[list] = None
     answer: Optional[str] = None
     domain: Optional[str] = None
     difficulty: Optional[int] = None
@@ -86,6 +88,7 @@ class QuestionAdminOut(BaseModel):
     passage: Optional[str]
     prompt: str
     options: dict
+    images: list = []
     answer: str
     domain: Optional[str]
     difficulty: Optional[int]
