@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, func
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -48,6 +48,12 @@ class ModuleSession(Base):
 
 class Answer(Base):
     __tablename__ = "answers"
+    # One row per question per module session. Autosave fires a write on every
+    # answer/mark/eliminate, so without this two near-simultaneous writes could
+    # both insert and leave duplicate rows behind.
+    __table_args__ = (
+        UniqueConstraint("module_session_id", "question_id", name="uq_answer_per_question"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     module_session_id: Mapped[str] = mapped_column(

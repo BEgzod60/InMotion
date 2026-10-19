@@ -171,7 +171,14 @@ ruff check app bot scripts tests --ignore FA100  # lint
   (`app/services/points.py`).
 - **SQLite dev / Postgres prod**: `DATABASE_URL` orqali almashtiriladi.
   SQLite datetime'larni timezone'siz qaytaradi — `app/core/time.py:as_aware()`
-  buni UTC deb hisoblab solishtiradi.
+  buni UTC deb hisoblab solishtiradi, `app/schemas/common.py:UtcDatetime` esa
+  API javoblarida har doim UTC belgisi bo'lishini kafolatlaydi (naive ISO
+  satrni brauzer *mahalliy* vaqt deb o'qiydi va taymer buziladi).
+- **Bitta savolga bitta javob qatori**: `answers` jadvalida
+  `(module_session_id, question_id)` unique — autosave har bosishda yozgani
+  uchun bir vaqtda kelgan ikki yozuv dublikat qator yaratib qo'yardi, keyin
+  esa o'sha savolga har bir saqlash 500 bilan yiqilardi. Endi ikkinchi yozuv
+  IntegrityError'ni ushlab, mavjud qatorni yangilaydi.
 
 ## Admin API (`/api/v1/admin/...`)
 
@@ -185,6 +192,8 @@ ruff check app bot scripts tests --ignore FA100  # lint
 | `GET /admin/questions` | admin+editor | bank qidirish+filtr (bo'lim/domen/qiyinlik/tur) + statistika |
 | `GET/PUT /admin/settings` | admin | adaptiv bo'sag'alar, AI model nomi |
 | `GET /admin/audit-log` | admin | kim/qachon/nimani o'zgartirdi |
+| `GET /time` | hamma | taymer sinxronizatsiyasi uchun server vaqti |
+| `GET /attempts` | talaba | o'z urinishlari (tugallanmagan/tugagan) |
 | `POST /admin/imports` (multipart) | admin+editor | `.docx` yuklash → qoralama savollar |
 | `GET /admin/imports`, `/admin/imports/{id}` | admin+editor | import ro'yxati/tafsiloti |
 | `PATCH .../drafts/{id}`, `POST .../drafts/{id}/reject` | admin+editor | qoralamani tahrirlash/rad etish |
