@@ -1,7 +1,8 @@
-from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel, ConfigDict
+
+from app.schemas.common import UtcDatetime
 
 
 class UserOut(BaseModel):
@@ -30,5 +31,5 @@ class TokenOut(BaseModel):
 
 class LinkTokenOut(BaseModel):
     token: str
-    expires_at: datetime
+    expires_at: UtcDatetime
     deep_link: Optional[str]

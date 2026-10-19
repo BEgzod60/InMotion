@@ -1,7 +1,8 @@
-from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel, ConfigDict
+
+from app.schemas.common import UtcDatetime
 
 
 class DraftQuestionOut(BaseModel):
@@ -42,7 +43,7 @@ class QuestionImportOut(BaseModel):
     module_id: Optional[str]
     original_filename: str
     status: str
-    created_at: datetime
+    created_at: UtcDatetime
 
 
 class QuestionImportDetailOut(QuestionImportOut):

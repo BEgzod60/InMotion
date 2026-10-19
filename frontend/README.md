@@ -1,8 +1,55 @@
 # UPscore — frontend
 
-Next.js (App Router, TypeScript, Tailwind) — talaba ilovasi, Telegram mini app
-va admin panel (`/admin`). Texnik topshiriq:
-`../SAT test ekrani — texnik topshiriq.docx`.
+Next.js (App Router, TypeScript, Tailwind) — B2C landing page, talaba
+kabineti, **to'liq SAT test ekrani**, natija sahifasi, Telegram mini app va
+admin panel. Texnik topshiriq: `../SAT test ekrani — texnik topshiriq.docx`.
+
+## Sahifalar
+
+| Yo'l | Nima |
+|---|---|
+| `/` | B2C landing: hero, imkoniyatlar, qanday ishlaydi, narxlar, FAQ, CTA |
+| `/app` | Talaba kabineti: mocklar, tugallanmagan urinish, natijalar |
+| `/app/login` | Telegram mini app ichida avtomatik, brauzerda dev kirish |
+| `/exam/[attemptId]` | Test ekrani — yo'riqnoma, savollar, Check your work, tanaffus |
+| `/result/[attemptId]` | Ball, pacing coach, savollar tahlili + tushuntirishlar |
+| `/admin/*` | Admin panel (alohida bo'lim, pastga qarang) |
+
+## Test ekrani (`app/exam/[attemptId]`, `components/exam/`)
+
+Texnik topshiriqdagi 9 ta asbobning hammasi ishlaydi:
+
+| # | Asbob | Qayerda |
+|---|---|---|
+| 1 | Taymer (yashirish, 5 daqiqada majburan ko'rinadi) | `components/exam/Timer.tsx` |
+| 2 | Mark for Review | `QuestionPane.tsx` |
+| 3 | Option Eliminator (+ Undo) | `QuestionPane.tsx` |
+| 4 | Savollar menyusi (joriy/javobsiz/belgilangan) | `QuestionNavigator.tsx` |
+| 5 | Highlights & Notes (faqat R&W) | `PassagePane.tsx` |
+| 6 | Kalkulyator (math.js, faqat Math) | `tools/Calculator.tsx` |
+| 7 | Reference varag'i (o'z SVG chizmalarimiz) | `tools/ReferenceSheet.tsx` |
+| 8 | Line Reader (sudraladigan oyna) | `tools/LineReader.tsx` |
+| 9 | Shrift o'lchami 3 bosqich + pinch-zoom o'chirilmagan | `TopBar.tsx` |
+
+Boshqa muhim xatti-harakatlar:
+
+- **Taymer serverdan**: `lib/useServerTimer.ts` qolgan vaqtni
+  `deadline − server_now` dan hisoblaydi va har 30 soniyada `/api/v1/time`
+  bilan sinxronlaydi — qurilma soatini o'zgartirish yordam bermaydi.
+- **Autosave**: `lib/useExam.ts` har javob/belgi/chiziqni darhol serverga
+  yuboradi; aloqa uzilsa navbatga oladi va 10 soniyada qayta urinadi
+  (yuqorida sariq banner chiqadi). Bitta savol uchun bir vaqtda faqat
+  bitta yozuv ketadi — tez bosishlar birlashtiriladi.
+- **Vaqt hisobi**: har savolda sarflangan vaqt o'lchanadi, ilova fonga
+  o'tganda to'xtaydi (`visibilitychange`), natija sahifasidagi pacing
+  tahlili shunga asoslanadi.
+- **Vaqt tugashi**: taymer nolga yetganda modul qayerda bo'lsangiz ham
+  avtomatik topshiriladi.
+- **Telefon**: matn/savol tablari, 44px+ tugmalar, asboblar `⋯` menyusida,
+  kalkulyator va Reference to'liq ekranda.
+- **Telegram mini app**: `lib/telegram.ts` — `expand()`, test davomida
+  `enableClosingConfirmation()` + `disableVerticalSwipes()`, BackButton
+  chiqishni tasdiqlash oynasiga bog'langan.
 
 **Bu skeleton sinovdan o'tgan**: Node.js 20 bilan `npm install`,
 `npm run build` va `npm run lint` muvaffaqiyatli bajarildi. Bundan tashqari
@@ -71,13 +118,13 @@ Bularning barchasi `lib/adminApi.ts` orqali backend admin API'siga
 
 ## Keyingi qadamlar (texnik topshiriqdan)
 
-- `app/(exam)/` — test ekrani: yuqori panel (taymer, asboblar), ish maydoni
-  (matn/savol), pastki panel (navigator). Ko'p holat klient tomonda, lekin
-  taymer va javoblar har doim serverdan tekshiriladi (`attempts`/
-  `module-sessions` API'si backend'da tayyor).
-- Telegram mini app integratsiyasi: `expand()`, `enableClosingConfirmation()`,
-  `disableVerticalSwipes()`, `BackButton`.
+- Desmos kalkulyatori (hamkorlik arizasi javobi kelganda) — hozir math.js
+  asosidagi o'z ilmiy kalkulyatorimiz ishlayapti, texnik topshiriqdagi
+  zaxira reja bo'yicha.
 - Admin login'ni Telegram orqali autentifikatsiyaga almashtirish (hozirgi
-  `/admin/login` faqat dev uchun).
+  `/admin/login` faqat dev uchun). Talaba tomoni mini app ichida allaqachon
+  Telegram orqali kiradi.
+- Ustoz paneli (guruh natijalari, reyting).
+- To'lov sahifasi (chek yuklash) va narx tarifi — landing'da "tez orada".
 - `.env.local` da `NEXT_PUBLIC_API_BASE` va `BACKEND_URL`ni sozlang
   (`.env.example`ga qarang).

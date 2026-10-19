@@ -1,7 +1,8 @@
-from datetime import datetime
 from typing import Any, Optional
 
 from pydantic import BaseModel, ConfigDict
+
+from app.schemas.common import UtcDatetime
 
 
 class DashboardOut(BaseModel):
@@ -25,7 +26,7 @@ class TestAdminOut(BaseModel):
     name: str
     status: str
     price_type: str
-    created_at: datetime
+    created_at: UtcDatetime
 
 
 class TestUpdate(BaseModel):
@@ -112,4 +113,4 @@ class AuditLogOut(BaseModel):
     target_id: Optional[str]
     before: dict
     after: dict
-    created_at: datetime
+    created_at: UtcDatetime
