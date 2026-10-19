@@ -14,6 +14,7 @@
 """
 
 import hashlib
+import re
 from typing import Optional
 
 from sqlalchemy import select
@@ -23,6 +24,36 @@ from app.models.question_import import ImportDraftQuestion, QuestionImport
 from app.models.test import Module, Question
 from app.services.ai_import import extraction, parsing, validation
 from app.services.ai_import.ai_client import get_ai_client
+
+IMG_PLACEHOLDER = re.compile(r"\[IMG_(\d+)\]")
+
+
+def _localize_images(draft: dict, document_images: list) -> dict:
+    """Rewrites document-wide `[IMG_n]` placeholders to per-question numbering
+    and attaches just that question's figure URLs, so a question is portable
+    on its own."""
+    fields = ["prompt", "passage", "raw_text"]
+    referenced: list = []
+
+    for field in fields:
+        for match in IMG_PLACEHOLDER.finditer(draft.get(field) or ""):
+            index = int(match.group(1))
+            if 1 <= index <= len(document_images) and index not in referenced:
+                referenced.append(index)
+
+    if not referenced:
+        return {**draft, "images": []}
+
+    renumber = {old: new for new, old in enumerate(referenced, start=1)}
+    updated = dict(draft)
+    for field in fields:
+        value = updated.get(field)
+        if value:
+            updated[field] = IMG_PLACEHOLDER.sub(
+                lambda m: f"[IMG_{renumber.get(int(m.group(1)), m.group(1))}]", value
+            )
+    updated["images"] = [document_images[i - 1] for i in referenced]
+    return updated
 
 
 async def _existing_content_hashes(db: AsyncSession, test_id: str) -> set:
@@ -59,7 +90,7 @@ async def import_docx(
             await db.refresh(cached)
         return cached
 
-    lines = parsing.extract_lines(file_bytes)
+    lines, document_images = parsing.extract_document(file_bytes)
     blocks = extraction.split_blocks(lines)
 
     existing_hashes = await _existing_content_hashes(db, test_id)
@@ -87,6 +118,8 @@ async def import_docx(
             if ai_result:
                 draft = extraction.apply_ai_result(draft, ai_result)
 
+        draft = _localize_images(draft, document_images)
+
         flagged, reasons, chash = validation.validate_draft(
             draft, existing_hashes | seen_in_file
         )
@@ -103,6 +136,7 @@ async def import_docx(
                 prompt=draft["prompt"],
                 passage=draft.get("passage"),
                 options=draft["options"],
+                images=draft.get("images", []),
                 answer=draft["answer"],
                 domain=draft.get("domain"),
                 difficulty=draft.get("difficulty"),
@@ -160,6 +194,7 @@ async def confirm_import(db: AsyncSession, import_id: str) -> list:
             passage=draft.passage,
             prompt=draft.prompt,
             options=draft.options,
+            images=draft.images or [],
             answer=draft.answer,
             domain=draft.domain,
             difficulty=draft.difficulty,

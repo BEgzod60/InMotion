@@ -414,6 +414,7 @@ async def get_result(attempt_id: str, user: CurrentUser, db: DbSession) -> Resul
                     type=question.type,
                     prompt=question.prompt,
                     options=question.options or {},
+                    images=question.images or [],
                     correct_answer=question.answer,
                     student_answer=answer.value if answer else None,
                     correct=bool(answer and answer.value == question.answer),

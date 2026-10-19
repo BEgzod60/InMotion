@@ -317,6 +317,7 @@ export default function ExamPage() {
                     passage={exam.current.passage ?? ""}
                     highlights={exam.answer.highlights ?? []}
                     highlightingEnabled={tools.highlights}
+                    images={exam.current.images}
                     onChange={(highlights) =>
                       exam.update(exam.current!.id, { highlights })
                     }

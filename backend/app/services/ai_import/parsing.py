@@ -1,40 +1,109 @@
 """Local parsing (no AI) — tech spec: ".docx → markdown"-equivalent step
-that turns the uploaded file into plain, line-numbered text so the rest
-of the pipeline (regex extraction, then optional AI assist) has something
-cheap and deterministic to work with.
+that turns the uploaded file into plain, line-numbered text so the rest of
+the pipeline (regex extraction, then optional AI assist) has something cheap
+and deterministic to work with.
 
-Uses `python-docx` instead of shelling out to `pandoc`, so this has no
-external binary dependency. Word's native equation objects and images
-aren't extracted (tech spec's "formulalar LaTeX'ga, rasmlar [IMG_n]"
-behaviour) — out of scope for this MVP pass; a docx with an equation or
-image in a question falls through to a flagged, manually-reviewed draft
-instead of silently losing content.
+Uses `python-docx` instead of shelling out to `pandoc`, so there's no
+external binary dependency.
+
+Figures and equations: inline images become `[IMG_n]` placeholders with the
+bytes stored via `app.services.media`, and Word's native equations (OMML)
+become `[FORMULA]` markers. We deliberately do **not** guess at an
+OMML→LaTeX conversion — a silently mangled formula is worse than a flagged
+one, so any line carrying a formula marks its question for human review
+(tech spec: "Muammoli savollar sariq belgi oladi"). The editor then types
+the LaTeX, which renders through KaTeX on the student side.
 """
 
 from io import BytesIO
+from typing import Optional
 
 from docx import Document
+from docx.oxml.ns import qn
+
+from app.services.media import store_image
+
+FORMULA_MARKER = "[FORMULA]"
 
 
-def extract_lines(file_bytes: bytes) -> list[str]:
-    """Returns non-empty paragraph texts in document order. 1-based index
-    into this list is what the rest of the pipeline calls a "line
-    number" (matches tech spec's token-optimization scheme: "har qator
-    raqamlanadi (L12: ...)").
+def _paragraph_text(paragraph, document, images: list) -> str:
+    """Paragraph text plus markers for anything python-docx's `.text` drops:
+    inline images and OMML equations."""
+    parts: list = []
+
+    for child in paragraph._p.iter():
+        tag = child.tag
+
+        if tag == qn("w:t"):
+            parts.append(child.text or "")
+
+        elif tag in (qn("m:oMath"), qn("m:oMathPara")):
+            # Only mark the outermost equation, not every nested node.
+            if not any(p is child for p in parts):
+                parts.append(FORMULA_MARKER)
+
+        elif tag == qn("a:blip"):
+            rel_id = child.get(qn("r:embed"))
+            url = _store_related_image(document, rel_id)
+            if url:
+                images.append(url)
+                parts.append(f"[IMG_{len(images)}]")
+
+    # The OMML branch above can append duplicates when equations nest; collapse
+    # runs of consecutive markers.
+    text = "".join(str(p) for p in parts)
+    while FORMULA_MARKER + FORMULA_MARKER in text:
+        text = text.replace(FORMULA_MARKER + FORMULA_MARKER, FORMULA_MARKER)
+    return text.strip()
+
+
+def _store_related_image(document, rel_id: Optional[str]) -> Optional[str]:
+    if not rel_id:
+        return None
+    try:
+        part = document.part.related_parts[rel_id]
+    except KeyError:
+        return None
+    return store_image(part.blob, part.partname)
+
+
+def extract_document(file_bytes: bytes) -> tuple:
+    """Returns (lines, images).
+
+    1-based index into `lines` is what the rest of the pipeline calls a
+    "line number" (tech spec's token-optimization scheme: "har qator
+    raqamlanadi (L12: ...)"). `images` is ordered to match the `[IMG_n]`
+    placeholders embedded in the text.
     """
     document = Document(BytesIO(file_bytes))
-    lines = []
+    images: list = []
+    lines: list = []
+
     for paragraph in document.paragraphs:
-        text = paragraph.text.strip()
+        text = _paragraph_text(paragraph, document, images)
         if text:
             lines.append(text)
-    return lines
+
+    # Questions laid out in tables are common in question banks.
+    for table in document.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                for paragraph in cell.paragraphs:
+                    text = _paragraph_text(paragraph, document, images)
+                    if text:
+                        lines.append(text)
+
+    return lines, images
 
 
-def numbered_text(lines: list[str], line_numbers: list[int]) -> str:
-    """Renders a subset of lines as "L{n}: {text}" — the compact format
-    sent to the AI-assist step so the model returns line ranges instead
-    of rewriting question text (tech spec: "model faqat qator
-    raqamlarini qaytaradi").
-    """
+def extract_lines(file_bytes: bytes) -> list:
+    """Text-only convenience wrapper (figures are dropped)."""
+    return extract_document(file_bytes)[0]
+
+
+def numbered_text(lines: list, line_numbers: list) -> str:
+    """Renders a subset of lines as "L{n}: {text}" — the compact format sent
+    to the AI-assist step so the model returns line ranges instead of
+    rewriting question text (tech spec: "model faqat qator raqamlarini
+    qaytaradi")."""
     return "\n".join(f"L{n}: {lines[n - 1]}" for n in line_numbers if 1 <= n <= len(lines))

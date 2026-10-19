@@ -55,11 +55,15 @@ export function PassagePane({
   passage,
   highlights,
   highlightingEnabled,
+  images,
   onChange,
 }: {
   passage: string;
   highlights: Highlight[];
   highlightingEnabled: boolean;
+  /** Figures shown under the text — kept out of the flow so highlight
+   * character offsets stay aligned with the raw passage string. */
+  images?: string[];
   onChange: (highlights: Highlight[]) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -136,6 +140,20 @@ export function PassagePane({
           )
         )}
       </div>
+
+      {images && images.length > 0 && (
+        <div className="mt-4 flex flex-col gap-3">
+          {images.map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={src}
+              src={src}
+              alt={`Matn rasmi ${i + 1}`}
+              className="max-h-96 max-w-full rounded border border-gray-200"
+            />
+          ))}
+        </div>
+      )}
 
       {highlights.some((h) => h.note) && (
         <div className="mt-6 border-t border-gray-200 pt-3">
