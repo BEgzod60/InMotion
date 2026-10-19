@@ -148,6 +148,16 @@ ruff check app bot scripts tests --ignore FA100  # lint
   (`app/services/settings_service.py`) — admin panelda (`/admin/settings`)
   o'zgartirilsa, keyingi urinishlarda darhol qo'llanadi, qayta deploy
   shart emas.
+- **Sessiya: 15 daqiqalik access token + refresh cookie**. Mock 134 daqiqa
+  davom etadi, ya'ni access token test o'rtasida bir necha marta tugaydi —
+  shuning uchun `POST /auth/refresh` httpOnly cookie'dagi refresh token
+  bilan jimgina yangi token beradi (`app/services/sessions.py`). Refresh
+  token JWT emas, shuning uchun bekor qilish — oddiy qator o'chirish;
+  bazada faqat xeshi saqlanadi; **har ishlatilganda almashtiriladi** va
+  eski tokeni qayta taqdim etilsa, sessiya butunlay bekor qilinadi.
+  Klient tomonda parallel 401'lar bitta refresh'ni baham ko'radi
+  (`lib/studentApi.ts`) — aks holda ular bir-birining tokenini
+  bekor qilib qo'yardi.
 - **Admin rollari**: `app/api/deps.py:require_roles()` — `AdminOrEditor`
   (testlar/savollar: admin + content_editor) va `AdminOnly` (dashboard,
   sozlamalar, audit log — tech spec: "to'lov va foydalanuvchi
@@ -192,6 +202,8 @@ ruff check app bot scripts tests --ignore FA100  # lint
 | `GET /admin/questions` | admin+editor | bank qidirish+filtr (bo'lim/domen/qiyinlik/tur) + statistika |
 | `GET/PUT /admin/settings` | admin | adaptiv bo'sag'alar, AI model nomi |
 | `GET /admin/audit-log` | admin | kim/qachon/nimani o'zgartirdi |
+| `POST /auth/refresh` | cookie | access tokenni jimgina yangilaydi (rotatsiya bilan) |
+| `POST /auth/logout` | cookie | sessiyani bekor qiladi va cookie'ni o'chiradi |
 | `GET /time` | hamma | taymer sinxronizatsiyasi uchun server vaqti |
 | `GET /attempts` | talaba | o'z urinishlari (tugallanmagan/tugagan) |
 | `POST /admin/imports` (multipart) | admin+editor | `.docx` yuklash → qoralama savollar |

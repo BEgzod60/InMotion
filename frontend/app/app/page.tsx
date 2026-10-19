@@ -10,6 +10,7 @@ import {
   clearStudentToken,
   CurrentModuleOut,
   getStudentToken,
+  logout,
   TestOut,
   UserOut,
 } from "@/lib/studentApi";
@@ -83,8 +84,8 @@ export default function StudentHomePage() {
           <p className="text-sm text-gray-500">{user?.points ?? 0} ball</p>
         </div>
         <button
-          onClick={() => {
-            clearStudentToken();
+          onClick={async () => {
+            await logout();
             router.replace("/app/login");
           }}
           className="text-sm text-gray-500 hover:text-red-600"
