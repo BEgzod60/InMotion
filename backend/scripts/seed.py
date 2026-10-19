@@ -13,6 +13,7 @@ from sqlalchemy import select
 from app.core.database import AsyncSessionLocal, Base, engine
 from app.models.test import Module, Question, Test
 from app.models.user import AuthIdentity, User
+from scripts.content import MATH_QUESTIONS, RW_QUESTIONS
 
 DEV_STAFF = [
     ("admin-dev", "admin", "Admin Dev"),
@@ -70,43 +71,28 @@ async def seed() -> None:
             module_rows[(section, stage, difficulty)] = module
         await db.flush()
 
-        for key, module in module_rows.items():
-            section = key[0]
-            for i in range(1, 4):  # 3 demo questions per module
-                if section == "rw":
-                    db.add(
-                        Question(
-                            module_id=module.id,
-                            order=i,
-                            type="mcq",
-                            passage=f"Demo passage {i} for {key}.",
-                            prompt=f"Savol {i}: matnga asosan to'g'ri javobni tanlang.",
-                            options={"A": "Variant A", "B": "Variant B", "C": "Variant C", "D": "Variant D"},
-                            answer="B",
-                            domain="information_and_ideas",
-                            difficulty=2,
-                            explanation_uz="Demo tushuntirish: B variant matndagi asosiy fikrga mos keladi.",
-                        )
+        for (section, _stage, difficulty), module in module_rows.items():
+            source = RW_QUESTIONS if section == "rw" else MATH_QUESTIONS
+            for i, item in enumerate(source, start=1):
+                db.add(
+                    Question(
+                        module_id=module.id,
+                        order=i,
+                        type=item.get("type", "mcq"),
+                        passage=item.get("passage"),
+                        prompt=item["prompt"],
+                        options=item.get("options") or {},
+                        answer=item["answer"],
+                        domain=item.get("domain"),
+                        # the "hard" second module is one notch harder
+                        difficulty=(item.get("difficulty") or 1) + (1 if difficulty == "hard" else 0),
+                        explanation_uz=item.get("explanation_uz"),
                     )
-                else:
-                    db.add(
-                        Question(
-                            module_id=module.id,
-                            order=i,
-                            type="mcq" if i < 3 else "spr",
-                            prompt=f"Savol {i}: hisoblang.",
-                            options=(
-                                {"A": "2", "B": "4", "C": "6", "D": "8"} if i < 3 else {}
-                            ),
-                            answer="B" if i < 3 else "4",
-                            domain="algebra",
-                            difficulty=2,
-                            explanation_uz="Demo tushuntirish: tenglamani soddalashtiring.",
-                        )
-                    )
+                )
 
         await db.commit()
         print(f"Seeded test_id={test.id}")
+        print(f"  {len(RW_QUESTIONS)} R&W + {len(MATH_QUESTIONS)} Math savol har modulda")
 
 
 if __name__ == "__main__":

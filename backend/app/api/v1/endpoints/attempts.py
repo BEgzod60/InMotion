@@ -3,6 +3,7 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import CurrentUser, DbSession
 from app.core.config import get_settings
@@ -12,10 +13,14 @@ from app.models.test import Module, Question, Test
 from app.schemas.attempt import (
     AnswerIn,
     AnswerOut,
+    AttemptListItem,
     AttemptOut,
     CurrentModuleOut,
     ModuleSessionOut,
+    PacingHintOut,
     ResultOut,
+    ResultQuestionOut,
+    ServerTimeOut,
     SubmitModuleOut,
 )
 from app.schemas.test import QuestionOut
@@ -30,6 +35,10 @@ settings = get_settings()
 # module 2 -> (break, handled client-side + /start-next-module) -> Math
 # module 1 -> Math module 2 -> submit.
 SECTION_ORDER = ["rw", "math"]
+
+# Section-level pacing norms used until a question has enough samples for a
+# real median (tech spec: "R&W ≈ 71 s, Math ≈ 95 s").
+SECTION_NORM_MS = {"rw": 71_000, "math": 95_000}
 
 
 async def _get_module(db: DbSession, test_id: str, section: str, stage: int, difficulty: Optional[str] = None):
@@ -100,7 +109,39 @@ async def _build_current_module(
         stage=module.stage,
         questions=[QuestionOut.model_validate(q) for q in questions],
         answers=[AnswerOut.model_validate(a) for a in answers],
+        server_now=datetime.now(timezone.utc),
     )
+
+
+@router.get("/time", response_model=ServerTimeOut, tags=["attempts"])
+async def server_time() -> ServerTimeOut:
+    """Timer re-sync source — the client recomputes `deadline - server_now`
+    every 30s so a changed device clock can't buy extra time."""
+    return ServerTimeOut(server_now=datetime.now(timezone.utc))
+
+
+@router.get("/attempts", response_model=list[AttemptListItem])
+async def list_my_attempts(user: CurrentUser, db: DbSession) -> list[AttemptListItem]:
+    result = await db.execute(
+        select(Attempt, Test)
+        .join(Test, Test.id == Attempt.test_id)
+        .where(Attempt.user_id == user.id)
+        .order_by(Attempt.started_at.desc())
+    )
+
+    items = []
+    for attempt, test in result.all():
+        awaiting_break = False
+        if attempt.status != "completed" and attempt.current_module_id is None:
+            awaiting_break = True
+        items.append(
+            AttemptListItem(
+                **AttemptOut.model_validate(attempt).model_dump(),
+                test_name=test.name,
+                awaiting_break=awaiting_break,
+            )
+        )
+    return items
 
 
 @router.get("/attempts/{attempt_id}/current", response_model=CurrentModuleOut)
@@ -117,6 +158,48 @@ async def get_current_module(attempt_id: str, user: CurrentUser, db: DbSession) 
     return await _build_current_module(db, attempt, session, module)  # type: ignore[arg-type]
 
 
+async def _get_or_create_answer(db: DbSession, session_id: str, question_id: str):
+    """Returns (answer, is_new). Autosave sends a write per interaction, so two
+    writes for the same question can arrive at once; the unique constraint on
+    (module_session_id, question_id) turns the loser into an IntegrityError,
+    which we recover from by re-reading the row the winner inserted.
+    """
+
+    async def fetch():
+        result = await db.execute(
+            select(Answer).where(
+                Answer.module_session_id == session_id, Answer.question_id == question_id
+            )
+        )
+        return result.scalar_one_or_none()
+
+    existing = await fetch()
+    if existing is not None:
+        return existing, False
+
+    # `default=` on a column only applies at INSERT time, and we mutate the
+    # object before flushing — so seed the counters explicitly.
+    answer = Answer(
+        module_session_id=session_id,
+        question_id=question_id,
+        time_spent_ms=0,
+        visits=0,
+        answer_changes=0,
+        eliminated_options=[],
+        highlights=[],
+    )
+    db.add(answer)
+    try:
+        await db.flush()
+    except IntegrityError:
+        await db.rollback()
+        raced = await fetch()
+        if raced is None:  # not the constraint we expected — let it surface
+            raise
+        return raced, False
+    return answer, True
+
+
 @router.put("/module-sessions/{session_id}/answers", response_model=AnswerOut)
 async def save_answer(session_id: str, payload: AnswerIn, user: CurrentUser, db: DbSession) -> Answer:
     session = await db.get(ModuleSession, session_id)
@@ -130,31 +213,16 @@ async def save_answer(session_id: str, payload: AnswerIn, user: CurrentUser, db:
     if datetime.now(timezone.utc) > as_aware(session.deadline):
         raise HTTPException(status.HTTP_409_CONFLICT, "Vaqt tugagan")
 
-    result = await db.execute(
-        select(Answer).where(
-            Answer.module_session_id == session_id, Answer.question_id == payload.question_id
-        )
-    )
-    answer = result.scalar_one_or_none()
-    is_new = answer is None
-    if is_new:
-        # `default=` on the column only applies at INSERT flush time, so set
-        # these explicitly — we mutate the in-memory object before flushing.
-        answer = Answer(
-            module_session_id=session_id,
-            question_id=payload.question_id,
-            time_spent_ms=0,
-            visits=0,
-            answer_changes=0,
-            eliminated_options=[],
-            highlights=[],
-        )
-        db.add(answer)
+    answer, is_new = await _get_or_create_answer(db, session_id, payload.question_id)
 
-    if payload.value is not None and payload.value != answer.value:
+    # Which fields the client actually sent — an explicitly null `value` means
+    # "clear my selection", which is different from "field omitted".
+    sent = payload.model_fields_set
+
+    if "value" in sent and payload.value != answer.value:
         if answer.value is not None:
             answer.answer_changes += 1
-        if answer.first_answered_ms is None:
+        if payload.value is not None and answer.first_answered_ms is None:
             answer.first_answered_ms = answer.time_spent_ms
         answer.value = payload.value
     if payload.marked is not None:
@@ -315,22 +383,46 @@ async def get_result(attempt_id: str, user: CurrentUser, db: DbSession) -> Resul
     if attempt.status != "completed":
         raise HTTPException(status.HTTP_409_CONFLICT, "Test hali yakunlanmagan")
 
-    result = await db.execute(
-        select(ModuleSession).where(ModuleSession.attempt_id == attempt_id)
-    )
-    sessions = result.scalars().all()
-    per_question: list[dict] = []
-    for session in sessions:
-        answers_result = await db.execute(select(Answer).where(Answer.module_session_id == session.id))
-        for a in answers_result.scalars().all():
-            question = await db.get(Question, a.question_id)
-            per_question.append(
-                {
-                    "question_id": a.question_id,
-                    "correct": question is not None and a.value == question.answer,
-                    "time_spent_ms": a.time_spent_ms,
-                    "explanation_uz": question.explanation_uz if question else None,
-                }
+    test = await db.get(Test, attempt.test_id)
+
+    rows = (
+        await db.execute(
+            select(ModuleSession, Module)
+            .join(Module, Module.id == ModuleSession.module_id)
+            .where(ModuleSession.attempt_id == attempt_id)
+            .order_by(Module.section.desc(), Module.stage)  # rw before math
+        )
+    ).all()
+
+    questions_out: list[ResultQuestionOut] = []
+    for session, module in rows:
+        module_questions = await _questions_for(db, module.id)
+        answers = {
+            a.question_id: a
+            for a in (
+                await db.execute(select(Answer).where(Answer.module_session_id == session.id))
+            ).scalars().all()
+        }
+        for question in module_questions:
+            answer = answers.get(question.id)
+            questions_out.append(
+                ResultQuestionOut(
+                    question_id=question.id,
+                    order=question.order,
+                    section=module.section,
+                    stage=module.stage,
+                    type=question.type,
+                    prompt=question.prompt,
+                    options=question.options or {},
+                    correct_answer=question.answer,
+                    student_answer=answer.value if answer else None,
+                    correct=bool(answer and answer.value == question.answer),
+                    marked=bool(answer and answer.marked),
+                    time_spent_ms=answer.time_spent_ms if answer else 0,
+                    median_time_ms=question.median_time_ms
+                    or SECTION_NORM_MS.get(module.section),
+                    explanation_uz=question.explanation_uz,
+                )
             )
 
     total = None
@@ -339,6 +431,40 @@ async def get_result(attempt_id: str, user: CurrentUser, db: DbSession) -> Resul
 
     return ResultOut(
         attempt=AttemptOut.model_validate(attempt),
+        test_name=test.name if test else "",
         total_score=total,
-        per_question=per_question,
+        questions=questions_out,
+        pacing=_build_pacing(questions_out),
     )
+
+
+def _build_pacing(questions: list[ResultQuestionOut]) -> PacingHintOut:
+    slow = [
+        q
+        for q in questions
+        if q.time_spent_ms > 0
+        and (
+            (q.median_time_ms and q.time_spent_ms > 2 * q.median_time_ms)
+            or q.time_spent_ms > 120_000
+        )
+    ]
+    slow.sort(key=lambda q: q.time_spent_ms, reverse=True)
+    slow = slow[:5]
+
+    rushed = [q for q in questions if 0 < q.time_spent_ms < 20_000 and not q.correct]
+
+    advice = None
+    if slow:
+        total_slow_ms = sum(q.time_spent_ms for q in slow)
+        section = slow[0].section.upper().replace("RW", "R&W")
+        advice = (
+            f"{section}'da {len(slow)} ta savolga {round(total_slow_ms / 60_000)} daqiqa ketgan. "
+            "2 daqiqadan oshsa, belgilab qo'ying va keyin qayting."
+        )
+    elif rushed:
+        advice = (
+            f"{len(rushed)} ta savolga 20 soniyadan kam vaqt sarflab, xato qilgansiz. "
+            "Savolni oxirigacha o'qib chiqing."
+        )
+
+    return PacingHintOut(slow_questions=slow, rushed_questions=rushed, advice=advice)

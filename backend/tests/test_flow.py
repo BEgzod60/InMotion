@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import pytest
 
 from app.core.database import AsyncSessionLocal
@@ -100,5 +102,145 @@ async def test_full_attempt_flow(client):
     assert payload["total_score"] is not None
     assert 400 <= payload["total_score"] <= 1600
 
+    # Result carries everything the review screen needs, per question.
+    assert len(payload["questions"]) == 8  # 4 modules x 2 questions
+    first = payload["questions"][0]
+    assert first["correct"] is True
+    assert first["student_answer"] == "A"
+    assert first["correct_answer"] == "A"
+    assert first["median_time_ms"]  # section norm fallback when no real median yet
+    assert "pacing" in payload
+
     me = await client.get("/api/v1/users/me", headers=headers)
     assert me.json()["points"] >= 100  # mock_complete + module_complete bonuses
+
+
+@pytest.mark.asyncio
+async def test_concurrent_autosaves_keep_one_answer_row(client):
+    """Regression: autosave writes on every interaction, so two writes for the
+    same question could both insert and leave duplicate rows, after which
+    every later save for that question failed with MultipleResultsFound."""
+    import asyncio
+
+    from sqlalchemy import func, select
+
+    from app.models.attempt import Answer
+
+    test_id = await _seed_tiny_test()
+    login = await client.post("/api/v1/auth/dev-login", params={"telegram_id": "pytest-race"})
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    state = (await client.post(f"/api/v1/tests/{test_id}/attempts", headers=headers)).json()
+    session_id = state["module_session"]["id"]
+    question_id = state["questions"][0]["id"]
+
+    # Fire several writes for the same question at once.
+    responses = await asyncio.gather(
+        *[
+            client.put(
+                f"/api/v1/module-sessions/{session_id}/answers",
+                headers=headers,
+                json={"question_id": question_id, "value": "A", "marked": i % 2 == 0},
+            )
+            for i in range(5)
+        ]
+    )
+    assert all(r.status_code == 200 for r in responses), [r.status_code for r in responses]
+
+    async with AsyncSessionLocal() as db:
+        count = (
+            await db.execute(
+                select(func.count(Answer.id)).where(
+                    Answer.module_session_id == session_id, Answer.question_id == question_id
+                )
+            )
+        ).scalar_one()
+    assert count == 1
+
+    # And a follow-up save still works (it used to blow up at this point).
+    after = await client.put(
+        f"/api/v1/module-sessions/{session_id}/answers",
+        headers=headers,
+        json={"question_id": question_id, "value": "B"},
+    )
+    assert after.status_code == 200
+    assert after.json()["value"] == "B"
+
+
+@pytest.mark.asyncio
+async def test_clearing_an_answer_persists(client):
+    """Deselecting an option sends an explicit null — it must be saved, not
+    treated as 'field omitted'."""
+    test_id = await _seed_tiny_test()
+    login = await client.post("/api/v1/auth/dev-login", params={"telegram_id": "pytest-clear"})
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    state = (await client.post(f"/api/v1/tests/{test_id}/attempts", headers=headers)).json()
+    session_id = state["module_session"]["id"]
+    question_id = state["questions"][0]["id"]
+
+    await client.put(
+        f"/api/v1/module-sessions/{session_id}/answers",
+        headers=headers,
+        json={"question_id": question_id, "value": "A"},
+    )
+    cleared = await client.put(
+        f"/api/v1/module-sessions/{session_id}/answers",
+        headers=headers,
+        json={"question_id": question_id, "value": None},
+    )
+    assert cleared.status_code == 200
+    assert cleared.json()["value"] is None
+
+
+@pytest.mark.asyncio
+async def test_datetimes_are_utc_aware(client):
+    """Regression: SQLite returns naive datetimes, and a naive ISO string is
+    parsed as *local* time in the browser — which shifted every deadline by
+    the client's UTC offset and made the timer expire instantly."""
+    test_id = await _seed_tiny_test()
+    login = await client.post("/api/v1/auth/dev-login", params={"telegram_id": "pytest-tz"})
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    start = await client.post(f"/api/v1/tests/{test_id}/attempts", headers=headers)
+    body = start.json()
+
+    def parse(value: str) -> datetime:
+        # Python 3.9's fromisoformat predates "Z" support; browsers handle it.
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+    for value in [
+        body["module_session"]["deadline"],
+        body["module_session"]["started_at"],
+        body["attempt"]["started_at"],
+        body["server_now"],
+    ]:
+        assert parse(value).tzinfo is not None, f"{value} has no timezone"
+
+    # And the deadline must actually be in the future relative to server_now.
+    assert parse(body["module_session"]["deadline"]) > parse(body["server_now"])
+
+
+@pytest.mark.asyncio
+async def test_server_time_and_attempt_listing(client):
+    test_id = await _seed_tiny_test()
+
+    login = await client.post("/api/v1/auth/dev-login", params={"telegram_id": "pytest-2"})
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    time_resp = await client.get("/api/v1/time")
+    assert time_resp.status_code == 200
+    assert time_resp.json()["server_now"]
+
+    empty = await client.get("/api/v1/attempts", headers=headers)
+    assert empty.json() == []
+
+    await client.post(f"/api/v1/tests/{test_id}/attempts", headers=headers)
+
+    listed = await client.get("/api/v1/attempts", headers=headers)
+    assert listed.status_code == 200
+    rows = listed.json()
+    assert len(rows) == 1
+    assert rows[0]["status"] == "in_progress"
+    assert rows[0]["test_name"] == "Pytest mock"
+    assert rows[0]["awaiting_break"] is False
