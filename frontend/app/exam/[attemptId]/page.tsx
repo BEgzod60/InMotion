@@ -18,10 +18,10 @@ import { DirectionsModal } from "@/components/exam/DirectionsModal";
 import { ReferenceSheet } from "@/components/exam/tools/ReferenceSheet";
 import { LineReader } from "@/components/exam/tools/LineReader";
 
-// mathjs is ~100kB — keep it out of the exam's initial bundle and fetch it
-// only when a student actually opens the calculator.
-const Calculator = dynamic(
-  () => import("@/components/exam/tools/Calculator").then((m) => m.Calculator),
+// mathjs plus the plotting engine is ~100kB — keep it out of the exam's
+// initial bundle and fetch it only when a student opens the calculator.
+const GraphingCalculator = dynamic(
+  () => import("@/components/exam/tools/GraphingCalculator").then((m) => m.GraphingCalculator),
   { ssr: false }
 );
 
@@ -378,7 +378,7 @@ export default function ExamPage() {
       {directionsOpen && (
         <DirectionsModal section={data.section} onClose={() => setDirectionsOpen(false)} />
       )}
-      {tools.calculator && <Calculator onClose={() => toggleTool("calculator")} />}
+      {tools.calculator && <GraphingCalculator onClose={() => toggleTool("calculator")} />}
       {tools.reference && <ReferenceSheet onClose={() => toggleTool("reference")} />}
       {tools.lineReader && <LineReader onClose={() => toggleTool("lineReader")} />}
     </div>

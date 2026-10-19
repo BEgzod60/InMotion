@@ -26,10 +26,38 @@ Texnik topshiriqdagi 9 ta asbobning hammasi ishlaydi:
 | 3 | Option Eliminator (+ Undo) | `QuestionPane.tsx` |
 | 4 | Savollar menyusi (joriy/javobsiz/belgilangan) | `QuestionNavigator.tsx` |
 | 5 | Highlights & Notes (faqat R&W) | `PassagePane.tsx` |
-| 6 | Kalkulyator (math.js, faqat Math) | `tools/Calculator.tsx` |
+| 6 | Grafik kalkulyator (faqat Math) | `tools/GraphingCalculator.tsx` |
 | 7 | Reference varag'i (o'z SVG chizmalarimiz) | `tools/ReferenceSheet.tsx` |
 | 8 | Line Reader (sudraladigan oyna) | `tools/LineReader.tsx` |
 | 9 | Shrift o'lchami 3 bosqich + pinch-zoom o'chirilmagan | `TopBar.tsx` |
+
+### Grafik kalkulyator
+
+Texnik topshiriq Desmos'ni nomlaydi, lekin uning API'si hamkorlik
+litsenziyasini talab qiladi ("Desmos API orqali faqat hamkorlar uchun
+beriladi"), shuning uchun bu — o'sha ishni bajaradigan o'z
+implementatsiyamiz:
+
+- **Ifodalar ro'yxati** — Desmos'dagidek: har qatorga bitta ifoda, rang
+  avtomatik, oxirida doim bo'sh qator turadi, `✕` bilan o'chiriladi.
+- **Qo'llab-quvvatlanadigan shakllar**: `y = x^2 - 3`, `f(x) = 2x + 1`,
+  yalang'och ifoda (`x^2`), `x = 4` (vertikal chiziq), `y > 2x - 1`
+  (soyalangan tengsizlik, qat'iy tengsizlikda chegara punktir),
+  `(3, -2)` (nuqta), `a = 5` (slider parametri).
+- **Sliderlar** — ifodada erkin o'zgaruvchi bo'lsa (`y = a*x`) avtomatik
+  slider chiqadi va grafik jonli o'zgaradi.
+- **Pan / zoom** — sudrash, g'ildirak, pinch, `+` / `−` va `⌂` (boshlang'ich
+  ko'rinish). To'r qadami ko'rinishga qarab moslashadi.
+- **Trace** — kursor ostidagi egri chiziqda nuqta va `(x, y)` qiymati.
+- **Jadval** — tanlangan funksiya uchun x/y qiymatlari (boshlanish va qadam
+  sozlanadi).
+- **Klaviatura** + alohida "Hisoblash" maydoni oddiy arifmetika uchun.
+
+Dvigatel `lib/graphing/` da: `engine.ts` (ifoda tahlili, erkin
+o'zgaruvchilarni aniqlash), `viewport.ts` (koordinata almashtirishlari,
+"chiroyli" to'r qadami), `render.ts` (canvas chizish, asimptotalarda
+uzilish). Desmos litsenziyasi olinsa, faqat shu komponent almashtiriladi —
+test ekranining qolgan qismi unga bog'liq emas.
 
 Boshqa muhim xatti-harakatlar:
 
@@ -124,9 +152,10 @@ Bularning barchasi `lib/adminApi.ts` orqali backend admin API'siga
 
 ## Keyingi qadamlar (texnik topshiriqdan)
 
-- Desmos kalkulyatori (hamkorlik arizasi javobi kelganda) — hozir math.js
-  asosidagi o'z ilmiy kalkulyatorimiz ishlayapti, texnik topshiriqdagi
-  zaxira reja bo'yicha.
+- Desmos kalkulyatori (hamkorlik arizasi javobi kelganda) — hozir o'z
+  grafik kalkulyatorimiz ishlayapti (yuqoriga qarang). Almashtirish uchun
+  faqat `tools/GraphingCalculator.tsx` ni Desmos API bilan qayta yozish
+  kifoya.
 - Admin login'ni Telegram orqali autentifikatsiyaga almashtirish (hozirgi
   `/admin/login` faqat dev uchun). Talaba tomoni mini app ichida allaqachon
   Telegram orqali kiradi.
