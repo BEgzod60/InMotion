@@ -2,7 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { evaluate } from "mathjs";
-import { COLORS, GraphItem, parseExpression, evaluateAt } from "@/lib/graphing/engine";
+import {
+  COLORS,
+  GraphItem,
+  parseExpression,
+  evaluateAt,
+  normalize,
+  trigScope,
+} from "@/lib/graphing/engine";
 import { FloatingPanel } from "./FloatingPanel";
 import { GraphPanel } from "./GraphPanel";
 
@@ -62,6 +69,15 @@ interface Row {
 let nextId = 1;
 const makeId = () => `row-${nextId++}`;
 
+/** Slider range grows to contain whatever value was typed. */
+function sliderBound(value: number | undefined): number {
+  return Math.max(10, Math.ceil(Math.abs(value ?? 0)));
+}
+
+function sliderStep(value: number | undefined): number {
+  return sliderBound(value) > 20 ? 1 : 0.1;
+}
+
 export function GraphingCalculator({ onClose }: { onClose: () => void }) {
   const [rows, setRows] = useState<Row[]>([{ id: makeId(), text: "" }]);
   const [sliders, setSliders] = useState<Record<string, number>>({});
@@ -70,6 +86,7 @@ export function GraphingCalculator({ onClose }: { onClose: () => void }) {
   const [tableSource, setTableSource] = useState<string | null>(null);
   const [tableStart, setTableStart] = useState(-5);
   const [tableStep, setTableStep] = useState(1);
+  const [degrees, setDegrees] = useState(false);
   const inputs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const items: GraphItem[] = useMemo(
@@ -91,8 +108,9 @@ export function GraphingCalculator({ onClose }: { onClose: () => void }) {
         if (!(name in values)) values[name] = sliders[name] ?? 1;
       }
     }
-    return values;
-  }, [items, sliders]);
+    // Trig overrides ride along in the same scope object.
+    return { ...values, ...trigScope(degrees) } as Record<string, number>;
+  }, [degrees, items, sliders]);
 
   const sliderNames = useMemo(() => {
     const explicit = new Set(
@@ -183,7 +201,13 @@ export function GraphingCalculator({ onClose }: { onClose: () => void }) {
                     className="mt-1.5 h-3 w-3 shrink-0 rounded-full border"
                     style={{
                       backgroundColor: item.error || !row.text ? "transparent" : item.color,
-                      borderColor: item.error ? "#dc2626" : item.color,
+                      // An empty row is grey, not the next palette colour —
+                      // a red ring there reads as an error.
+                      borderColor: !row.text.trim()
+                        ? "#d1d5db"
+                        : item.error
+                          ? "#dc2626"
+                          : item.color,
                     }}
                   />
                   <div className="min-w-0 flex-1">
@@ -204,9 +228,11 @@ export function GraphingCalculator({ onClose }: { onClose: () => void }) {
                     {item.kind === "parameter" && item.paramName && (
                       <input
                         type="range"
-                        min={-10}
-                        max={10}
-                        step={0.1}
+                        // Bounds follow the typed value: `a = 25` must not be
+                        // silently clamped back to 10 by the input element.
+                        min={-sliderBound(item.paramValue)}
+                        max={sliderBound(item.paramValue)}
+                        step={sliderStep(item.paramValue)}
                         value={item.paramValue ?? 0}
                         onChange={(e) =>
                           updateRow(row.id, `${item.paramName} = ${e.target.value}`)
@@ -238,9 +264,9 @@ export function GraphingCalculator({ onClose }: { onClose: () => void }) {
                 </div>
                 <input
                   type="range"
-                  min={-10}
-                  max={10}
-                  step={0.1}
+                  min={-sliderBound(sliders[name])}
+                  max={sliderBound(sliders[name])}
+                  step={sliderStep(sliders[name])}
                   value={sliders[name] ?? 1}
                   onChange={(e) =>
                     setSliders((s) => ({ ...s, [name]: Number(e.target.value) }))
@@ -251,12 +277,12 @@ export function GraphingCalculator({ onClose }: { onClose: () => void }) {
             ))}
           </div>
 
-          <QuickEvaluate />
+          <QuickEvaluate degrees={degrees} />
         </div>
 
         {/* graph / table */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div className="flex shrink-0 border-b border-gray-200 text-sm">
+          <div className="flex shrink-0 items-center border-b border-gray-200 text-sm">
             {(["graph", "table"] as const).map((t) => (
               <button
                 key={t}
@@ -268,6 +294,15 @@ export function GraphingCalculator({ onClose }: { onClose: () => void }) {
                 {t === "graph" ? "Grafik" : "Jadval"}
               </button>
             ))}
+
+            {/* SAT geometry is written in degrees; mathjs works in radians. */}
+            <button
+              onClick={() => setDegrees((d) => !d)}
+              className="ml-auto mr-2 rounded border border-gray-300 px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-50"
+              title="Burchak birligini almashtirish"
+            >
+              {degrees ? "DEG" : "RAD"}
+            </button>
           </div>
 
           <div className="min-h-0 flex-1">
@@ -382,14 +417,15 @@ export function GraphingCalculator({ onClose }: { onClose: () => void }) {
 }
 
 /** Plain arithmetic, for when a student just needs a number. */
-function QuickEvaluate() {
+function QuickEvaluate({ degrees }: { degrees: boolean }) {
   const [expr, setExpr] = useState("");
   const [result, setResult] = useState<string | null>(null);
 
   function compute() {
     if (!expr.trim()) return;
     try {
-      const value = evaluate(expr.replace(/ln\(/g, "log(").replace(/π/g, "pi"));
+      // Same normalisation as the graph, so `log` means base-10 here too.
+      const value = evaluate(normalize(expr), { ...trigScope(degrees) });
       setResult(
         typeof value === "number" ? String(Number(value.toPrecision(12))) : String(value)
       );
