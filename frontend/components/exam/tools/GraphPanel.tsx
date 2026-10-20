@@ -12,6 +12,17 @@ import {
   zoom,
 } from "@/lib/graphing/viewport";
 
+/**
+ * How many decimals the trace readout shows, derived from the zoom level:
+ * enough to distinguish neighbouring pixels, never fewer than 2 so a value
+ * at a gridline reads as "2.00" rather than "2".
+ */
+function traceDecimals(vp: Viewport, width: number): number {
+  if (width <= 0) return 2;
+  const worldPerPixel = (vp.xMax - vp.xMin) / width;
+  return Math.max(2, Math.min(8, Math.ceil(-Math.log10(worldPerPixel))));
+}
+
 /** Canvas surface: draws the grid and every visible expression, and owns
  * pan / zoom / trace interaction. */
 export function GraphPanel({
@@ -64,9 +75,14 @@ export function GraphPanel({
     if (cursor) {
       const target = items.find((i) => i.visible && !i.error && i.fn && i.kind === "function");
       if (target) {
-        const y = evaluateAt(target, cursor.x, params);
+        // Evaluate at the *displayed* x, not the raw cursor position —
+        // otherwise x=1.995 renders as "2.00" while y comes from 1.995², and
+        // the readout reads (2.00, 3.98) for a parabola.
+        const decimals = traceDecimals(viewport, size.width);
+        const snappedX = Number(cursor.x.toFixed(decimals));
+        const y = evaluateAt(target, snappedX, params);
         if (y !== null) {
-          drawTrace(ctx, target, params, cursor.x, y, viewport, size.width, size.height);
+          drawTrace(ctx, target, snappedX, y, decimals, viewport, size.width, size.height);
         }
       }
     }

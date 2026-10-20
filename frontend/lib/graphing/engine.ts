@@ -81,14 +81,54 @@ const VERTICAL_RE = /^x\s*=\s*(.+)$/i;
 const FUNCTION_RE = /^(?:y|f\s*\(\s*x\s*\)|g\s*\(\s*x\s*\)|h\s*\(\s*x\s*\))\s*=\s*(.+)$/i;
 const PARAM_RE = /^([a-wz])\s*=\s*(-?[\d.]+)$/i;
 
-/** Implicit multiplication: "2x" → "2*x", "3(x+1)" → "3*(x+1)". */
-function normalize(input: string): string {
-  return input
-    .replace(/\s+/g, " ")
-    .replace(/(\d)\s*([a-zA-Z(])/g, "$1*$2")
-    .replace(/\)\s*(\d|[a-zA-Z(])/g, ")*$1")
-    .replace(/\bln\s*\(/g, "log(")
-    .replace(/π/g, "pi");
+/**
+ * Rewrites calculator notation into something mathjs evaluates correctly.
+ *
+ * Two things matter here beyond convenience:
+ *
+ * 1. **log vs ln.** On every calculator `log` is base-10 and `ln` is
+ *    natural — but mathjs' `log()` *is* the natural log. Passing `log(100)`
+ *    through unchanged silently answers 4.605 instead of 2, which in an exam
+ *    tool is worse than refusing to compute.
+ * 2. **Digits inside function names.** Implicit multiplication must not
+ *    split `log10(x)` into `log1*0(x)`. The lookbehind below only inserts a
+ *    `*` after a number that doesn't belong to an identifier.
+ */
+export function normalize(input: string): string {
+  let text = input.replace(/\s+/g, " ").replace(/π/g, "pi");
+
+  // Order matters: convert `log(` first so the `10` it introduces is then
+  // protected by the identifier lookbehind, and `ln(` after so it doesn't
+  // get caught by the base-10 rule.
+  text = text.replace(/\blog\s*\(/g, "log10(").replace(/\bln\s*\(/g, "log(");
+
+  return text
+    // 2x → 2*x, 3(x+1) → 3*(x+1); never log1|0(
+    .replace(/(?<![A-Za-z0-9_.])(\d+(?:\.\d+)?)\s*(?=[A-Za-z(])/g, "$1*")
+    // (x+1)(x-1) → (x+1)*(x-1), sqrt(4)x → sqrt(4)*x
+    .replace(/\)\s*(?=[\dA-Za-z(])/g, ")*")
+    // x(x+1) → x*(x+1); multi-character function names are left alone
+    .replace(/(?<![A-Za-z0-9_])([a-z])\s*(?=\()/g, "$1*");
+}
+
+const DEGREES_PER_RADIAN = Math.PI / 180;
+
+/**
+ * Trig overrides for degree mode. SAT geometry is written in degrees, and
+ * mathjs works in radians — without this `sin(30)` quietly answers −0.988
+ * instead of 0.5. Merged into the evaluation scope, where it shadows the
+ * built-ins.
+ */
+export function trigScope(degrees: boolean): Record<string, unknown> {
+  if (!degrees) return {};
+  return {
+    sin: (v: number) => Math.sin(v * DEGREES_PER_RADIAN),
+    cos: (v: number) => Math.cos(v * DEGREES_PER_RADIAN),
+    tan: (v: number) => Math.tan(v * DEGREES_PER_RADIAN),
+    asin: (v: number) => Math.asin(v) / DEGREES_PER_RADIAN,
+    acos: (v: number) => Math.acos(v) / DEGREES_PER_RADIAN,
+    atan: (v: number) => Math.atan(v) / DEGREES_PER_RADIAN,
+  };
 }
 
 function freeVariablesOf(expr: string): string[] {
