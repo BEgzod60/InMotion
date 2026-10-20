@@ -73,7 +73,9 @@ export function drawGrid(
   }
   ctx.stroke();
 
-  // tick labels
+  // Tick labels. Anything that would run off the canvas is skipped rather
+  // than half-drawn — a clipped "-10" reads as "1", which is worse than no
+  // label at all.
   ctx.fillStyle = LABEL_COLOR;
   ctx.font = "11px ui-monospace, monospace";
   ctx.textAlign = "center";
@@ -81,14 +83,21 @@ export function drawGrid(
   const labelY = Math.min(Math.max(originY + 4, 2), height - 14);
   for (let x = Math.ceil(vp.xMin / xStep) * xStep; x <= vp.xMax; x += xStep) {
     if (Math.abs(x) < xStep / 1000) continue;
-    ctx.fillText(formatTick(x, xStep), toScreenX(x, vp, width), labelY);
+    const label = formatTick(x, xStep);
+    const px = toScreenX(x, vp, width);
+    const halfWidth = ctx.measureText(label).width / 2;
+    if (px - halfWidth < 1 || px + halfWidth > width - 1) continue;
+    ctx.fillText(label, px, labelY);
   }
+
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   const labelX = Math.min(Math.max(originX - 6, 24), width - 2);
   for (let y = Math.ceil(vp.yMin / yStep) * yStep; y <= vp.yMax; y += yStep) {
     if (Math.abs(y) < yStep / 1000) continue;
-    ctx.fillText(formatTick(y, yStep), labelX, toScreenY(y, vp, height));
+    const py = toScreenY(y, vp, height);
+    if (py < 8 || py > height - 8) continue;
+    ctx.fillText(formatTick(y, yStep), labelX, py);
   }
 }
 
@@ -195,9 +204,9 @@ export function drawItems(
 export function drawTrace(
   ctx: CanvasRenderingContext2D,
   item: GraphItem,
-  params: Record<string, number>,
   x: number,
   y: number,
+  decimals: number,
   vp: Viewport,
   width: number,
   height: number
@@ -224,7 +233,7 @@ export function drawTrace(
   ctx.fill();
   ctx.stroke();
 
-  const label = `(${x.toFixed(2)}, ${y.toFixed(2)})`;
+  const label = `(${x.toFixed(decimals)}, ${y.toFixed(decimals)})`;
   ctx.font = "12px ui-monospace, monospace";
   const textWidth = ctx.measureText(label).width;
   let boxX = Math.min(Math.max(px + 10, 2), width - textWidth - 12);
