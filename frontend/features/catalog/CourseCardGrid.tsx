@@ -56,6 +56,13 @@ export function CourseCardGrid({
             <span className="absolute left-3 top-3 chip bg-black/50 text-white backdrop-blur">
               {course.category_name ?? "Kurs"}
             </span>
+            <span
+              className={`absolute right-3 top-3 rounded-full px-3 py-1 text-sm font-semibold ${
+                course.price_type === "paid" ? "tint-amber" : "tint-green"
+              }`}
+            >
+              {course.price_type === "paid" ? "Pullik" : "Bepul"}
+            </span>
           </div>
 
           <div className="flex flex-1 flex-col p-5">

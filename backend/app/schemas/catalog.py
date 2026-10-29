@@ -1,5 +1,5 @@
 import re
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, computed_field
 
@@ -177,6 +177,7 @@ class CourseCardOut(BaseModel):
     price_type: str
     category_id: Optional[str] = None
     category_name: Optional[str] = None
+    language_id: Optional[str] = None
     language_name: Optional[str] = None
     lesson_count: int = 0
     total_minutes: int = 0
@@ -198,7 +199,7 @@ class CourseCreate(BaseModel):
     level: str = "beginner"
     category_id: Optional[str] = None
     language_id: Optional[str] = None
-    price_type: str = "free"
+    price_type: Literal["free", "paid"] = "free"
     is_published: bool = False
     order: int = 0
 
@@ -211,7 +212,7 @@ class CourseUpdate(BaseModel):
     level: Optional[str] = None
     category_id: Optional[str] = None
     language_id: Optional[str] = None
-    price_type: Optional[str] = None
+    price_type: Optional[Literal["free", "paid"]] = None
     is_published: Optional[bool] = None
     order: Optional[int] = None
 

@@ -1,85 +1,181 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
-import { adminFetch, AdminApiError } from "@/lib/adminApi";
+import { useRouter } from "next/navigation";
+import { FilePlus2, Search } from "lucide-react";
+import { AdminPage, Field, inputClass, StatusBadge, tdClass, thClass } from "@/components/admin/AdminPage";
+import { useToast } from "@/components/admin/AdminProviders";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { adminFetch, errorMessage } from "@/lib/adminApi";
+import { adminCategories, adminTests } from "@/lib/adminCatalogApi";
+import { useAsync } from "@/lib/hooks/useAsync";
+import type { AdminTest } from "@/types/catalog";
 
-interface TestRow {
-  id: string;
-  name: string;
-  status: string;
-  price_type: string;
-}
+const FILTERS = [
+  { key: "", label: "Hammasi" },
+  { key: "draft", label: "Qoralama" },
+  { key: "review", label: "Ko'rib chiqilmoqda" },
+  { key: "published", label: "Nashr qilingan" },
+  { key: "archived", label: "Arxivda" },
+];
 
 export default function AdminTestsPage() {
-  const [tests, setTests] = useState<TestRow[]>([]);
+  const router = useRouter();
+  const toast = useToast();
+  const tests = useAsync(() => adminTests.list(), []);
+  const categories = useAsync(() => adminCategories.list(), []);
+
   const [name, setName] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [categoryId, setCategoryId] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [status, setStatus] = useState("");
+  const [search, setSearch] = useState("");
 
-  async function load() {
-    setTests(await adminFetch<TestRow[]>("/admin/tests"));
-  }
+  const rows = useMemo(() => tests.data ?? [], [tests.data]);
+  const categoryName = (id: string | null) => (categories.data ?? []).find((c) => c.id === id)?.name ?? "—";
 
-  useEffect(() => {
-    load().catch((e: unknown) =>
-      setError(e instanceof AdminApiError ? e.message : "Noma'lum xatolik")
-    );
-  }, []);
+  const counts = useMemo(() => {
+    const result: Record<string, number> = { "": rows.length };
+    rows.forEach((t) => (result[t.status] = (result[t.status] ?? 0) + 1));
+    return result;
+  }, [rows]);
+
+  const visible = rows.filter(
+    (t) => (!status || t.status === status) && t.name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
 
   async function createTest(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
+    setCreating(true);
     try {
-      await adminFetch("/admin/tests", { method: "POST", body: JSON.stringify({ name }) });
-      setName("");
-      await load();
+      const created = await adminFetch<AdminTest>("/admin/tests", {
+        method: "POST",
+        body: JSON.stringify({ name: name.trim(), category_id: categoryId || null }),
+      });
+      toast.success("Imtihon yaratildi. Endi modul va savollarni qo'shing.");
+      router.push(`/admin/tests/${created.id}`);
     } catch (err) {
-      setError(err instanceof AdminApiError ? err.message : "Noma'lum xatolik");
+      toast.error(errorMessage(err, "Imtihonni yaratib bo'lmadi"));
+      setCreating(false);
     }
   }
 
   return (
-    <div>
-      <h1 className="mb-6 text-2xl font-semibold">Testlar</h1>
-      <form onSubmit={createTest} className="mb-6 flex gap-2">
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Yangi test nomi"
-          className="flex-1 rounded border border-line px-3 py-2"
-        />
-        <button className="rounded-xl bg-primary px-4 font-semibold text-on-primary">Yaratish</button>
+    <AdminPage
+      icon="ClipboardList"
+      title="Imtihonlar"
+      description="Testlarni yarating, savollar qo'shing va talabalarga nashr qiling."
+      error={tests.error}
+    >
+      <form onSubmit={createTest} className="card mb-8 grid gap-5 p-6 md:grid-cols-[1fr_260px_auto] md:items-end">
+        <Field label="Yangi imtihon nomi">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Masalan: SAT Mock #2"
+            className={inputClass}
+            required
+          />
+        </Field>
+        <Field label="Yo'nalish" hint="Talaba qayerda ko'radi">
+          <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={inputClass}>
+            <option value="">— keyin tanlayman —</option>
+            {(categories.data ?? []).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.parent_id ? "   " : ""}
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <button type="submit" disabled={creating || !name.trim()} className="btn-primary focusable h-11 gap-2 px-6 text-base">
+          <FilePlus2 className="h-5 w-5" aria-hidden />
+          {creating ? "Yaratilmoqda…" : "Yaratish"}
+        </button>
       </form>
-      {error && <p className="mb-4 text-red-600">{error}</p>}
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className="border-b text-left text-muted">
-            <th className="py-2">Nomi</th>
-            <th>Holat</th>
-            <th>Narx turi</th>
-          </tr>
-        </thead>
-        <tbody>
-          {tests.map((t) => (
-            <tr key={t.id} className="border-b">
-              <td className="py-2">
-                <Link href={`/admin/tests/${t.id}`} className="text-brand hover:underline">
-                  {t.name}
-                </Link>
-              </td>
-              <td>{t.status}</td>
-              <td>{t.price_type}</td>
-            </tr>
+
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Holat bo'yicha">
+          {FILTERS.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              onClick={() => setStatus(f.key)}
+              aria-pressed={status === f.key}
+              className={`focusable rounded-full px-4 py-2 text-base font-semibold transition-colors ${
+                status === f.key ? "bg-primary text-on-primary" : "border border-line bg-card text-ink hover:bg-card-hover"
+              }`}
+            >
+              {f.label} ({counts[f.key] ?? 0})
+            </button>
           ))}
-          {tests.length === 0 && (
-            <tr>
-              <td colSpan={3} className="py-4 text-center text-muted">
-                Hali test yo&apos;q
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
+        </div>
+        <div className="relative ml-auto w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Nomi bo'yicha qidirish"
+            aria-label="Imtihon qidirish"
+            className={`${inputClass} w-full pl-10`}
+          />
+        </div>
+      </div>
+
+      {tests.loading ? (
+        <Skeleton className="h-64 w-full rounded-2xl" />
+      ) : visible.length === 0 ? (
+        <EmptyState
+          icon="ClipboardList"
+          title={rows.length === 0 ? "Hali imtihon yo'q" : "Hech narsa topilmadi"}
+          description={
+            rows.length === 0
+              ? "Yuqoridagi shaklda birinchi imtihonni yarating."
+              : "Boshqa holat yoki so'zni sinab ko'ring."
+          }
+        />
+      ) : (
+        <div className="card overflow-x-auto">
+          <table className="w-full min-w-[820px]">
+            <thead>
+              <tr className="border-b border-line">
+                <th scope="col" className={thClass}>Nomi</th>
+                <th scope="col" className={thClass}>Yo&apos;nalish</th>
+                <th scope="col" className={thClass}>Holat</th>
+                <th scope="col" className={thClass}>Savollar</th>
+                <th scope="col" className={thClass}>Urinishlar</th>
+                <th scope="col" className={thClass}>Narx</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {visible.map((t) => (
+                <tr key={t.id} className="hover:bg-card-hover">
+                  <td className={tdClass}>
+                    <Link href={`/admin/tests/${t.id}`} className="focusable rounded font-semibold text-primary hover:underline">
+                      {t.name}
+                    </Link>
+                    <p className="text-sm text-muted">
+                      {new Date(t.created_at).toLocaleDateString("uz-UZ", { day: "numeric", month: "short", year: "numeric" })}
+                    </p>
+                  </td>
+                  <td className={`${tdClass} text-muted`}>{categoryName(t.category_id)}</td>
+                  <td className={tdClass}>
+                    <StatusBadge status={t.status} />
+                  </td>
+                  <td className={`${tdClass} ${t.question_count === 0 ? "text-rose-500" : "text-ink"}`}>
+                    {t.question_count}
+                  </td>
+                  <td className={`${tdClass} text-muted`}>{t.attempts_count}</td>
+                  <td className={`${tdClass} text-muted`}>{t.price_type === "free" ? "Bepul" : "Pullik"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </AdminPage>
   );
 }

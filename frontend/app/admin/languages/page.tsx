@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { Trash2 } from "lucide-react";
+import { useConfirm, useToast } from "@/components/admin/AdminProviders";
 import { AdminPage, Field, inputClass } from "@/components/admin/AdminPage";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { AdminApiError } from "@/lib/adminApi";
@@ -12,6 +13,8 @@ import type { Language } from "@/types/catalog";
 const EMPTY = { code: "", name: "", native_name: "", flag: "", category_id: "" };
 
 export default function AdminLanguagesPage() {
+  const confirm = useConfirm();
+  const toast = useToast();
   const list = useAsync(() => adminLanguages.list(), []);
   const categories = useAsync(() => adminCategories.list(), []);
   const [form, setForm] = useState(EMPTY);
@@ -21,6 +24,7 @@ export default function AdminLanguagesPage() {
   const languages = list.data ?? [];
 
   function fail(e: unknown, fallback: string) {
+    toast.error(e instanceof AdminApiError ? e.message : fallback);
     setError(e instanceof AdminApiError ? e.message : fallback);
   }
 
@@ -37,6 +41,7 @@ export default function AdminLanguagesPage() {
         order: languages.length * 10,
       });
       setForm(EMPTY);
+      toast.success("Til qo'shildi.");
       list.reload();
     } catch (e) {
       fail(e, "Til qo'shilmadi");
@@ -49,6 +54,7 @@ export default function AdminLanguagesPage() {
     setError(null);
     try {
       await adminLanguages.update(language.id, body);
+      toast.success("Saqlandi.");
       list.reload();
     } catch (e) {
       fail(e, "Saqlab bo'lmadi");
@@ -56,10 +62,16 @@ export default function AdminLanguagesPage() {
   }
 
   async function remove(language: Language) {
-    if (!window.confirm(`"${language.name}" tilini o'chirasizmi?`)) return;
+    const ok = await confirm({
+      title: `"${language.name}" tilini o'chiramizmi?`,
+      confirmLabel: "O'chirish",
+      danger: true,
+    });
+    if (!ok) return;
     setError(null);
     try {
       await adminLanguages.remove(language.id);
+      toast.success("Til o'chirildi.");
       list.reload();
     } catch (e) {
       fail(e, "O'chirib bo'lmadi");

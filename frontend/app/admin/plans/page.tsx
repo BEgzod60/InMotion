@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
+import { useConfirm, useToast } from "@/components/admin/AdminProviders";
 import { AdminPage, Field, inputClass, textareaClass } from "@/components/admin/AdminPage";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { formatPrice, type Plan } from "@/features/premium/plans";
@@ -52,6 +53,8 @@ function toForm(plan: Plan): FormState {
 }
 
 export default function AdminPlansPage() {
+  const confirm = useConfirm();
+  const toast = useToast();
   const list = useAsync(() => adminPlans.list(), []);
   const [form, setForm] = useState<FormState>(EMPTY);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -61,6 +64,7 @@ export default function AdminPlansPage() {
   const plans = list.data ?? [];
 
   function fail(e: unknown, fallback: string) {
+    toast.error(e instanceof AdminApiError ? e.message : fallback);
     setError(e instanceof AdminApiError ? e.message : fallback);
   }
 
@@ -89,6 +93,7 @@ export default function AdminPlansPage() {
       if (editingId) await adminPlans.update(editingId, body);
       else await adminPlans.create(body);
       reset();
+      toast.success("Tarif saqlandi.");
       list.reload();
     } catch (err) {
       fail(err, "Tarifni saqlab bo'lmadi");
@@ -101,6 +106,7 @@ export default function AdminPlansPage() {
     setError(null);
     try {
       await adminPlans.update(plan.id, { is_active: !plan.is_active });
+      toast.success("Holat o'zgardi.");
       list.reload();
     } catch (err) {
       fail(err, "Holatni o'zgartirib bo'lmadi");
@@ -108,13 +114,18 @@ export default function AdminPlansPage() {
   }
 
   async function remove(plan: Plan) {
-    if (!window.confirm(`"${plan.name}" tarifini butunlay o'chirasizmi? (Yashirish uchun "Faol" belgisini oling.)`)) {
-      return;
-    }
+    const ok = await confirm({
+      title: `"${plan.name}" tarifini o'chiramizmi?`,
+      message: "Tarif butunlay o'chadi. Faqat yashirish uchun \"Faol\" belgisini oling.",
+      confirmLabel: "O'chirish",
+      danger: true,
+    });
+    if (!ok) return;
     setError(null);
     try {
       await adminPlans.remove(plan.id);
       if (editingId === plan.id) reset();
+      toast.success("Tarif o'chirildi.");
       list.reload();
     } catch (err) {
       fail(err, "O'chirib bo'lmadi");
