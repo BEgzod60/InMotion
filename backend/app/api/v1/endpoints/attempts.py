@@ -404,7 +404,10 @@ async def _correct_count_for_latest(
 @router.get("/attempts/{attempt_id}/result", response_model=ResultOut)
 async def get_result(attempt_id: str, user: CurrentUser, db: DbSession) -> ResultOut:
     attempt = await db.get(Attempt, attempt_id)
-    if attempt is None or attempt.user_id != user.id:
+    # An admin may open any student's result (the admin "Natijalar" list links
+    # here); everyone else only their own. Both get the same 404 otherwise, so
+    # the response never reveals whether someone else's attempt exists.
+    if attempt is None or (attempt.user_id != user.id and user.role != "admin"):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Urinish topilmadi")
     if attempt.status != "completed":
         raise HTTPException(status.HTTP_409_CONFLICT, "Test hali yakunlanmagan")

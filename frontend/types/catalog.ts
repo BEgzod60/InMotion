@@ -70,6 +70,7 @@ export interface CourseCard {
   price_type: string;
   category_id: string | null;
   category_name: string | null;
+  language_id: string | null;
   language_name: string | null;
   lesson_count: number;
   total_minutes: number;
@@ -178,6 +179,61 @@ export interface AdminTest {
   level: string;
   cover_image_url: string | null;
   created_at: string;
+}
+
+/** A row of the admin tests table (TestListItemOut). */
+export interface AdminTestRow extends AdminTest {
+  question_count: number;
+  attempts_count: number;
+}
+
+export interface AdminDashboard {
+  users_total: number;
+  signups_today: number;
+  mocks_started_today: number;
+  mocks_completed_today: number;
+  attempts_total: number;
+  tests_published: number;
+  tests_draft: number;
+  tests_review: number;
+}
+
+export interface AuditEntry {
+  id: string;
+  actor_id: string;
+  actor_name: string | null;
+  action: string;
+  target_type: string | null;
+  target_id: string | null;
+  before: Record<string, unknown>;
+  after: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface AdminReview {
+  id: string;
+  user_name: string | null;
+  user_email: string | null;
+  exam_label: string | null;
+  rating: number;
+  text: string;
+  is_published: boolean;
+  created_at: string;
+}
+
+export interface AdminQuestionRow {
+  id: string;
+  module_id: string;
+  order: number;
+  type: string;
+  prompt: string;
+  domain: string | null;
+  difficulty: number | null;
+  correct_rate: number | null;
+  median_time_ms: number | null;
+  attempts_count: number;
+  test_id: string | null;
+  test_name: string | null;
 }
 
 /** Mirrors PlatformStatsOut — public landing-page numbers counted server-side. */

@@ -50,3 +50,16 @@ class MyReviewOut(BaseModel):
 
 class ReviewModerationIn(BaseModel):
     is_published: bool
+
+
+class AdminReviewOut(BaseModel):
+    """A review as the moderator sees it: full name and e-mail, hidden ones too."""
+
+    id: str
+    user_name: Optional[str] = None
+    user_email: Optional[str] = None
+    exam_label: Optional[str] = None
+    rating: int
+    text: str
+    is_published: bool
+    created_at: UtcDatetime

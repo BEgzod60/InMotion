@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { useConfirm, useToast } from "@/components/admin/AdminProviders";
 import { AdminPage, Field, inputClass, textareaClass } from "@/components/admin/AdminPage";
 import { Icon, ICON_NAMES } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -19,6 +20,8 @@ const EMPTY = {
 };
 
 export default function AdminCategoriesPage() {
+  const confirm = useConfirm();
+  const toast = useToast();
   const list = useAsync(() => adminCategories.list(), []);
   const [form, setForm] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
@@ -27,6 +30,7 @@ export default function AdminCategoriesPage() {
   const categories = list.data ?? [];
 
   function fail(e: unknown, fallback: string) {
+    toast.error(e instanceof AdminApiError ? e.message : fallback);
     setError(e instanceof AdminApiError ? e.message : fallback);
   }
 
@@ -42,6 +46,7 @@ export default function AdminCategoriesPage() {
         order: categories.length * 10,
       });
       setForm(EMPTY);
+      toast.success("Kategoriya qo'shildi.");
       list.reload();
     } catch (e) {
       fail(e, "Kategoriya yaratilmadi");
@@ -54,6 +59,7 @@ export default function AdminCategoriesPage() {
     setError(null);
     try {
       await adminCategories.update(category.id, body);
+      toast.success("Saqlandi.");
       list.reload();
     } catch (e) {
       fail(e, "Saqlab bo'lmadi");
@@ -68,6 +74,7 @@ export default function AdminCategoriesPage() {
     setError(null);
     try {
       await adminCategories.reorder(next.map((c) => c.id));
+      toast.success("Tartib saqlandi.");
       list.reload();
     } catch (e) {
       fail(e, "Tartibni saqlab bo'lmadi");
@@ -75,10 +82,17 @@ export default function AdminCategoriesPage() {
   }
 
   async function remove(category: Category) {
-    if (!window.confirm(`"${category.name}" kategoriyasini o'chirasizmi?`)) return;
+    const ok = await confirm({
+      title: `"${category.name}" kategoriyasini o'chiramizmi?`,
+      message: "Ichida test, kurs yoki til bo'lsa, o'chirib bo'lmaydi. Vaqtincha yashirish uchun \"Faol\" belgisini oling.",
+      confirmLabel: "O'chirish",
+      danger: true,
+    });
+    if (!ok) return;
     setError(null);
     try {
       await adminCategories.remove(category.id);
+      toast.success("Kategoriya o'chirildi.");
       list.reload();
     } catch (e) {
       fail(e, "O'chirib bo'lmadi");
