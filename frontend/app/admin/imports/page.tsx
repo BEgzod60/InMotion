@@ -82,19 +82,19 @@ export default function AdminImportsPage() {
   return (
     <div>
       <h1 className="mb-2 text-2xl font-semibold">AI import</h1>
-      <p className="mb-6 text-sm text-gray-500">
+      <p className="mb-6 text-sm text-muted">
         .docx yuklang — tizim savollarni qoida asosida (va kerak bo&apos;lsa AI yordamida)
         qoralama sifatida ajratadi. Keyin har bir savolni ko&apos;rib chiqib
         tasdiqlaysiz yoki rad etasiz.
       </p>
 
-      <form onSubmit={upload} className="mb-8 flex flex-wrap items-end gap-3 rounded-lg border border-gray-200 p-4">
+      <form onSubmit={upload} className="mb-8 flex flex-wrap items-end gap-3 rounded-lg border border-line p-4">
         <div>
-          <label className="block text-xs text-gray-500">Test</label>
+          <label className="block text-xs text-muted">Test</label>
           <select
             value={testId}
             onChange={(e) => setTestId(e.target.value)}
-            className="rounded border border-gray-300 px-2 py-1"
+            className="rounded border border-line px-2 py-1"
           >
             <option value="">Tanlang</option>
             {tests.map((t) => (
@@ -105,12 +105,12 @@ export default function AdminImportsPage() {
           </select>
         </div>
         <div>
-          <label className="block text-xs text-gray-500">Modul</label>
+          <label className="block text-xs text-muted">Modul</label>
           <select
             value={moduleId}
             onChange={(e) => setModuleId(e.target.value)}
             disabled={modules.length === 0}
-            className="rounded border border-gray-300 px-2 py-1 disabled:opacity-50"
+            className="rounded border border-line px-2 py-1 disabled:opacity-50"
           >
             {modules.length === 0 && <option>Avval test tanlang</option>}
             {modules.map((m) => (
@@ -121,7 +121,7 @@ export default function AdminImportsPage() {
           </select>
         </div>
         <div>
-          <label className="block text-xs text-gray-500">.docx fayl</label>
+          <label className="block text-xs text-muted">.docx fayl</label>
           <input
             type="file"
             accept=".docx"
@@ -132,7 +132,7 @@ export default function AdminImportsPage() {
         <button
           type="submit"
           disabled={uploading}
-          className="rounded bg-brand px-4 py-1.5 text-white disabled:opacity-50"
+          className="rounded-xl bg-primary px-4 py-1.5 font-semibold text-on-primary disabled:opacity-50"
         >
           {uploading ? "Yuklanmoqda..." : "Yuklash"}
         </button>
@@ -142,7 +142,7 @@ export default function AdminImportsPage() {
 
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b text-left text-gray-500">
+          <tr className="border-b text-left text-muted">
             <th className="py-2">Fayl</th>
             <th>Holat</th>
             <th>Sana</th>
@@ -162,7 +162,7 @@ export default function AdminImportsPage() {
           ))}
           {imports.length === 0 && (
             <tr>
-              <td colSpan={3} className="py-4 text-center text-gray-400">
+              <td colSpan={3} className="py-4 text-center text-muted">
                 Hali import yo&apos;q
               </td>
             </tr>

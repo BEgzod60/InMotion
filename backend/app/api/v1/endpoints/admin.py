@@ -75,7 +75,7 @@ async def list_tests(user: AdminOrEditor, db: DbSession) -> list[Test]:
 
 @router.post("/tests", response_model=TestAdminOut, status_code=status.HTTP_201_CREATED)
 async def create_test(payload: TestCreate, user: AdminOrEditor, db: DbSession) -> Test:
-    test = Test(name=payload.name, price_type=payload.price_type, status="draft")
+    test = Test(**payload.model_dump(), status="draft")
     db.add(test)
     await db.commit()
     await db.refresh(test)
@@ -102,8 +102,8 @@ async def update_test(test_id: str, payload: TestUpdate, user: AdminOrEditor, db
 
     before = {"name": test.name, "status": test.status}
 
-    if payload.name is not None:
-        test.name = payload.name
+    for field, value in payload.model_dump(exclude_unset=True, exclude={"status"}).items():
+        setattr(test, field, value)
 
     if payload.status is not None and payload.status != test.status:
         if payload.status not in VALID_TRANSITIONS.get(test.status, set()):
@@ -135,7 +135,17 @@ async def duplicate_test(test_id: str, user: AdminOrEditor, db: DbSession) -> Te
     result = await db.execute(select(Module).where(Module.test_id == test_id))
     source_modules = list(result.scalars().all())
 
-    new_test = Test(name=f"{source.name} (nusxa)", price_type=source.price_type, status="draft")
+    new_test = Test(
+        name=f"{source.name} (nusxa)",
+        price_type=source.price_type,
+        status="draft",
+        category_id=source.category_id,
+        language_id=source.language_id,
+        description=source.description,
+        instructions=source.instructions,
+        level=source.level,
+        cover_image_url=source.cover_image_url,
+    )
     db.add(new_test)
     await db.flush()
 
@@ -161,6 +171,7 @@ async def duplicate_test(test_id: str, user: AdminOrEditor, db: DbSession) -> Te
                     prompt=q.prompt,
                     options=q.options,
                     answer=q.answer,
+                    images=q.images,
                     domain=q.domain,
                     difficulty=q.difficulty,
                     explanation_uz=q.explanation_uz,

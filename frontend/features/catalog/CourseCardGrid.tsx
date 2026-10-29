@@ -1,0 +1,105 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { BookOpen, Clock } from "lucide-react";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { Skeleton } from "@/components/ui/Skeleton";
+import type { CourseCard } from "@/types/catalog";
+
+const LEVEL_LABEL: Record<string, string> = {
+  beginner: "Boshlang'ich",
+  intermediate: "O'rta",
+  advanced: "Yuqori",
+};
+
+export function CourseCardGrid({
+  courses,
+  loading,
+}: {
+  courses: CourseCard[];
+  loading: boolean;
+}) {
+  if (loading) {
+    return (
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} className="h-[260px] w-full rounded-2xl" />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {courses.map((course) => (
+        <Link
+          key={course.id}
+          href={`/app/courses/${course.slug}`}
+          className="card-interactive focusable group flex flex-col overflow-hidden"
+        >
+          <div className="relative h-36 w-full overflow-hidden bg-card-hover">
+            {course.cover_image_url ? (
+              <Image
+                src={course.cover_image_url}
+                alt=""
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            ) : (
+              <span className="flex h-full items-center justify-center text-primary/50">
+                <BookOpen className="h-8 w-8" aria-hidden />
+              </span>
+            )}
+            <span className="absolute left-3 top-3 chip bg-black/50 text-white backdrop-blur">
+              {course.category_name ?? "Kurs"}
+            </span>
+          </div>
+
+          <div className="flex flex-1 flex-col p-5">
+            <h3 className="font-semibold text-ink">{course.title}</h3>
+            {course.description && (
+              <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">
+                {course.description}
+              </p>
+            )}
+
+            <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
+              <div className="flex items-center gap-1.5">
+                <BookOpen className="h-3.5 w-3.5" aria-hidden />
+                <dd>{course.lesson_count} dars</dd>
+              </div>
+              {course.total_minutes > 0 && (
+                <div className="flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5" aria-hidden />
+                  <dd>{course.total_minutes} daq</dd>
+                </div>
+              )}
+              <dd className="text-primary">{LEVEL_LABEL[course.level] ?? course.level}</dd>
+            </dl>
+
+            {course.progress_percent != null && (
+              <div className="mt-auto pt-4">
+                <div className="mb-1.5 flex justify-between text-xs text-muted">
+                  <span>Progress</span>
+                  <span className="font-semibold text-primary">{course.progress_percent}%</span>
+                </div>
+                <ProgressBar value={course.progress_percent} label={`${course.title} progress`} />
+              </div>
+            )}
+          </div>
+        </Link>
+      ))}
+
+      {courses.length === 0 && (
+        <EmptyState
+          icon="GraduationCap"
+          title="Kurslar hali qo'shilmagan"
+          description="Admin panelda kurs yarating va uni nashr qiling."
+        />
+      )}
+    </div>
+  );
+}

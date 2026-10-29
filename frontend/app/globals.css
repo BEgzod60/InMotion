@@ -2,8 +2,257 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Royal Blue + White. Values are sampled from the approved landing-page
+ * design: #0165FE primary, #031B53 hero navy, #E7F2FD tinted surfaces.
+ * Every colour is a token so the optional dark variant swaps values rather
+ * than duplicating the class tree.
+ */
+:root,
+:root[data-theme="light"] {
+  --bg: 255 255 255;
+  --surface: 247 250 255;
+  --sidebar: 255 255 255;
+  --card: 255 255 255;
+  --card-hover: 241 246 255;
+  --line: 226 234 248;
+  --ink: 10 28 61; /* #0A1C3D */
+  --muted: 94 112 143; /* #5E708F */
+  --primary: 1 101 254; /* #0165FE */
+  --primary-soft: 0 79 214; /* #004FD6 */
+  --primary-tint: 231 242 253; /* #E7F2FD */
+  --on-primary: 255 255 255;
+  --navy: 3 27 83; /* #031B53 */
+  --sky: 141 207 248; /* #8DCFF8 */
+  --gold: 245 183 49;
+
+  /* Pastel icon chips (bg / fg) and the accent each card glows with on
+     hover. Dark values are deeper chips with brighter, neon-leaning accents. */
+  --tint-blue-bg: 227 237 255;   --tint-blue-fg: 1 101 254;    --acc-blue: 1 101 254;
+  --tint-pink-bg: 255 228 241;   --tint-pink-fg: 224 57 139;   --acc-pink: 224 57 139;
+  --tint-green-bg: 221 246 238;  --tint-green-fg: 14 159 110;  --acc-green: 14 159 110;
+  --tint-violet-bg: 233 230 254; --tint-violet-fg: 109 74 236; --acc-violet: 109 74 236;
+  --tint-amber-bg: 255 242 212;  --tint-amber-fg: 194 130 11;  --acc-amber: 200 120 8;
+}
+
+/* Slate-navy rather than near-black: a lighter base keeps contrast soft,
+   and surfaces step up in clear increments so cards still read as layers.
+   Accents lean neon so they glow against it. */
+:root[data-theme="dark"] {
+  --bg: 14 22 46;
+  --surface: 19 29 58;
+  --sidebar: 16 25 52;
+  --card: 24 35 70;
+  --card-hover: 34 48 94;
+  --line: 54 71 120;
+  --ink: 236 242 255;
+  --muted: 163 177 210;
+  --primary: 86 146 255;
+  --primary-soft: 130 174 255;
+  --primary-tint: 26 40 84;
+  --on-primary: 255 255 255;
+  --navy: 5 14 48;
+  --sky: 141 207 248;
+  --gold: 250 204 92;
+
+  --tint-blue-bg: 28 50 110;     --tint-blue-fg: 125 170 255;  --acc-blue: 56 189 248;
+  --tint-pink-bg: 72 28 62;      --tint-pink-fg: 255 128 190;  --acc-pink: 244 114 182;
+  --tint-green-bg: 14 60 52;     --tint-green-fg: 70 220 160;  --acc-green: 52 211 153;
+  --tint-violet-bg: 46 36 98;    --tint-violet-fg: 175 150 255; --acc-violet: 167 139 250;
+  --tint-amber-bg: 70 50 14;     --tint-amber-fg: 252 196 80;  --acc-amber: 251 191 36;
+}
+
+html {
+  /* In-page anchors (the landing "Narxlar" link) glide instead of jumping.
+     The reduced-motion block at the bottom of this file turns it back off. */
+  scroll-behavior: smooth;
+}
+
 html,
 body {
-  background: #ffffff;
-  color: #111827;
+  background: rgb(var(--bg));
+  color: rgb(var(--ink));
+}
+
+* {
+  border-color: rgb(var(--line));
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--line));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--muted));
+  background-clip: content-box;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-card transition-colors duration-200;
+  }
+  .card-interactive {
+    @apply card hover:border-primary/35 hover:bg-card-hover hover:shadow-card;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
+           transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-on-primary hover:bg-primary-soft;
+  }
+  .btn-gold {
+    @apply btn bg-gold text-[#2b2200] hover:brightness-105;
+  }
+  .btn-ghost {
+    @apply btn border border-line bg-card text-ink hover:bg-card-hover;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-card
+           px-2.5 py-1 text-xs font-medium text-muted;
+  }
+  .skeleton {
+    @apply relative overflow-hidden rounded-xl bg-card-hover;
+  }
+  .skeleton::after {
+    @apply absolute inset-0 animate-shimmer bg-gradient-to-r from-transparent via-white/60 to-transparent;
+    content: "";
+  }
+  /* Theme-aware pastel chips; replaces hard-coded hex pairs so they dim in dark mode. */
+  .tint-blue { background-color: rgb(var(--tint-blue-bg)); color: rgb(var(--tint-blue-fg)); }
+  .tint-pink { background-color: rgb(var(--tint-pink-bg)); color: rgb(var(--tint-pink-fg)); }
+  .tint-green { background-color: rgb(var(--tint-green-bg)); color: rgb(var(--tint-green-fg)); }
+  .tint-violet { background-color: rgb(var(--tint-violet-bg)); color: rgb(var(--tint-violet-fg)); }
+  .tint-amber { background-color: rgb(var(--tint-amber-bg)); color: rgb(var(--tint-amber-fg)); }
+
+  /* Neon hover card. Set the glow colour with one of .acc-*; on hover the
+     border lights up, a soft halo spreads, the icon chip fills solid and
+     the title takes the accent colour. */
+  .acc-blue { --accent: var(--acc-blue); }
+  .acc-pink { --accent: var(--acc-pink); }
+  .acc-green { --accent: var(--acc-green); }
+  .acc-violet { --accent: var(--acc-violet); }
+  .acc-amber { --accent: var(--acc-amber); }
+
+  .neon-card {
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s ease,
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+  .neon-card:hover,
+  .neon-card:focus-within {
+    transform: translateY(-6px);
+    border-color: rgb(var(--accent) / 0.85);
+    background-image: linear-gradient(145deg, rgb(var(--accent) / 0.16), transparent 62%);
+    box-shadow:
+      0 0 0 1px rgb(var(--accent) / 0.55),
+      0 0 26px rgb(var(--accent) / 0.45),
+      0 18px 44px -14px rgb(var(--accent) / 0.65);
+  }
+  .neon-chip {
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.3s ease,
+      color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .neon-card:hover .neon-chip,
+  .neon-card:focus-within .neon-chip {
+    transform: scale(1.12) rotate(-6deg);
+    background-color: rgb(var(--accent));
+    color: #fff;
+    box-shadow: 0 0 20px rgb(var(--accent) / 0.95);
+  }
+  .neon-title { transition: color 0.3s ease, text-shadow 0.3s ease; }
+  .neon-card:hover .neon-title,
+  .neon-card:focus-within .neon-title {
+    color: rgb(var(--accent));
+  }
+  :root[data-theme="dark"] .neon-card:hover .neon-title,
+  :root[data-theme="dark"] .neon-card:focus-within .neon-title {
+    text-shadow: 0 0 14px rgb(var(--accent) / 0.7);
+  }
+
+  /* Hover plate for the exam-direction cards. Light theme: the card turns
+     white and its text is re-coloured to stay readable. Dark theme: it stays
+     in the page palette instead — a lifted navy surface with a soft blue
+     glow — because a white plate would be the one glaring block on the page. */
+  :root:not([data-theme="dark"]) .hover-white:hover,
+  :root:not([data-theme="dark"]) .hover-white:active,
+  :root:not([data-theme="dark"]) .hover-white:focus-visible {
+    background-color: #fff;
+    border-color: rgb(var(--primary) / 0.45);
+  }
+  :root:not([data-theme="dark"]) .hover-white:hover .hw-title,
+  :root:not([data-theme="dark"]) .hover-white:active .hw-title,
+  :root:not([data-theme="dark"]) .hover-white:focus-visible .hw-title { color: #0a1c3d; }
+  :root:not([data-theme="dark"]) .hover-white:hover .hw-sub,
+  :root:not([data-theme="dark"]) .hover-white:active .hw-sub,
+  :root:not([data-theme="dark"]) .hover-white:focus-visible .hw-sub { color: #5e708f; }
+
+  :root[data-theme="dark"] .hover-white:hover,
+  :root[data-theme="dark"] .hover-white:active,
+  :root[data-theme="dark"] .hover-white:focus-visible {
+    background-color: rgb(var(--card-hover));
+    background-image: linear-gradient(145deg, rgb(var(--primary) / 0.2), transparent 65%);
+    border-color: rgb(var(--primary) / 0.75);
+    box-shadow:
+      0 0 0 1px rgb(var(--primary) / 0.4),
+      0 0 22px rgb(var(--primary) / 0.35),
+      0 14px 34px -14px rgb(var(--primary) / 0.55);
+  }
+  :root[data-theme="dark"] .hover-white:hover .hw-title,
+  :root[data-theme="dark"] .hover-white:focus-visible .hw-title {
+    color: rgb(var(--primary-soft));
+  }
+
+  .focusable {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg;
+  }
+
+  /* Scroll reveal. `<Reveal>` (components/ui/Reveal.tsx) adds `.is-visible`
+     the first time the element enters the viewport; the stagger between
+     siblings is an inline transition-delay. A transition, not a keyframe
+     animation, so the delay can be set per item without a class per step. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * One global switch for every animation on the site. Users who ask their OS
+ * for less motion get the same layout with the movement removed, including
+ * the scroll reveals above — they settle instantly instead of staying hidden.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,0 +1,487 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Bell,
+  ChevronDown,
+  Crown,
+  LogOut,
+  Menu,
+  Moon,
+  Search,
+  Settings,
+  Sun,
+  User,
+  X,
+} from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { useTheme } from "@/lib/hooks/useTheme";
+import { logout, type UserOut } from "@/lib/studentApi";
+import type { NavItem } from "@/types/catalog";
+
+/** Route for a navigation row; the taxonomy itself is never hardcoded. */
+export function hrefFor(item: NavItem): string {
+  switch (item.kind) {
+    case "category":
+      return `/app/category/${item.slug}`;
+    case "language":
+      return `/app/language/${item.slug}`;
+    case "part":
+      // slug is "<category>/<part>"
+      return `/app/category/${item.slug}`;
+    default:
+      return item.slug === "app" ? "/app" : `/app/${item.slug}`;
+  }
+}
+
+// "Testlar" and "Kurslar" are deliberately not in the menu: each direction
+// (Milliy sertifikat, Tillar, IELTS, SAT, ...) is its own entry instead. The
+// other static rows (results, live lessons, ...) are reachable from the
+// dashboard, the user menu and the mobile menu, not the top bar.
+const HIDDEN = new Set(["tests", "courses"]);
+
+function isActive(pathname: string, href: string): boolean {
+  return href === "/app" ? pathname === "/app" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Same look as the landing header: plain label, with a blue rule under it
+    that is full width when current and grows from the centre on hover. */
+function pillClass(active: boolean): string {
+  return `focusable relative flex items-center gap-1.5 rounded-lg px-3 py-3 text-[15px] font-medium transition-colors xl:px-4
+    after:absolute after:inset-x-3 after:bottom-1 xl:after:inset-x-4 after:h-0.5 after:origin-center after:rounded-full
+    after:bg-primary after:transition-transform after:duration-200 after:content-[''] ${
+      active
+        ? "text-primary after:scale-x-100"
+        : "text-muted after:scale-x-0 hover:text-ink hover:after:scale-x-100"
+    }`;
+}
+
+/** Highlighted entry for a category with an accent colour: a bordered, tinted
+    pill with a soft glow on hover, so it reads as separate from the plain links. */
+function accentPillClass(): string {
+  return "focusable flex items-center gap-2 rounded-full border px-4 py-2 text-[15px] font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_22px_var(--glow)]";
+}
+
+/** Hover-or-click dropdown pill used for each direction in the top bar. */
+function Dropdown({
+  label,
+  href,
+  active,
+  accent,
+  icon,
+  hasMenu = true,
+  children,
+}: {
+  label: string;
+  href?: string;
+  active: boolean;
+  /** Hex colour: renders the entry as a highlighted, separate pill. */
+  accent?: string | null;
+  icon?: string;
+  /** False when there is nothing to drop down: no chevron, no empty panel. */
+  hasMenu?: boolean;
+  children: (close: () => void) => React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const close = () => setOpen(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={ref}
+      className="relative"
+      onMouseEnter={() => hasMenu && setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <div
+        className={accent ? accentPillClass() : pillClass(active)}
+        style={
+          accent
+            ? ({
+                borderColor: `${accent}${active ? "ff" : "66"}`,
+                backgroundColor: `${accent}${active ? "38" : "1f"}`,
+                "--glow": `${accent}99`,
+              } as React.CSSProperties)
+            : undefined
+        }
+      >
+        {accent && icon && (
+          <span style={{ color: accent }}>
+            <Icon name={icon} className="h-[18px] w-[18px]" />
+          </span>
+        )}
+        {href ? (
+          <Link href={href} className="focusable rounded-md" onClick={close}>
+            {label}
+          </Link>
+        ) : (
+          <button type="button" className="focusable rounded-md" onClick={() => setOpen((v) => !v)}>
+            {label}
+          </button>
+        )}
+        {hasMenu && (
+        <button
+          type="button"
+          aria-label={`${label} menyusini ${open ? "yopish" : "ochish"}`}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          className="focusable -mr-1 rounded-md p-0.5"
+        >
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        </button>
+        )}
+      </div>
+
+      {open && hasMenu && (
+        <div className="absolute left-0 top-full z-50 pt-2">
+          <div className="max-h-[70vh] w-80 animate-fade-up overflow-y-auto rounded-2xl border border-line bg-card p-2 shadow-lift">
+            {children(close)}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MenuLink({
+  item,
+  onNavigate,
+  depth = 0,
+}: {
+  item: NavItem;
+  onNavigate: () => void;
+  depth?: number;
+}) {
+  const pathname = usePathname();
+  const href = hrefFor(item);
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      aria-current={isActive(pathname, href) ? "page" : undefined}
+      className={`focusable flex items-center gap-3.5 rounded-xl px-4 py-3 text-base transition-colors hover:bg-card-hover ${
+        isActive(pathname, href) ? "font-semibold text-primary" : "text-ink"
+      }`}
+      style={depth ? { paddingLeft: `${16 + depth * 18}px` } : undefined}
+    >
+      <Icon name={item.icon} className="h-5 w-5 shrink-0 text-muted" />
+      <span className="truncate">{item.label}</span>
+      {item.badge && (
+        <span className="ml-auto shrink-0 rounded-md bg-card-hover px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
+          {item.badge}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+/** A row plus its children, flattened — used by the dropdown and the mobile sheet. */
+function MenuTree({ items, onNavigate }: { items: NavItem[]; onNavigate: () => void }) {
+  return (
+    <>
+      {items.map((item) => (
+        <div key={item.key}>
+          <MenuLink item={item} onNavigate={onNavigate} />
+          {item.children.map((child) => (
+            <MenuLink key={child.key} item={child} onNavigate={onNavigate} depth={1} />
+          ))}
+        </div>
+      ))}
+    </>
+  );
+}
+
+export function AppHeader({
+  items,
+  loading,
+  user,
+}: {
+  items: NavItem[];
+  loading: boolean;
+  user: UserOut | null;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [theme, toggleTheme] = useTheme();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [queryText, setQueryText] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  const statics = items.filter((i) => i.kind === "static");
+  const categories = items.filter((i) => i.kind === "category");
+
+  // Ctrl+K focuses search; Escape closes the user menu.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+      if (e.key === "Escape") setUserMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
+
+  useEffect(() => setMobileOpen(false), [pathname]);
+
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const term = queryText.trim();
+    if (term) {
+      router.push(`/app/search?q=${encodeURIComponent(term)}`);
+      setMobileOpen(false);
+    }
+  };
+
+  const initial = (user?.name ?? "U").charAt(0).toUpperCase();
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-xl">
+      <div className="mx-auto flex h-20 max-w-[1320px] items-center gap-4 px-4 sm:px-6 xl:gap-6">
+        <Link href="/app" className="focusable flex shrink-0 items-center gap-2 rounded-xl" aria-label="UPscore">
+          <Image src="/images/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" priority />
+          <span className="text-xl font-extrabold tracking-tight text-ink">
+            <span className="text-primary">UP</span>score
+          </span>
+        </Link>
+
+        <nav
+          className="ml-2 hidden items-center gap-1 lg:flex xl:ml-8 xl:gap-3"
+          aria-label="Asosiy menyu"
+        >
+          {loading ? (
+            <div className="flex gap-2">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-9 w-28 rounded-lg" />
+              ))}
+            </div>
+          ) : (
+            <>
+              {categories
+                .filter((c) => !c.accent)
+                .map((category) => {
+                  const href = hrefFor(category);
+                  return (
+                    <Dropdown
+                      key={category.key}
+                      label={category.label}
+                      href={href}
+                      active={isActive(pathname, href)}
+                      hasMenu={category.children.length > 0}
+                    >
+                      {(close) => <MenuTree items={category.children} onNavigate={close} />}
+                    </Dropdown>
+                  );
+                })}
+
+              {/* Accented directions (Olimpiadalar) sit apart, after a divider. */}
+              {categories.some((c) => c.accent) && (
+                <span className="mx-1 h-6 w-px bg-line xl:mx-2" aria-hidden />
+              )}
+              {categories
+                .filter((c) => c.accent)
+                .map((category) => {
+                  const href = hrefFor(category);
+                  return (
+                    <Dropdown
+                      key={category.key}
+                      label={category.label}
+                      href={href}
+                      active={isActive(pathname, href)}
+                      accent={category.accent}
+                      icon={category.icon}
+                      hasMenu={category.children.length > 0}
+                    >
+                      {(close) => <MenuTree items={category.children} onNavigate={close} />}
+                    </Dropdown>
+                  );
+                })}
+            </>
+          )}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-2 xl:gap-4">
+          <form onSubmit={submitSearch} role="search" className="relative hidden xl:block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <input
+              ref={searchRef}
+              value={queryText}
+              onChange={(e) => setQueryText(e.target.value)}
+              placeholder="Qidirish…"
+              aria-label="Qidiruv"
+              className="focusable h-10 w-44 rounded-xl border border-line bg-card pl-9 pr-16 text-sm text-ink transition-all duration-200 placeholder:text-muted focus:w-64"
+            />
+            <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-line px-1.5 py-0.5 text-[10px] text-muted">
+              Ctrl K
+            </kbd>
+          </form>
+          <Link
+            href="/app/search"
+            aria-label="Qidirish"
+            className="focusable hidden rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink sm:block xl:hidden"
+          >
+            <Search className="h-[18px] w-[18px]" />
+          </Link>
+
+          <Link href="/app/premium" className="btn-gold hidden h-10 shrink-0 xl:inline-flex">
+            <Crown className="h-4 w-4" />
+            Premium
+          </Link>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Yorug' rejimga o'tish" : "Qorong'i rejimga o'tish"}
+            className="focusable rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink"
+          >
+            {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+          </button>
+
+          <Link
+            href="/app/notifications"
+            aria-label="Bildirishnomalar"
+            className="focusable hidden rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink xl:block"
+          >
+            <Bell className="h-[18px] w-[18px]" />
+          </Link>
+
+          <div className="relative" ref={userMenuRef}>
+            <button
+              type="button"
+              onClick={() => setUserMenuOpen((v) => !v)}
+              aria-haspopup="menu"
+              aria-expanded={userMenuOpen}
+              className="focusable flex items-center gap-2 rounded-xl border border-line bg-card p-1.5 hover:bg-card-hover xl:pr-2.5"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-on-primary">
+                {initial}
+              </span>
+              <span className="hidden max-w-[110px] truncate text-sm font-medium text-ink xl:block">
+                {user?.name ?? "Profil"}
+              </span>
+            </button>
+
+            {userMenuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 top-full mt-2 w-56 animate-fade-up overflow-hidden rounded-2xl border border-line bg-card shadow-lift"
+              >
+                <div className="border-b border-line px-4 py-3">
+                  <p className="truncate text-sm font-semibold text-ink">{user?.name ?? "Foydalanuvchi"}</p>
+                  <p className="text-xs text-muted">{user?.points ?? 0} ball</p>
+                </div>
+                {[
+                  { href: "/app/profile", icon: User, label: "Profil" },
+                  { href: "/app/settings", icon: Settings, label: "Sozlamalar" },
+                  ...(user?.role === "admin" || user?.role === "content_editor"
+                    ? [{ href: "/admin", icon: Crown, label: "Admin panel" }]
+                    : []),
+                ].map(({ href, icon: IconComponent, label }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    role="menuitem"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-muted hover:bg-card-hover hover:text-ink"
+                  >
+                    <IconComponent className="h-4 w-4" /> {label}
+                  </Link>
+                ))}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={async () => {
+                    await logout();
+                    router.replace("/");
+                  }}
+                  className="flex w-full items-center gap-2.5 border-t border-line px-4 py-2.5 text-left text-sm text-muted hover:bg-card-hover hover:text-ink"
+                >
+                  <LogOut className="h-4 w-4" /> Chiqish
+                </button>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-expanded={mobileOpen}
+            aria-label="Menyu"
+            className="focusable rounded-xl p-2.5 text-muted hover:bg-card-hover hover:text-ink lg:hidden"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {mobileOpen && (
+        <nav
+          className="max-h-[calc(100vh-5rem)] animate-fade-up overflow-y-auto border-t border-line bg-bg px-4 py-3 lg:hidden"
+          aria-label="Mobil menyu"
+        >
+          <form onSubmit={submitSearch} role="search" className="relative mb-3">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <input
+              value={queryText}
+              onChange={(e) => setQueryText(e.target.value)}
+              placeholder="Testlar yoki kurslarni qidiring…"
+              aria-label="Qidiruv"
+              className="focusable h-11 w-full rounded-xl border border-line bg-card pl-9 pr-3 text-sm text-ink placeholder:text-muted"
+            />
+          </form>
+          {loading ? (
+            <div className="space-y-2">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-10 w-full rounded-xl" />
+              ))}
+            </div>
+          ) : (
+            <MenuTree
+              items={items.filter((i) => !HIDDEN.has(i.slug ?? ""))}
+              onNavigate={() => setMobileOpen(false)}
+            />
+          )}
+          <Link
+            href="/app/premium"
+            onClick={() => setMobileOpen(false)}
+            className="btn-gold mt-3 w-full"
+          >
+            <Crown className="h-4 w-4" />
+            Premium olish
+          </Link>
+        </nav>
+      )}
+    </header>
+  );
+}

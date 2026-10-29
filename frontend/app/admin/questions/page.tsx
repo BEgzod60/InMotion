@@ -42,7 +42,7 @@ export default function QuestionBankPage() {
         <select
           value={section}
           onChange={(e) => setSection(e.target.value)}
-          className="rounded border border-gray-300 px-2 py-1"
+          className="rounded border border-line px-2 py-1"
         >
           <option value="">Barcha bo&apos;limlar</option>
           <option value="rw">R&amp;W</option>
@@ -52,16 +52,16 @@ export default function QuestionBankPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Savol matnidan qidirish"
-          className="flex-1 rounded border border-gray-300 px-2 py-1"
+          className="flex-1 rounded border border-line px-2 py-1"
         />
-        <button onClick={search} className="rounded bg-brand px-4 text-white">
+        <button onClick={search} className="rounded-xl bg-primary px-4 font-semibold text-on-primary">
           Qidirish
         </button>
       </div>
       {error && <p className="text-red-600">{error}</p>}
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b text-left text-gray-500">
+          <tr className="border-b text-left text-muted">
             <th className="py-2">Savol</th>
             <th>Domen</th>
             <th>Qiyinlik</th>
@@ -83,7 +83,7 @@ export default function QuestionBankPage() {
           ))}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={5} className="py-4 text-center text-gray-400">
+              <td colSpan={5} className="py-4 text-center text-muted">
                 Natija yo&apos;q
               </td>
             </tr>

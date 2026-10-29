@@ -16,6 +16,7 @@ from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
 from app.core.time import as_aware
 from app.models.link_token import LinkToken
+from app.services import telegram_login
 from app.services.accounts import get_or_create_user, save_phone
 from bot.keyboards import remove_kb, share_contact_kb
 
@@ -87,6 +88,27 @@ async def start_handler(message: Message, command: CommandObject) -> None:
             await message.answer(
                 "⚠️ Bog'lash havolasi yaroqsiz yoki muddati o'tgan. Saytdan qaytadan urinib ko'ring."
             )
+            return
+
+        if payload.startswith("login_"):
+            # Site sign-in: Telegram has already authenticated this user for
+            # us, so the browser that started the request never had to prove
+            # anything about who it is.
+            user = await get_or_create_user(db, "telegram", str(profile["id"]), profile)
+            approved = await telegram_login.approve(
+                db, payload.removeprefix("login_"), user.id
+            )
+            if approved:
+                await message.answer(
+                    f"✅ Saytga kirish tasdiqlandi, {user.name or 'do‘stim'}! "
+                    "Brauzerga qayting — sahifa o'zi ochiladi.",
+                    reply_markup=remove_kb,
+                )
+            else:
+                await message.answer(
+                    "⚠️ Kirish havolasi yaroqsiz yoki muddati o'tgan (5 daqiqa). "
+                    "Saytda «Telegram orqali davom etish» tugmasini qayta bosing."
+                )
             return
 
         referral_code = payload.removeprefix("ref_") if payload.startswith("ref_") else None

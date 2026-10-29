@@ -1,11 +1,28 @@
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import admin, admin_imports, attempts, auth, tests, users
+from app.api.v1.endpoints import (
+    admin,
+    admin_catalog,
+    admin_imports,
+    attempts,
+    auth,
+    catalog,
+    me,
+    plans,
+    reviews,
+    tests,
+    users,
+)
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(auth.router)
 api_router.include_router(users.router)
+api_router.include_router(catalog.router)
+api_router.include_router(me.router)
+api_router.include_router(plans.router)
+api_router.include_router(reviews.router)
 api_router.include_router(tests.router)
 api_router.include_router(attempts.router)
 api_router.include_router(admin.router)
+api_router.include_router(admin_catalog.router)
 api_router.include_router(admin_imports.router)
