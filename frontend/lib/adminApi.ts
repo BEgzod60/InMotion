@@ -8,8 +8,19 @@ import { api, apiUpload, ApiError } from "@/lib/authClient";
 
 export { logout } from "@/lib/authClient";
 
-/** Kept as a distinct name so existing admin pages' catch blocks still work. */
-export class AdminApiError extends ApiError {}
+/**
+ * Admin pages catch `AdminApiError`, but `api()` throws `ApiError`. They used
+ * to be two different classes, so `instanceof AdminApiError` was never true
+ * and every server message ("Bu slug band", "Test topilmadi", …) was replaced
+ * by a generic fallback. One alias keeps the existing catch blocks working.
+ */
+export const AdminApiError = ApiError;
+export type AdminApiError = ApiError;
+
+/** The message to show for any thrown value. */
+export function errorMessage(e: unknown, fallback = "Noma'lum xatolik"): string {
+  return e instanceof ApiError ? e.message : fallback;
+}
 
 export function adminFetch<T>(path: string, init?: RequestInit): Promise<T> {
   return api<T>(path, init);

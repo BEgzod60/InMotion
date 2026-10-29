@@ -180,3 +180,32 @@ async def test_continue_omits_attempts_with_no_answers(client):
 
     items = (await client.get("/api/v1/me/continue")).json()["exams"]
     assert all(e["test_id"] != test_id for e in items)
+
+
+@pytest.mark.asyncio
+async def test_admin_can_open_a_students_result_but_other_students_cannot(client):
+    test_id = await _published_test_with_module("Result Access Mock")
+    client.cookies.clear()
+    await client.post("/api/v1/auth/dev-login", params={"telegram_id": "result-owner"})
+    me = (await client.get("/api/v1/users/me")).json()
+    async with AsyncSessionLocal() as db:
+        attempt = Attempt(user_id=me["id"], test_id=test_id, status="completed", score_rw=500, score_math=500)
+        db.add(attempt)
+        await db.commit()
+        attempt_id = attempt.id
+    assert (await client.get(f"/api/v1/attempts/{attempt_id}/result")).status_code == 200
+
+    client.cookies.clear()
+    await client.post("/api/v1/auth/dev-login", params={"telegram_id": "result-stranger"})
+    assert (await client.get(f"/api/v1/attempts/{attempt_id}/result")).status_code == 404
+
+    client.cookies.clear()
+    await client.post("/api/v1/auth/dev-login", params={"telegram_id": "result-admin"})
+    admin = (await client.get("/api/v1/users/me")).json()
+    from app.models.user import User
+
+    async with AsyncSessionLocal() as db:
+        row = await db.get(User, admin["id"])
+        row.role = "admin"
+        await db.commit()
+    assert (await client.get(f"/api/v1/attempts/{attempt_id}/result")).status_code == 200

@@ -1,13 +1,16 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { ChevronDown, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { useConfirm, useToast } from "@/components/admin/AdminProviders";
 import { AdminPage, Field, inputClass, textareaClass } from "@/components/admin/AdminPage";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { AdminApiError } from "@/lib/adminApi";
 import { adminCategories, adminCourses, adminLanguages } from "@/lib/adminCatalogApi";
 import { useAsync } from "@/lib/hooks/useAsync";
 import type { CourseCard } from "@/types/catalog";
+
+const PRICE_LABEL: Record<string, string> = { free: "Bepul", paid: "Pullik" };
 
 const EMPTY = {
   slug: "",
@@ -28,28 +31,58 @@ export default function AdminCoursesPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const toast = useToast();
 
   function fail(e: unknown, fallback: string) {
+    toast.error(e instanceof AdminApiError ? e.message : fallback);
     setError(e instanceof AdminApiError ? e.message : fallback);
   }
 
+  function startEdit(course: CourseCard) {
+    setEditingId(course.id);
+    setForm({
+      slug: course.slug,
+      title: course.title,
+      description: course.description ?? "",
+      cover_image_url: course.cover_image_url ?? "",
+      level: course.level,
+      category_id: course.category_id ?? "",
+      language_id: course.language_id ?? "",
+      price_type: course.price_type,
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(EMPTY);
+  }
+
+  /** Creates a course, or saves the changes when one is being edited. */
   async function create(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    const body = {
+      ...form,
+      description: form.description || null,
+      cover_image_url: form.cover_image_url || null,
+      category_id: form.category_id || null,
+      language_id: form.language_id || null,
+    };
     try {
-      await adminCourses.create({
-        ...form,
-        description: form.description || null,
-        cover_image_url: form.cover_image_url || null,
-        category_id: form.category_id || null,
-        language_id: form.language_id || null,
-        order: (list.data ?? []).length * 10,
-      });
-      setForm(EMPTY);
+      if (editingId) {
+        await adminCourses.update(editingId, body);
+        toast.success("Kurs saqlandi.");
+      } else {
+        await adminCourses.create({ ...body, order: (list.data ?? []).length * 10 });
+        toast.success("Kurs yaratildi.");
+      }
+      cancelEdit();
       list.reload();
     } catch (e) {
-      fail(e, "Kurs yaratilmadi");
+      fail(e, editingId ? "Kursni saqlab bo'lmadi" : "Kurs yaratilmadi");
     } finally {
       setBusy(false);
     }
@@ -59,6 +92,7 @@ export default function AdminCoursesPage() {
     setError(null);
     try {
       await adminCourses.update(course.id, body);
+      toast.success("Saqlandi.");
       list.reload();
     } catch (e) {
       fail(e, "Saqlab bo'lmadi");
@@ -158,9 +192,16 @@ export default function AdminCoursesPage() {
           </Field>
         </div>
         <div className="flex items-end">
-          <button type="submit" disabled={busy} className="btn-primary focusable w-full">
-            {busy ? "Yaratilmoqda..." : "Kurs yaratish"}
-          </button>
+          <div className="flex w-full gap-2">
+            <button type="submit" disabled={busy} className="btn-primary focusable flex-1">
+              {busy ? "Saqlanmoqda..." : editingId ? "Saqlash" : "Kurs yaratish"}
+            </button>
+            {editingId && (
+              <button type="button" onClick={cancelEdit} className="btn-ghost focusable">
+                Bekor qilish
+              </button>
+            )}
+          </div>
         </div>
       </form>
 
@@ -191,6 +232,28 @@ export default function AdminCoursesPage() {
                     {course.category_name ? ` · ${course.category_name}` : ""}
                   </p>
                 </div>
+                <select
+                  value={course.price_type}
+                  onChange={(e) => patch(course, { price_type: e.target.value })}
+                  aria-label={`${course.title} narx turi`}
+                  className={`${inputClass} h-10 w-auto font-semibold ${
+                    course.price_type === "paid" ? "text-[#C2820B]" : "text-[#0E9F6E]"
+                  }`}
+                >
+                  {Object.entries(PRICE_LABEL).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => startEdit(course)}
+                  className="focusable rounded-lg p-2 text-muted hover:bg-card-hover hover:text-primary"
+                  aria-label={`${course.title} ni tahrirlash`}
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
                 <label className="flex items-center gap-2 text-xs text-muted">
                   <input
                     type="checkbox"
@@ -215,6 +278,7 @@ export default function AdminCoursesPage() {
 }
 
 function CourseModules({ courseId, onChange }: { courseId: string; onChange: () => void }) {
+  const confirm = useConfirm();
   const modules = useAsync(() => adminCourses.modules(courseId), [courseId]);
   const [moduleTitle, setModuleTitle] = useState("");
   const [lessonDraft, setLessonDraft] = useState<Record<string, string>>({});
@@ -279,7 +343,13 @@ function CourseModules({ courseId, onChange }: { courseId: string; onChange: () 
                 <button
                   type="button"
                   onClick={async () => {
-                    if (!window.confirm(`"${module.title}" modulini o'chirasizmi?`)) return;
+                    const ok = await confirm({
+                      title: `"${module.title}" modulini o'chiramizmi?`,
+                      message: "Ichidagi barcha darslar ham o'chadi.",
+                      confirmLabel: "O'chirish",
+                      danger: true,
+                    });
+                    if (!ok) return;
                     try {
                       await adminCourses.removeModule(module.id);
                       refresh();

@@ -1,9 +1,13 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import { Field, inputClass, textareaClass } from "@/components/admin/AdminPage";
-import { adminFetch, AdminApiError } from "@/lib/adminApi";
+import { useParams, useRouter } from "next/navigation";
+import { AlertCircle, CheckCircle2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { AdminPage, Field, inputClass, StatusBadge, tdClass, textareaClass, thClass } from "@/components/admin/AdminPage";
+import { useConfirm, useToast } from "@/components/admin/AdminProviders";
+import { QuestionForm, type QuestionValues } from "@/components/admin/QuestionForm";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { adminFetch, errorMessage } from "@/lib/adminApi";
 import { adminCategories, adminLanguages } from "@/lib/adminCatalogApi";
 import { useAsync } from "@/lib/hooks/useAsync";
 import type { AdminTest } from "@/types/catalog";
@@ -19,32 +23,30 @@ interface ModuleRow {
 interface QuestionRow {
   id: string;
   order: number;
-  type: string;
+  type: "mcq" | "spr";
+  passage: string | null;
   prompt: string;
+  options: Record<string, string>;
   answer: string;
+  domain: string | null;
+  explanation_uz: string | null;
   correct_rate: number | null;
   attempts_count: number;
 }
 
-const STATUS_NEXT: Record<string, string | null> = {
-  draft: "review",
-  review: "published",
-  published: null,
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  draft: "Qoralama",
-  review: "Ko'rib chiqilmoqda",
-  published: "Nashr qilingan",
-};
+const SECTION_LABEL: Record<string, string> = { rw: "Reading & Writing", math: "Mathematics" };
+const DIFFICULTY_LABEL: Record<string, string> = { base: "Asosiy", easy: "Oson", hard: "Qiyin" };
 
 export default function TestDetailPage() {
   const testId = useParams<{ id: string }>().id;
+  const router = useRouter();
+  const toast = useToast();
+  const confirm = useConfirm();
 
   const [test, setTest] = useState<AdminTest | null>(null);
   const [modules, setModules] = useState<ModuleRow[]>([]);
   const [questionsByModule, setQuestionsByModule] = useState<Record<string, QuestionRow[]>>({});
-  const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const categories = useAsync(() => adminCategories.list(), []);
   const languages = useAsync(() => adminLanguages.list(), []);
@@ -59,129 +61,204 @@ export default function TestDetailPage() {
 
     const entries = await Promise.all(
       mods.map(
-        async (m) =>
-          [m.id, await adminFetch<QuestionRow[]>(`/admin/modules/${m.id}/questions`)] as const
-      )
+        async (m) => [m.id, await adminFetch<QuestionRow[]>(`/admin/modules/${m.id}/questions`)] as const,
+      ),
     );
     setQuestionsByModule(Object.fromEntries(entries));
   }, [testId]);
 
   useEffect(() => {
-    load().catch((e: unknown) =>
-      setError(e instanceof AdminApiError ? e.message : "Noma'lum xatolik")
-    );
+    load().catch((e: unknown) => setLoadError(errorMessage(e)));
   }, [load]);
 
-  function fail(e: unknown) {
-    setError(e instanceof AdminApiError ? e.message : "Noma'lum xatolik");
-  }
-
-  async function patchTest(body: Record<string, unknown>) {
-    setError(null);
+  /** Runs an admin call, reloads, and reports the outcome. Returns whether it worked. */
+  async function run(action: () => Promise<unknown>, success: string): Promise<boolean> {
     try {
-      await adminFetch(`/admin/tests/${testId}`, { method: "PATCH", body: JSON.stringify(body) });
+      await action();
       await load();
+      toast.success(success);
+      return true;
     } catch (e) {
-      fail(e);
+      toast.error(errorMessage(e));
+      return false;
     }
   }
 
-  async function addModule(section: string, stage: number, difficulty: string, duration: number) {
-    setError(null);
-    try {
-      await adminFetch(`/admin/tests/${testId}/modules`, {
-        method: "POST",
-        body: JSON.stringify({ section, stage, difficulty, duration_seconds: duration }),
+  const patchTest = (body: Record<string, unknown>, success: string) =>
+    run(() => adminFetch(`/admin/tests/${testId}`, { method: "PATCH", body: JSON.stringify(body) }), success);
+
+  async function changeStatus(status: string) {
+    if (status === "published") {
+      const ok = await confirm({
+        title: "Imtihonni nashr qilamizmi?",
+        message:
+          "Nashr qilingach talabalar uni ko'radi va ishlay boshlaydi. Savollarni o'zgartirib bo'lmaydi (faqat nusxa olish mumkin).",
+        confirmLabel: "Nashr qilish",
       });
-      await load();
-    } catch (e) {
-      fail(e);
+      if (!ok) return;
     }
+    if (status === "archived") {
+      const ok = await confirm({
+        title: "Arxivga olamizmi?",
+        message: "Imtihon talabalar saytidan yo'qoladi. Keyin uni qayta nashr qilishingiz mumkin.",
+        confirmLabel: "Arxivga olish",
+      });
+      if (!ok) return;
+    }
+    const messages: Record<string, string> = {
+      review: "Ko'rib chiqishga yuborildi.",
+      draft: "Qoralamaga qaytarildi.",
+      published: "Imtihon nashr qilindi.",
+      archived: "Imtihon arxivga olindi.",
+    };
+    await patchTest({ status }, messages[status] ?? "Holat o'zgardi.");
   }
 
   async function duplicate() {
-    setError(null);
     try {
-      const copy = await adminFetch<AdminTest>(`/admin/tests/${testId}/duplicate`, {
-        method: "POST",
-      });
-      window.location.href = `/admin/tests/${copy.id}`;
+      const copy = await adminFetch<AdminTest>(`/admin/tests/${testId}/duplicate`, { method: "POST" });
+      toast.success("Nusxa yaratildi.");
+      router.push(`/admin/tests/${copy.id}`);
     } catch (e) {
-      fail(e);
+      toast.error(errorMessage(e));
     }
   }
 
   if (!test) {
-    return error ? (
-      <p className="text-rose-300">{error}</p>
+    return loadError ? (
+      <AdminPage icon="ClipboardList" title="Imtihon" error={loadError} crumbs={[{ label: "Imtihonlar", href: "/admin/tests" }]}>
+        <></>
+      </AdminPage>
     ) : (
-      <p className="text-muted">Yuklanmoqda...</p>
+      <Skeleton className="mx-auto h-96 w-full max-w-[1200px] rounded-3xl" />
     );
   }
 
-  const next = STATUS_NEXT[test.status];
-  const editable = test.status !== "published";
+  const editable = test.status === "draft" || test.status === "review";
+  const questionTotal = Object.values(questionsByModule).reduce((sum, list) => sum + list.length, 0);
+  const checks = [
+    { ok: modules.length > 0, text: "Kamida bitta modul qo'shilgan" },
+    { ok: questionTotal > 0, text: `Savollar bor (${questionTotal} ta)` },
+    { ok: !!test.category_id, text: "Yo'nalish tanlangan (aks holda talaba topa olmaydi)" },
+  ];
+  const ready = checks.every((c) => c.ok);
+
+  const actions = (
+    <>
+      <StatusBadge status={test.status} />
+      {test.status === "draft" && (
+        <button type="button" onClick={() => changeStatus("review")} className="btn-primary focusable h-11 px-5 text-base">
+          Ko&apos;rib chiqishga yuborish
+        </button>
+      )}
+      {test.status === "review" && (
+        <>
+          <button type="button" onClick={() => changeStatus("draft")} className="btn-ghost focusable h-11 px-5 text-base">
+            Qoralamaga qaytarish
+          </button>
+          <button
+            type="button"
+            onClick={() => changeStatus("published")}
+            disabled={!ready}
+            title={ready ? undefined : "Avval pastdagi shartlarni bajaring"}
+            className="btn-primary focusable h-11 px-5 text-base"
+          >
+            Nashr qilish
+          </button>
+        </>
+      )}
+      {test.status === "published" && (
+        <button type="button" onClick={() => changeStatus("archived")} className="btn-ghost focusable h-11 px-5 text-base">
+          Arxivga olish
+        </button>
+      )}
+      {test.status === "archived" && (
+        <button type="button" onClick={() => changeStatus("published")} className="btn-primary focusable h-11 px-5 text-base">
+          Qayta nashr qilish
+        </button>
+      )}
+      {!editable && (
+        <button type="button" onClick={duplicate} className="btn-ghost focusable h-11 px-5 text-base">
+          Nusxa olish
+        </button>
+      )}
+    </>
+  );
 
   return (
-    <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">{test.name}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="chip">{STATUS_LABEL[test.status] ?? test.status}</span>
-          {next && (
-            <button
-              type="button"
-              onClick={() => patchTest({ status: next })}
-              className="btn-primary focusable h-9"
-            >
-              &quot;{STATUS_LABEL[next] ?? next}&quot;ga o&apos;tkazish
-            </button>
-          )}
-          {test.status === "published" && (
-            <button type="button" onClick={duplicate} className="btn-ghost focusable h-9">
-              Nusxa olish
-            </button>
-          )}
-        </div>
-      </div>
-
-      {error && (
-        <p role="alert" className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300">
-          {error}
+    <AdminPage
+      icon="ClipboardList"
+      title={test.name}
+      crumbs={[{ label: "Imtihonlar", href: "/admin/tests" }]}
+      actions={actions}
+    >
+      {!editable && (
+        <p className="mb-6 rounded-2xl border border-line bg-card px-5 py-4 text-base text-muted">
+          Nashr qilingan yoki arxivdagi imtihonning savollari o&apos;zgartirilmaydi, chunki talabalar uni ishlayotgan
+          bo&apos;lishi mumkin. Tahrirlash uchun <strong className="text-ink">&quot;Nusxa olish&quot;</strong> tugmasini bosing.
         </p>
       )}
 
-      <section className="card mb-6 p-5">
-        <h2 className="mb-4 font-bold text-ink">Imtihon ma&apos;lumotlari</h2>
+      {test.status !== "published" && test.status !== "archived" && (
+        <section className="card mb-8 p-6" aria-label="Nashrga tayyorlik">
+          <h2 className="mb-4 text-lg font-bold text-ink">Nashrga tayyormi?</h2>
+          <ul className="space-y-2.5">
+            {checks.map((c) => (
+              <li key={c.text} className="flex items-center gap-3 text-base">
+                {c.ok ? (
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-[#0E9F6E]" aria-hidden />
+                ) : (
+                  <AlertCircle className="h-5 w-5 shrink-0 text-[#F5B731]" aria-hidden />
+                )}
+                <span className={c.ok ? "text-ink" : "text-muted"}>{c.text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="card mb-8 p-6">
+        <h2 className="mb-5 text-lg font-bold text-ink">Imtihon ma&apos;lumotlari</h2>
         <MetadataForm
           test={test}
-          categories={(categories.data ?? []).map((c) => ({ id: c.id, name: c.name }))}
+          categories={(categories.data ?? []).map((c) => ({ id: c.id, name: `${c.parent_id ? "— " : ""}${c.name}` }))}
           languages={(languages.data ?? []).map((l) => ({ id: l.id, name: l.name }))}
-          onSave={patchTest}
+          onSave={(body) => patchTest(body, "Ma'lumotlar saqlandi.")}
         />
       </section>
 
-      {editable ? (
-        <AddModuleForm onAdd={addModule} />
-      ) : (
-        <p className="card p-4 text-sm text-muted">
-          Nashr qilingan test o&apos;zgartirilmaydi — tahrir qilish uchun nusxa oling.
-        </p>
+      {editable && (
+        <AddModuleForm
+          onAdd={(section, stage, difficulty, minutes) =>
+            run(
+              () =>
+                adminFetch(`/admin/tests/${testId}/modules`, {
+                  method: "POST",
+                  body: JSON.stringify({ section, stage, difficulty, duration_seconds: minutes * 60 }),
+                }),
+              "Modul qo'shildi.",
+            )
+          }
+        />
       )}
 
-      <div className="mt-6 flex flex-col gap-6">
+      <div className="mt-8 flex flex-col gap-8">
         {modules.map((m) => (
           <ModuleCard
             key={m.id}
             module={m}
             questions={questionsByModule[m.id] ?? []}
             editable={editable}
-            onChanged={load}
+            run={run}
           />
         ))}
-        {modules.length === 0 && <p className="text-muted">Hali modul qo&apos;shilmagan.</p>}
+        {modules.length === 0 && (
+          <p className="rounded-2xl border border-dashed border-line p-8 text-center text-base text-muted">
+            Hali modul qo&apos;shilmagan. {editable ? "Yuqoridagi shaklda birinchi modulni qo'shing." : ""}
+          </p>
+        )}
       </div>
-    </div>
+    </AdminPage>
   );
 }
 
@@ -194,7 +271,7 @@ function MetadataForm({
   test: AdminTest;
   categories: { id: string; name: string }[];
   languages: { id: string; name: string }[];
-  onSave: (body: Record<string, unknown>) => Promise<void>;
+  onSave: (body: Record<string, unknown>) => Promise<boolean>;
 }) {
   const [form, setForm] = useState({
     name: test.name,
@@ -206,39 +283,29 @@ function MetadataForm({
     price_type: test.price_type,
   });
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    // The parent reports success or failure with a toast; "Saqlandi" is not
+    // claimed here, so a rejected save can no longer look like a good one.
+    await onSave({
+      ...form,
+      category_id: form.category_id || null,
+      language_id: form.language_id || null,
+      description: form.description || null,
+      instructions: form.instructions || null,
+    });
+    setSaving(false);
+  }
 
   return (
-    <form
-      className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setSaving(true);
-        setSaved(false);
-        await onSave({
-          ...form,
-          category_id: form.category_id || null,
-          language_id: form.language_id || null,
-          description: form.description || null,
-          instructions: form.instructions || null,
-        });
-        setSaving(false);
-        setSaved(true);
-      }}
-    >
+    <form className="grid gap-5 md:grid-cols-2 xl:grid-cols-3" onSubmit={submit}>
       <Field label="Nomi">
-        <input
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-          className={inputClass}
-        />
+        <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputClass} required />
       </Field>
-      <Field label="Kategoriya" hint="Talaba kabinetida qaysi bo'limda ko'rinadi">
-        <select
-          value={form.category_id}
-          onChange={(e) => setForm({ ...form, category_id: e.target.value })}
-          className={inputClass}
-        >
+      <Field label="Yo'nalish" hint="Talaba kabinetida qaysi bo'limda ko'rinadi">
+        <select value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })} className={inputClass}>
           <option value="">— yo&apos;q —</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
@@ -248,11 +315,7 @@ function MetadataForm({
         </select>
       </Field>
       <Field label="Til">
-        <select
-          value={form.language_id}
-          onChange={(e) => setForm({ ...form, language_id: e.target.value })}
-          className={inputClass}
-        >
+        <select value={form.language_id} onChange={(e) => setForm({ ...form, language_id: e.target.value })} className={inputClass}>
           <option value="">— yo&apos;q —</option>
           {languages.map((l) => (
             <option key={l.id} value={l.id}>
@@ -262,47 +325,30 @@ function MetadataForm({
         </select>
       </Field>
       <Field label="Daraja">
-        <select
-          value={form.level}
-          onChange={(e) => setForm({ ...form, level: e.target.value })}
-          className={inputClass}
-        >
+        <select value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} className={inputClass}>
           <option value="easy">Oson</option>
           <option value="medium">O&apos;rta</option>
           <option value="hard">Qiyin</option>
         </select>
       </Field>
       <Field label="Narx turi">
-        <select
-          value={form.price_type}
-          onChange={(e) => setForm({ ...form, price_type: e.target.value })}
-          className={inputClass}
-        >
+        <select value={form.price_type} onChange={(e) => setForm({ ...form, price_type: e.target.value })} className={inputClass}>
           <option value="free">Bepul</option>
           <option value="paid">Pullik</option>
         </select>
       </Field>
-      <div className="md:col-span-2 xl:col-span-3 grid gap-4 md:grid-cols-2">
-        <Field label="Tavsif">
-          <textarea
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-            className={textareaClass}
-          />
+      <div className="grid gap-5 md:col-span-2 md:grid-cols-2 xl:col-span-3">
+        <Field label="Tavsif" hint="Imtihon kartasida ko'rinadi">
+          <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className={textareaClass} />
         </Field>
         <Field label="Ko'rsatmalar" hint="Test boshlanishidan oldin ko'rsatiladi">
-          <textarea
-            value={form.instructions}
-            onChange={(e) => setForm({ ...form, instructions: e.target.value })}
-            className={textareaClass}
-          />
+          <textarea value={form.instructions} onChange={(e) => setForm({ ...form, instructions: e.target.value })} className={textareaClass} />
         </Field>
       </div>
-      <div className="flex items-center gap-3">
-        <button type="submit" disabled={saving} className="btn-primary focusable">
-          {saving ? "Saqlanmoqda..." : "Saqlash"}
+      <div>
+        <button type="submit" disabled={saving} className="btn-primary focusable h-11 px-6 text-base">
+          {saving ? "Saqlanmoqda…" : "Saqlash"}
         </button>
-        {saved && <span className="text-sm text-primary">Saqlandi</span>}
       </div>
     </form>
   );
@@ -311,157 +357,165 @@ function MetadataForm({
 function AddModuleForm({
   onAdd,
 }: {
-  onAdd: (section: string, stage: number, difficulty: string, duration: number) => Promise<void>;
+  onAdd: (section: string, stage: number, difficulty: string, minutes: number) => Promise<boolean>;
 }) {
   const [section, setSection] = useState("rw");
   const [stage, setStage] = useState(1);
   const [difficulty, setDifficulty] = useState("base");
-  const [duration, setDuration] = useState(1920);
+  const [minutes, setMinutes] = useState(32);
 
   return (
     <form
       onSubmit={async (e) => {
         e.preventDefault();
-        await onAdd(section, stage, difficulty, duration);
+        await onAdd(section, stage, difficulty, minutes);
       }}
-      className="card flex flex-wrap items-end gap-3 p-5"
+      className="card flex flex-wrap items-end gap-5 p-6"
+      aria-label="Modul qo'shish"
     >
       <Field label="Bo'lim">
-        <select
-          value={section}
-          onChange={(e) => setSection(e.target.value)}
-          className={inputClass}
-        >
-          <option value="rw">R&amp;W</option>
-          <option value="math">Math</option>
+        <select value={section} onChange={(e) => setSection(e.target.value)} className={inputClass}>
+          <option value="rw">Reading &amp; Writing</option>
+          <option value="math">Mathematics</option>
         </select>
       </Field>
       <Field label="Bosqich">
-        <select
-          value={stage}
-          onChange={(e) => setStage(Number(e.target.value))}
-          className={inputClass}
-        >
-          <option value={1}>1</option>
-          <option value={2}>2</option>
+        <select value={stage} onChange={(e) => setStage(Number(e.target.value))} className={inputClass}>
+          <option value={1}>1-bosqich</option>
+          <option value={2}>2-bosqich</option>
         </select>
       </Field>
-      <Field label="Qiyinlik">
-        <select
-          value={difficulty}
-          onChange={(e) => setDifficulty(e.target.value)}
-          className={inputClass}
-        >
-          <option value="base">base</option>
-          <option value="easy">easy</option>
-          <option value="hard">hard</option>
+      <Field label="Qiyinlik" hint="2-bosqichda Oson/Qiyin tanlanadi">
+        <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)} className={inputClass}>
+          <option value="base">Asosiy</option>
+          <option value="easy">Oson</option>
+          <option value="hard">Qiyin</option>
         </select>
       </Field>
-      <Field label="Vaqt (soniya)">
+      <Field label="Vaqt (daqiqa)">
         <input
           type="number"
-          value={duration}
-          onChange={(e) => setDuration(Number(e.target.value))}
+          min={1}
+          value={minutes}
+          onChange={(e) => setMinutes(Number(e.target.value))}
           className={`${inputClass} w-32`}
         />
       </Field>
-      <button type="submit" className="btn-primary focusable">
+      <button type="submit" className="btn-primary focusable h-11 gap-2 px-6 text-base">
+        <Plus className="h-5 w-5" aria-hidden />
         Modul qo&apos;shish
       </button>
     </form>
   );
 }
 
+function toValues(q: QuestionRow): QuestionValues {
+  return {
+    type: q.type,
+    passage: q.passage ?? "",
+    prompt: q.prompt,
+    options: { A: "", B: "", C: "", D: "", ...q.options },
+    answer: q.answer,
+    domain: q.domain ?? "",
+    explanation: q.explanation_uz ?? "",
+  };
+}
+
 function ModuleCard({
   module,
   questions,
   editable,
-  onChanged,
+  run,
 }: {
   module: ModuleRow;
   questions: QuestionRow[];
   editable: boolean;
-  onChanged: () => Promise<void>;
+  run: (action: () => Promise<unknown>, success: string) => Promise<boolean>;
 }) {
-  const [type, setType] = useState<"mcq" | "spr">("mcq");
-  const [prompt, setPrompt] = useState("");
-  const [answer, setAnswer] = useState("A");
-  const [optionsText, setOptionsText] = useState("A:,B:,C:,D:");
-  const [explanation, setExplanation] = useState("");
-  const [domain, setDomain] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<QuestionRow | null>(null);
 
-  async function addQuestion(e: FormEvent) {
-    e.preventDefault();
-    if (!prompt.trim() || !answer.trim()) return;
-    setError(null);
+  const nextOrder = questions.reduce((max, q) => Math.max(max, q.order), 0) + 1;
 
-    // MCQ options are typed as "A:text,B:text,..."; an SPR question has none.
-    const options: Record<string, string> = {};
-    if (type === "mcq") {
-      optionsText.split(",").forEach((pair) => {
-        const [key, ...rest] = pair.split(":");
-        if (key.trim()) options[key.trim()] = rest.join(":").trim();
-      });
-    }
-
-    try {
-      await adminFetch(`/admin/modules/${module.id}/questions`, {
-        method: "POST",
-        body: JSON.stringify({
-          order: questions.length + 1,
-          type,
-          prompt,
-          options,
-          answer,
-          domain: domain || null,
-          explanation_uz: explanation || null,
-        }),
-      });
-      setPrompt("");
-      setExplanation("");
-      await onChanged();
-    } catch (e) {
-      setError(e instanceof AdminApiError ? e.message : "Savol qo'shilmadi");
-    }
+  async function remove(q: QuestionRow) {
+    const ok = await confirm({
+      title: `${q.order}-savolni o'chiramizmi?`,
+      message: "Bu amalni qaytarib bo'lmaydi.",
+      confirmLabel: "O'chirish",
+      danger: true,
+    });
+    if (!ok) return;
+    await run(() => adminFetch(`/admin/questions/${q.id}`, { method: "DELETE" }), "Savol o'chirildi.");
   }
 
   return (
-    <section className="card p-5">
-      <h3 className="mb-3 font-bold text-ink">
-        {module.section.toUpperCase()} — {module.stage}-bosqich ({module.difficulty}),{" "}
-        {Math.round(module.duration_seconds / 60)} daq
-      </h3>
+    <section className="card p-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-xl font-bold text-ink">
+          {SECTION_LABEL[module.section] ?? module.section} · {module.stage}-bosqich
+          <span className="ml-3 text-base font-medium text-muted">
+            {DIFFICULTY_LABEL[module.difficulty] ?? module.difficulty} · {Math.round(module.duration_seconds / 60)} daqiqa ·{" "}
+            {questions.length} ta savol
+          </span>
+        </h3>
+        {editable && !adding && (
+          <button type="button" onClick={() => setAdding(true)} className="btn-primary focusable h-11 gap-2 px-5 text-base">
+            <Plus className="h-5 w-5" aria-hidden />
+            Savol qo&apos;shish
+          </button>
+        )}
+      </div>
 
-      <div className="overflow-x-auto">
-        <table className="mb-4 w-full min-w-[560px] text-sm">
+      <div className="overflow-x-auto rounded-2xl border border-line">
+        <table className="w-full min-w-[640px]">
           <thead>
-            <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
-              <th scope="col" className="py-2 pr-3 font-semibold">#</th>
-              <th scope="col" className="py-2 pr-3 font-semibold">Savol</th>
-              <th scope="col" className="py-2 pr-3 font-semibold">Tur</th>
-              <th scope="col" className="py-2 pr-3 font-semibold">Javob</th>
-              <th scope="col" className="py-2 pr-3 font-semibold">To&apos;g&apos;ri %</th>
-              <th scope="col" className="py-2 font-semibold">Urinishlar</th>
+            <tr className="border-b border-line">
+              <th scope="col" className={thClass}>#</th>
+              <th scope="col" className={thClass}>Savol</th>
+              <th scope="col" className={thClass}>Javob</th>
+              <th scope="col" className={thClass}>To&apos;g&apos;ri %</th>
+              {editable && <th scope="col" className={`${thClass} text-right`}>Amallar</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {questions.map((q) => (
-              <tr key={q.id}>
-                <td className="py-2 pr-3 text-muted">{q.order}</td>
-                <td className="max-w-md truncate py-2 pr-3 text-ink">{q.prompt}</td>
-                <td className="py-2 pr-3 text-muted">{q.type}</td>
-                <td className="py-2 pr-3 text-muted">{q.answer}</td>
-                <td className="py-2 pr-3 text-muted">
+              <tr key={q.id} className="hover:bg-card-hover">
+                <td className={`${tdClass} text-muted`}>{q.order}</td>
+                <td className={`${tdClass} max-w-md`}>
+                  <p className="line-clamp-2 text-ink">{q.prompt}</p>
+                  <p className="text-sm text-muted">{q.type === "mcq" ? "Variantli" : "Javob yoziladi"}</p>
+                </td>
+                <td className={`${tdClass} font-semibold text-ink`}>{q.answer}</td>
+                <td className={`${tdClass} text-muted`}>
                   {q.correct_rate !== null ? `${Math.round(q.correct_rate * 100)}%` : "—"}
                 </td>
-                <td className="py-2 text-muted">{q.attempts_count}</td>
+                {editable && (
+                  <td className={`${tdClass} text-right`}>
+                    <button
+                      type="button"
+                      onClick={() => setEditing(q)}
+                      className="focusable rounded-lg p-2.5 text-muted hover:bg-card hover:text-primary"
+                      aria-label={`${q.order}-savolni tahrirlash`}
+                    >
+                      <Pencil className="h-5 w-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => remove(q)}
+                      className="focusable rounded-lg p-2.5 text-rose-500 hover:bg-rose-500/10"
+                      aria-label={`${q.order}-savolni o'chirish`}
+                    >
+                      <Trash2 className="h-5 w-5" />
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
             {questions.length === 0 && (
               <tr>
-                <td colSpan={6} className="py-4 text-center text-muted">
-                  Hali savol yo&apos;q
+                <td colSpan={editable ? 5 : 4} className="px-5 py-8 text-center text-base text-muted">
+                  Hali savol yo&apos;q.
                 </td>
               </tr>
             )}
@@ -469,90 +523,55 @@ function ModuleCard({
         </table>
       </div>
 
-      {editable && (
-        <form onSubmit={addQuestion} className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <Field label="Tur">
-            <select
-              value={type}
-              onChange={(e) => {
-                const next = e.target.value as "mcq" | "spr";
-                setType(next);
-                setAnswer(next === "mcq" ? "A" : "");
+      {adding && (
+        <div className="mt-6 rounded-2xl border border-primary/30 bg-primary-tint/40 p-6">
+          <h4 className="mb-5 text-lg font-bold text-ink">Yangi savol</h4>
+          <QuestionForm
+            submitLabel="Savolni qo'shish"
+            onCancel={() => setAdding(false)}
+            onSubmit={async (body) => {
+              const ok = await run(
+                () =>
+                  adminFetch(`/admin/modules/${module.id}/questions`, {
+                    method: "POST",
+                    body: JSON.stringify({ ...body, order: nextOrder }),
+                  }),
+                "Savol qo'shildi.",
+              );
+              // Stay open on failure so nothing typed is lost.
+              if (ok) setAdding(false);
+            }}
+          />
+        </div>
+      )}
+
+      {editing && (
+        <div
+          className="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-navy/60 p-4 backdrop-blur-sm sm:p-10"
+          onClick={(e) => e.target === e.currentTarget && setEditing(null)}
+        >
+          <div role="dialog" aria-modal="true" aria-label="Savolni tahrirlash" className="w-full max-w-3xl animate-fade-up rounded-3xl bg-card p-7 shadow-2xl">
+            <div className="mb-6 flex items-center justify-between">
+              <h4 className="text-xl font-bold text-ink">{editing.order}-savolni tahrirlash</h4>
+              <button type="button" onClick={() => setEditing(null)} aria-label="Yopish" className="focusable rounded-lg p-2 text-muted hover:text-ink">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <QuestionForm
+              key={editing.id}
+              initial={toValues(editing)}
+              submitLabel="Saqlash"
+              onCancel={() => setEditing(null)}
+              onSubmit={async (body) => {
+                const ok = await run(
+                  () => adminFetch(`/admin/questions/${editing.id}`, { method: "PATCH", body: JSON.stringify(body) }),
+                  "Savol saqlandi.",
+                );
+                if (ok) setEditing(null);
               }}
-              className={inputClass}
-            >
-              <option value="mcq">Variantli (MCQ)</option>
-              <option value="spr">Javob yoziladi (SPR)</option>
-            </select>
-          </Field>
-          <Field label="Javob">
-            {type === "mcq" ? (
-              <select
-                value={answer}
-                onChange={(e) => setAnswer(e.target.value)}
-                className={inputClass}
-              >
-                {["A", "B", "C", "D"].map((o) => (
-                  <option key={o} value={o}>
-                    {o}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <input
-                value={answer}
-                onChange={(e) => setAnswer(e.target.value)}
-                placeholder="masalan 5/2"
-                className={inputClass}
-              />
-            )}
-          </Field>
-          <Field label="Domen (ixtiyoriy)">
-            <input
-              value={domain}
-              onChange={(e) => setDomain(e.target.value)}
-              placeholder="algebra"
-              className={inputClass}
             />
-          </Field>
-          {type === "mcq" && (
-            <Field label="Variantlar" hint="A:matn,B:matn,C:matn,D:matn">
-              <input
-                value={optionsText}
-                onChange={(e) => setOptionsText(e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-          )}
-          <div className="md:col-span-2 xl:col-span-2">
-            <Field label="Savol matni">
-              <textarea
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                className={textareaClass}
-              />
-            </Field>
           </div>
-          <div className="md:col-span-2">
-            <Field label="O'zbekcha tushuntirish">
-              <textarea
-                value={explanation}
-                onChange={(e) => setExplanation(e.target.value)}
-                className={textareaClass}
-              />
-            </Field>
-          </div>
-          <div className="flex items-end md:col-span-2 xl:col-span-4">
-            <button type="submit" className="btn-primary focusable">
-              Savol qo&apos;shish
-            </button>
-          </div>
-          {error && (
-            <p role="alert" className="md:col-span-2 xl:col-span-4 text-sm text-rose-300">
-              {error}
-            </p>
-          )}
-        </form>
+        </div>
       )}
     </section>
   );

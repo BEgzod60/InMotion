@@ -9,6 +9,7 @@ from sqlalchemy.orm import selectinload
 from app.api.deps import AdminOnly, CurrentUser, DbSession
 from app.models.review import Review
 from app.schemas.review import (
+    AdminReviewOut,
     MyReviewOut,
     PublicReviewOut,
     ReviewIn,
@@ -16,6 +17,7 @@ from app.schemas.review import (
 )
 
 router = APIRouter(prefix="/reviews", tags=["reviews"])
+admin_router = APIRouter(prefix="/admin/reviews", tags=["reviews"])
 
 
 def display_name(full_name: Optional[str]) -> str:
@@ -89,3 +91,34 @@ async def moderate_review(
     await db.commit()
     await db.refresh(review)
     return review
+
+
+@admin_router.get("", response_model=list[AdminReviewOut])
+async def admin_list_reviews(
+    _admin: AdminOnly,
+    db: DbSession,
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+) -> list[AdminReviewOut]:
+    rows = (
+        await db.execute(
+            select(Review)
+            .options(selectinload(Review.user))
+            .order_by(Review.created_at.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+    ).scalars().all()
+    return [
+        AdminReviewOut(
+            id=r.id,
+            user_name=r.user.name,
+            user_email=r.user.email,
+            exam_label=r.exam_label,
+            rating=r.rating,
+            text=r.text,
+            is_published=r.is_published,
+            created_at=r.created_at,
+        )
+        for r in rows
+    ]

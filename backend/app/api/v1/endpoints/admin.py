@@ -21,6 +21,7 @@ from app.schemas.admin import (
     SettingsUpdate,
     TestAdminOut,
     TestCreate,
+    TestListItemOut,
     TestUpdate,
 )
 from app.services import settings_service
@@ -30,7 +31,11 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 VALID_TRANSITIONS = {
     "draft": {"review"},
     "review": {"draft", "published"},
-    "published": set(),  # tech spec: "published test faqat nusxa orqali o'zgartiriladi"
+    # tech spec: "published test faqat nusxa orqali o'zgartiriladi". The one
+    # thing an admin may do to a live test is take it off the student site
+    # (archive) and later put it back — its content never changes.
+    "published": {"archived"},
+    "archived": {"published"},
 }
 
 
@@ -56,6 +61,12 @@ async def dashboard(user: AdminOnly, db: DbSession) -> DashboardOut:
     tests_published = (
         await db.execute(select(func.count(Test.id)).where(Test.status == "published"))
     ).scalar_one()
+    tests_draft = (
+        await db.execute(select(func.count(Test.id)).where(Test.status == "draft"))
+    ).scalar_one()
+    tests_review = (
+        await db.execute(select(func.count(Test.id)).where(Test.status == "review"))
+    ).scalar_one()
 
     return DashboardOut(
         users_total=users_total,
@@ -64,13 +75,46 @@ async def dashboard(user: AdminOnly, db: DbSession) -> DashboardOut:
         mocks_completed_today=mocks_completed_today,
         attempts_total=attempts_total,
         tests_published=tests_published,
+        tests_draft=tests_draft,
+        tests_review=tests_review,
     )
 
 
-@router.get("/tests", response_model=list[TestAdminOut])
-async def list_tests(user: AdminOrEditor, db: DbSession) -> list[Test]:
-    result = await db.execute(select(Test).order_by(Test.created_at.desc()))
-    return list(result.scalars().all())
+@router.get("/tests", response_model=list[TestListItemOut])
+async def list_tests(user: AdminOrEditor, db: DbSession) -> list[TestListItemOut]:
+    tests = list((await db.execute(select(Test).order_by(Test.created_at.desc()))).scalars().all())
+    if not tests:
+        return []
+
+    ids = [t.id for t in tests]
+    # One query per number, grouped by test — not one query per row.
+    questions = dict(
+        (
+            await db.execute(
+                select(Module.test_id, func.count(Question.id))
+                .join(Question, Question.module_id == Module.id)
+                .where(Module.test_id.in_(ids))
+                .group_by(Module.test_id)
+            )
+        ).all()
+    )
+    attempts = dict(
+        (
+            await db.execute(
+                select(Attempt.test_id, func.count(Attempt.id))
+                .where(Attempt.test_id.in_(ids))
+                .group_by(Attempt.test_id)
+            )
+        ).all()
+    )
+    return [
+        TestListItemOut(
+            **TestAdminOut.model_validate(t).model_dump(),
+            question_count=questions.get(t.id, 0),
+            attempts_count=attempts.get(t.id, 0),
+        )
+        for t in tests
+    ]
 
 
 @router.post("/tests", response_model=TestAdminOut, status_code=status.HTTP_201_CREATED)
@@ -188,10 +232,10 @@ async def duplicate_test(test_id: str, user: AdminOrEditor, db: DbSession) -> Te
 
 
 def _assert_editable(test: Test) -> None:
-    if test.status == "published":
+    if test.status in ("published", "archived"):
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            "Published testni to'g'ridan-to'g'ri o'zgartirib bo'lmaydi — /duplicate orqali nusxa oling",
+            "Nashr qilingan yoki arxivdagi testni to'g'ridan-to'g'ri o'zgartirib bo'lmaydi — /duplicate orqali nusxa oling",
         )
 
 
@@ -319,8 +363,14 @@ async def search_question_bank(
     difficulty: Optional[int] = Query(None),
     type: Optional[str] = Query(None),
     q: Optional[str] = Query(None, description="prompt matnidan qidirish"),
+    limit: int = Query(50, le=200),
+    offset: int = Query(0, ge=0),
 ) -> list[QuestionAdminOut]:
-    stmt = select(Question, Module).join(Module, Module.id == Question.module_id)
+    stmt = (
+        select(Question, Module, Test)
+        .join(Module, Module.id == Question.module_id)
+        .join(Test, Test.id == Module.test_id)
+    )
     if section:
         stmt = stmt.where(Module.section == section)
     if domain:
@@ -332,11 +382,24 @@ async def search_question_bank(
     if q:
         stmt = stmt.where(Question.prompt.ilike(f"%{q}%"))
 
-    result = await db.execute(stmt.order_by(Question.order).limit(200))
+    result = await db.execute(
+        stmt.order_by(Test.created_at.desc(), Module.section, Module.stage, Question.order)
+        .offset(offset)
+        .limit(limit)
+    )
     out = []
-    for question, _module in result.all():
+    for question, _module, test in result.all():
         stats = await _question_stats(db, question)
-        out.append(QuestionAdminOut(**{**QuestionAdminOut.model_validate(question).model_dump(), **stats}))
+        out.append(
+            QuestionAdminOut(
+                **{
+                    **QuestionAdminOut.model_validate(question).model_dump(),
+                    **stats,
+                    "test_id": test.id,
+                    "test_name": test.name,
+                }
+            )
+        )
     return out
 
 
@@ -354,6 +417,22 @@ async def update_settings_values(
 
 
 @router.get("/audit-log", response_model=list[AuditLogOut])
-async def list_audit_log(user: AdminOnly, db: DbSession, limit: int = Query(50, le=200)) -> list[AuditLog]:
-    result = await db.execute(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(limit))
-    return list(result.scalars().all())
+async def list_audit_log(
+    user: AdminOnly,
+    db: DbSession,
+    limit: int = Query(50, le=200),
+    offset: int = Query(0, ge=0),
+) -> list[AuditLogOut]:
+    rows = (
+        await db.execute(
+            select(AuditLog, User.name)
+            .outerjoin(User, User.id == AuditLog.actor_id)
+            .order_by(AuditLog.created_at.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+    ).all()
+    return [
+        AuditLogOut(**AuditLogOut.model_validate(entry).model_dump(exclude={"actor_name"}), actor_name=name)
+        for entry, name in rows
+    ]

@@ -285,6 +285,7 @@ async def course_cards(
             price_type=course.price_type,
             category_id=course.category_id,
             category_name=category_name,
+            language_id=course.language_id,
             language_name=language_name,
             lesson_count=stats.get(course.id, (0, 0))[0],
             total_minutes=stats.get(course.id, (0, 0))[1],

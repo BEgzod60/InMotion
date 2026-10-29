@@ -1,9 +1,14 @@
 import { adminFetch } from "@/lib/adminApi";
 import type { Plan } from "@/features/premium/plans";
 import type {
+  AdminDashboard,
+  AdminQuestionRow,
   AdminResult,
+  AdminReview,
   AdminTest,
+  AdminTestRow,
   AdminUser,
+  AuditEntry,
   Category,
   CourseCard,
   CourseModule,
@@ -57,31 +62,54 @@ export const adminCourses = {
     adminFetch<void>(`/admin/lessons/${lessonId}`, json("DELETE")),
 };
 
+function qs(params: Record<string, string | number | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+}
+
+/** How many rows one request returns; the API caps it at 200. */
+export const PAGE_SIZE = 50;
+
 export const adminUsers = {
-  list: (params: { q?: string; role?: string } = {}) => {
-    const search = new URLSearchParams();
-    if (params.q) search.set("q", params.q);
-    if (params.role) search.set("role", params.role);
-    const qs = search.toString();
-    return adminFetch<AdminUser[]>(`/admin/users${qs ? `?${qs}` : ""}`);
-  },
+  list: (params: { q?: string; role?: string; offset?: number } = {}) =>
+    adminFetch<AdminUser[]>(`/admin/users${qs({ ...params, limit: PAGE_SIZE })}`),
   setRole: (id: string, role: string) =>
     adminFetch<AdminUser>(`/admin/users/${id}/role`, json("PATCH", { role })),
 };
 
 export const adminResults = {
-  list: (params: { test_id?: string; status?: string } = {}) => {
-    const search = new URLSearchParams();
-    if (params.test_id) search.set("test_id", params.test_id);
-    if (params.status) search.set("status", params.status);
-    const qs = search.toString();
-    return adminFetch<AdminResult[]>(`/admin/results${qs ? `?${qs}` : ""}`);
-  },
+  list: (params: { test_id?: string; status?: string; offset?: number } = {}) =>
+    adminFetch<AdminResult[]>(`/admin/results${qs({ ...params, limit: PAGE_SIZE })}`),
 };
 
 export const adminTests = {
-  list: () => adminFetch<AdminTest[]>("/admin/tests"),
+  list: () => adminFetch<AdminTestRow[]>("/admin/tests"),
   update: (id: string, body: Body) => adminFetch<AdminTest>(`/admin/tests/${id}`, json("PATCH", body)),
+};
+
+export const adminQuestions = {
+  list: (params: { q?: string; section?: string; offset?: number } = {}) =>
+    adminFetch<AdminQuestionRow[]>(`/admin/questions${qs({ ...params, limit: PAGE_SIZE })}`),
+};
+
+export const adminDashboard = {
+  get: () => adminFetch<AdminDashboard>("/admin/dashboard"),
+};
+
+export const adminAudit = {
+  list: (params: { offset?: number; limit?: number } = {}) =>
+    adminFetch<AuditEntry[]>(`/admin/audit-log${qs({ limit: PAGE_SIZE, ...params })}`),
+};
+
+export const adminReviews = {
+  list: (params: { offset?: number } = {}) =>
+    adminFetch<AdminReview[]>(`/admin/reviews${qs({ ...params, limit: PAGE_SIZE })}`),
+  setPublished: (id: string, isPublished: boolean) =>
+    adminFetch<unknown>(`/reviews/${id}/moderation`, json("PATCH", { is_published: isPublished })),
 };
 
 export const adminPlans = {

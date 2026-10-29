@@ -1,4 +1,4 @@
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict
 
@@ -12,11 +12,14 @@ class DashboardOut(BaseModel):
     mocks_completed_today: int
     attempts_total: int
     tests_published: int
+    # Work waiting for an editor: tests that are not live yet.
+    tests_draft: int = 0
+    tests_review: int = 0
 
 
 class TestCreate(BaseModel):
     name: str
-    price_type: str = "free"
+    price_type: Literal["free", "paid"] = "free"
     category_id: Optional[str] = None
     language_id: Optional[str] = None
     description: Optional[str] = None
@@ -41,8 +44,18 @@ class TestAdminOut(BaseModel):
     created_at: UtcDatetime
 
 
+class TestListItemOut(TestAdminOut):
+    """A row of the tests table: the test plus how big it is and how used."""
+
+    question_count: int = 0
+    attempts_count: int = 0
+
+
 class TestUpdate(BaseModel):
     name: Optional[str] = None
+    # Missing before: the editor sent it, pydantic silently dropped it, and a
+    # test set to "Pullik" stayed "Bepul".
+    price_type: Optional[Literal["free", "paid"]] = None
     status: Optional[str] = None  # draft -> review -> published
     category_id: Optional[str] = None
     language_id: Optional[str] = None
@@ -114,6 +127,9 @@ class QuestionAdminOut(BaseModel):
     correct_rate: Optional[float] = None
     median_time_ms: Optional[int] = None
     attempts_count: int = 0
+    # Where the question lives, so the bank can link back to its test.
+    test_id: Optional[str] = None
+    test_name: Optional[str] = None
 
 
 class SettingsOut(BaseModel):
@@ -129,6 +145,8 @@ class AuditLogOut(BaseModel):
 
     id: str
     actor_id: str
+    # Resolved from the user table so the log reads "Begzod" and not a UUID.
+    actor_name: Optional[str] = None
     action: str
     target_type: Optional[str]
     target_id: Optional[str]

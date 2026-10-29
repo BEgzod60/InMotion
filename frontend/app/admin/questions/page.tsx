@@ -1,95 +1,109 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { adminFetch, AdminApiError } from "@/lib/adminApi";
-
-interface QuestionRow {
-  id: string;
-  prompt: string;
-  domain: string | null;
-  difficulty: number | null;
-  correct_rate: number | null;
-  median_time_ms: number | null;
-  attempts_count: number;
-}
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Search } from "lucide-react";
+import { AdminPage, inputClass, tdClass, thClass } from "@/components/admin/AdminPage";
+import { LoadMore } from "@/components/admin/LoadMore";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { adminQuestions, PAGE_SIZE } from "@/lib/adminCatalogApi";
+import { usePaged } from "@/lib/hooks/usePaged";
 
 export default function QuestionBankPage() {
   const [section, setSection] = useState("");
+  const [text, setText] = useState("");
   const [q, setQ] = useState("");
-  const [rows, setRows] = useState<QuestionRow[]>([]);
-  const [error, setError] = useState<string | null>(null);
 
-  const search = useCallback(async () => {
-    const params = new URLSearchParams();
-    if (section) params.set("section", section);
-    if (q) params.set("q", q);
-    try {
-      setRows(await adminFetch<QuestionRow[]>(`/admin/questions?${params.toString()}`));
-    } catch (e) {
-      setError(e instanceof AdminApiError ? e.message : "Noma'lum xatolik");
-    }
-  }, [section, q]);
-
+  // Search as the admin types, but only once they pause.
   useEffect(() => {
-    search();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const timer = setTimeout(() => setQ(text.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [text]);
+
+  const list = usePaged(
+    (offset) => adminQuestions.list({ q, section, offset }),
+    PAGE_SIZE,
+    [q, section],
+  );
 
   return (
-    <div>
-      <h1 className="mb-6 text-2xl font-semibold">Savollar banki</h1>
-      <div className="mb-4 flex gap-2">
+    <AdminPage
+      icon="Brain"
+      title="Savollar banki"
+      description="Barcha imtihonlardagi savollar. Tahrirlash uchun savol turgan imtihonni oching."
+      error={list.error}
+    >
+      <div className="mb-6 flex flex-wrap gap-3">
+        <div className="relative min-w-[260px] flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Savol matnidan qidirish"
+            aria-label="Savol qidirish"
+            className={`${inputClass} w-full pl-10`}
+          />
+        </div>
         <select
           value={section}
           onChange={(e) => setSection(e.target.value)}
-          className="rounded border border-line px-2 py-1"
+          aria-label="Bo'lim bo'yicha"
+          className={inputClass}
         >
           <option value="">Barcha bo&apos;limlar</option>
-          <option value="rw">R&amp;W</option>
-          <option value="math">Math</option>
+          <option value="rw">Reading &amp; Writing</option>
+          <option value="math">Mathematics</option>
         </select>
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Savol matnidan qidirish"
-          className="flex-1 rounded border border-line px-2 py-1"
-        />
-        <button onClick={search} className="rounded-xl bg-primary px-4 font-semibold text-on-primary">
-          Qidirish
-        </button>
       </div>
-      {error && <p className="text-red-600">{error}</p>}
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b text-left text-muted">
-            <th className="py-2">Savol</th>
-            <th>Domen</th>
-            <th>Qiyinlik</th>
-            <th>To&apos;g&apos;ri %</th>
-            <th>Median vaqt</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.id} className="border-b">
-              <td className="py-2">{r.prompt}</td>
-              <td>{r.domain ?? "—"}</td>
-              <td>{r.difficulty ?? "—"}</td>
-              <td>{r.correct_rate !== null ? `${Math.round(r.correct_rate * 100)}%` : "—"}</td>
-              <td>
-                {r.median_time_ms !== null ? `${Math.round(r.median_time_ms / 1000)}s` : "—"}
-              </td>
-            </tr>
-          ))}
-          {rows.length === 0 && (
-            <tr>
-              <td colSpan={5} className="py-4 text-center text-muted">
-                Natija yo&apos;q
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
+
+      {list.loading ? (
+        <Skeleton className="h-64 w-full rounded-2xl" />
+      ) : list.items.length === 0 ? (
+        <EmptyState icon="Brain" title="Savol topilmadi" description="Boshqa so'z yoki bo'limni sinab ko'ring." />
+      ) : (
+        <div className="card overflow-x-auto">
+          <table className="w-full min-w-[820px]">
+            <thead>
+              <tr className="border-b border-line">
+                <th scope="col" className={thClass}>Savol</th>
+                <th scope="col" className={thClass}>Imtihon</th>
+                <th scope="col" className={thClass}>Mavzu</th>
+                <th scope="col" className={thClass}>To&apos;g&apos;ri %</th>
+                <th scope="col" className={thClass}>O&apos;rtacha vaqt</th>
+                <th scope="col" className={thClass}>Urinishlar</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {list.items.map((row) => (
+                <tr key={row.id} className="hover:bg-card-hover">
+                  <td className={`${tdClass} max-w-md`}>
+                    <p className="line-clamp-2 text-ink">{row.prompt}</p>
+                  </td>
+                  <td className={tdClass}>
+                    {row.test_id ? (
+                      <Link href={`/admin/tests/${row.test_id}`} className="focusable rounded font-medium text-primary hover:underline">
+                        {row.test_name}
+                      </Link>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td className={`${tdClass} text-muted`}>{row.domain ?? "—"}</td>
+                  <td className={`${tdClass} text-muted`}>
+                    {row.correct_rate !== null ? `${Math.round(row.correct_rate * 100)}%` : "—"}
+                  </td>
+                  <td className={`${tdClass} text-muted`}>
+                    {row.median_time_ms !== null ? `${Math.round(row.median_time_ms / 1000)} s` : "—"}
+                  </td>
+                  <td className={`${tdClass} text-muted`}>{row.attempts_count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} shown={list.items.length} />
+        </div>
+      )}
+    </AdminPage>
   );
 }
