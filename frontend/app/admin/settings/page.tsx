@@ -40,7 +40,7 @@ export default function AdminSettingsPage() {
   }
 
   if (error) return <p className="text-red-600">{error}</p>;
-  if (!values) return <p className="text-gray-500">Yuklanmoqda...</p>;
+  if (!values) return <p className="text-muted">Yuklanmoqda...</p>;
 
   return (
     <div>
@@ -54,7 +54,7 @@ export default function AdminSettingsPage() {
             onChange={(e) =>
               setValues({ ...values, rw_hard_threshold: Number(e.target.value) })
             }
-            className="rounded border border-gray-300 px-2 py-1"
+            className="rounded border border-line px-2 py-1"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -65,7 +65,7 @@ export default function AdminSettingsPage() {
             onChange={(e) =>
               setValues({ ...values, math_hard_threshold: Number(e.target.value) })
             }
-            className="rounded border border-gray-300 px-2 py-1"
+            className="rounded border border-line px-2 py-1"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -73,10 +73,10 @@ export default function AdminSettingsPage() {
           <input
             value={values.ai_model_name}
             onChange={(e) => setValues({ ...values, ai_model_name: e.target.value })}
-            className="rounded border border-gray-300 px-2 py-1"
+            className="rounded border border-line px-2 py-1"
           />
         </label>
-        <button className="w-fit rounded bg-brand px-4 py-2 text-white">Saqlash</button>
+        <button className="w-fit rounded bg-primary px-4 py-2 text-on-primary">Saqlash</button>
         {saved && <p className="text-sm text-green-600">Saqlandi</p>}
       </form>
     </div>

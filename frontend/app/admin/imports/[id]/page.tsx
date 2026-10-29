@@ -96,7 +96,7 @@ export default function ImportReviewPage() {
   }
 
   if (loadError) return <p className="text-red-600">{loadError}</p>;
-  if (!data) return <p className="text-gray-500">Yuklanmoqda...</p>;
+  if (!data) return <p className="text-muted">Yuklanmoqda...</p>;
 
   const pending = data.drafts.filter((d) => d.status === "draft");
   const canConfirm = data.status !== "confirmed" && pending.length > 0;
@@ -106,7 +106,7 @@ export default function ImportReviewPage() {
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold">{data.original_filename}</h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted">
             {data.drafts.length} savol topildi, {pending.length} ta hali qaror kutmoqda.
           </p>
         </div>
@@ -120,14 +120,14 @@ export default function ImportReviewPage() {
             <button
               onClick={confirmAll}
               disabled={confirming}
-              className="rounded bg-brand px-4 py-2 text-white disabled:opacity-50"
+              className="rounded bg-primary px-4 py-2 text-on-primary disabled:opacity-50"
             >
               {confirming ? "Yozilmoqda..." : "Hammasini tasdiqlash"}
             </button>
           )}
           <button
             onClick={() => router.push("/admin/imports")}
-            className="rounded border border-gray-300 px-3 py-2 text-sm"
+            className="rounded border border-line px-3 py-2 text-sm"
           >
             Ro&apos;yxatga qaytish
           </button>
@@ -164,27 +164,27 @@ function DraftCard({
   return (
     <div
       className={`grid grid-cols-2 gap-4 rounded-lg border p-4 ${
-        draft.flagged ? "border-yellow-400 bg-yellow-50" : "border-gray-200"
+        draft.flagged ? "border-yellow-400 bg-yellow-50" : "border-line"
       } ${isDecided ? "opacity-60" : ""}`}
     >
       <div>
-        <div className="mb-1 text-xs font-medium text-gray-500">Asl matn</div>
-        <pre className="whitespace-pre-wrap rounded bg-gray-100 p-2 text-sm">{local.raw_text}</pre>
+        <div className="mb-1 text-xs font-medium text-muted">Asl matn</div>
+        <pre className="whitespace-pre-wrap rounded bg-card-hover p-2 text-sm">{local.raw_text}</pre>
         {draft.flagged && (
           <p className="mt-2 text-sm text-yellow-700">⚠ {draft.flag_reasons.join("; ")}</p>
         )}
-        <p className="mt-2 text-xs text-gray-400">
+        <p className="mt-2 text-xs text-muted">
           Holat: {local.status} · manba: {local.source}
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <div className="mb-1 text-xs font-medium text-gray-500">Talaba ko&apos;radigan ko&apos;rinish</div>
+        <div className="mb-1 text-xs font-medium text-muted">Talaba ko&apos;radigan ko&apos;rinish</div>
         <select
           value={local.type}
           onChange={(e) => setLocal({ ...local, type: e.target.value })}
           disabled={isDecided}
-          className="rounded border border-gray-300 px-2 py-1 text-sm"
+          className="rounded border border-line px-2 py-1 text-sm"
         >
           <option value="mcq">mcq</option>
           <option value="spr">spr</option>
@@ -194,7 +194,7 @@ function DraftCard({
           onChange={(e) => setLocal({ ...local, prompt: e.target.value })}
           disabled={isDecided}
           rows={2}
-          className="rounded border border-gray-300 px-2 py-1 text-sm"
+          className="rounded border border-line px-2 py-1 text-sm"
         />
         {local.type === "mcq" && (
           <div className="grid grid-cols-2 gap-1">
@@ -207,7 +207,7 @@ function DraftCard({
                 }
                 disabled={isDecided}
                 placeholder={key}
-                className="rounded border border-gray-300 px-2 py-1 text-sm"
+                className="rounded border border-line px-2 py-1 text-sm"
               />
             ))}
           </div>
@@ -217,7 +217,7 @@ function DraftCard({
           onChange={(e) => setLocal({ ...local, answer: e.target.value })}
           disabled={isDecided}
           placeholder="Javob"
-          className="rounded border border-gray-300 px-2 py-1 text-sm"
+          className="rounded border border-line px-2 py-1 text-sm"
         />
         <div className="grid grid-cols-2 gap-1">
           <input
@@ -225,7 +225,7 @@ function DraftCard({
             onChange={(e) => setLocal({ ...local, domain: e.target.value })}
             disabled={isDecided}
             placeholder="Domen"
-            className="rounded border border-gray-300 px-2 py-1 text-sm"
+            className="rounded border border-line px-2 py-1 text-sm"
           />
           <input
             type="number"
@@ -235,14 +235,14 @@ function DraftCard({
             }
             disabled={isDecided}
             placeholder="Qiyinlik"
-            className="rounded border border-gray-300 px-2 py-1 text-sm"
+            className="rounded border border-line px-2 py-1 text-sm"
           />
         </div>
         {!isDecided && (
           <div className="flex gap-2">
             <button
               onClick={() => onSave(local)}
-              className="rounded bg-brand px-3 py-1 text-sm text-white"
+              className="rounded bg-primary px-3 py-1 text-sm text-white"
             >
               Saqlash
             </button>

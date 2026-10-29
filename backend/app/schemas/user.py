@@ -33,3 +33,17 @@ class LinkTokenOut(BaseModel):
     token: str
     expires_at: UtcDatetime
     deep_link: Optional[str]
+
+
+class TelegramLoginRequestOut(BaseModel):
+    """Handed to the browser when a bot deep-link sign-in starts."""
+
+    poll_token: str
+    deep_link: str
+    expires_at: UtcDatetime
+
+
+class TelegramLoginStatusOut(BaseModel):
+    status: str  # pending | approved | expired | unknown
+    user: Optional[UserOut] = None
+    next: Optional[str] = None

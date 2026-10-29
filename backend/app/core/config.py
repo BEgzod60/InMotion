@@ -1,10 +1,16 @@
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # Two files, lowest priority first: the repo-root .env holds the values
+    # shared with docker-compose and the frontend, while backend/.env (if
+    # present) overrides them for a local API run.
+    model_config = SettingsConfigDict(
+        env_file=("../.env", ".env"), env_file_encoding="utf-8", extra="ignore"
+    )
 
     environment: str = "dev"
 
@@ -23,10 +29,22 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
 
     telegram_bot_token: str = ""
-    telegram_bot_username: str = ""  # without "@", used to build t.me deep links
+    telegram_bot_username: str = ""  # bare username; see the validator below
+    # The Login Widget only renders on a domain registered with BotFather
+    # (/setdomain), so it is off by default and the bot deep-link flow is
+    # used instead — that one works on localhost too.
+    telegram_login_widget: bool = False
     google_client_id: str = ""
     google_client_secret: str = ""
+    # Must match a redirect URI registered on the Google OAuth client. Left
+    # empty, it is derived from the incoming request's base URL, which works
+    # in local dev but not behind a proxy that rewrites the host.
+    google_redirect_uri: str = ""
     gemini_api_key: str = ""
+
+    # Where to send the browser back after an OAuth round trip, and the only
+    # origin a `next` parameter may point at.
+    frontend_origin: str = "http://localhost:3000"
 
     aws_s3_bucket: str = ""
     aws_access_key_id: str = ""
@@ -35,6 +53,25 @@ class Settings(BaseSettings):
     # Adaptive-module thresholds (admin-tunable in prod; env override for now).
     rw_hard_threshold: int = 18  # out of 27
     math_hard_threshold: int = 15  # out of 22
+
+
+    @field_validator("telegram_bot_username", mode="after")
+    @classmethod
+    def _bare_username(cls, value: str) -> str:
+        """The Telegram Login Widget and t.me deep links both want a bare
+        username, but a full `https://t.me/<bot>` URL is the natural thing
+        to paste into .env — accept either."""
+        value = value.strip().rstrip("/")
+        for prefix in ("https://t.me/", "http://t.me/", "t.me/", "@"):
+            if value.lower().startswith(prefix.lower()):
+                value = value[len(prefix):]
+                break
+        return value
+
+    @field_validator("frontend_origin", mode="after")
+    @classmethod
+    def _no_trailing_slash(cls, value: str) -> str:
+        return value.rstrip("/")
 
 
 @lru_cache

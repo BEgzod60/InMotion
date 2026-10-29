@@ -22,6 +22,19 @@ class Test(Base):
     price_type: Mapped[str] = mapped_column(String(16), default="free")  # free | paid
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
+    # Catalog metadata — all nullable so every pre-existing SAT test keeps
+    # working untouched; an uncategorised test simply lands under "Testlar".
+    category_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("categories.id"), nullable=True, index=True
+    )
+    language_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("languages.id"), nullable=True, index=True
+    )
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    instructions: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    level: Mapped[str] = mapped_column(String(16), default="medium")  # easy | medium | hard
+    cover_image_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+
     modules: Mapped[list["Module"]] = relationship(back_populates="test", cascade="all, delete-orphan")
 
 

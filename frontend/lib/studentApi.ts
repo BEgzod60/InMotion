@@ -1,107 +1,12 @@
-const TOKEN_KEY = "upscore_student_token";
-
-export function getStudentToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(TOKEN_KEY);
-}
-
-export function setStudentToken(token: string): void {
-  window.localStorage.setItem(TOKEN_KEY, token);
-}
-
-export function clearStudentToken(): void {
-  window.localStorage.removeItem(TOKEN_KEY);
-}
-
-/** Clears the local token and revokes the server-side session. */
-export async function logout(): Promise<void> {
-  try {
-    await fetch("/api/v1/auth/logout", { method: "POST" });
-  } catch {
-    // signing out locally still matters if the request fails
-  }
-  clearStudentToken();
-}
-
-export class ApiError extends Error {
-  status: number;
-
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
-
 /**
- * Access tokens last 15 minutes; a full mock runs 134. When one expires
- * mid-module the httpOnly refresh cookie buys a new one silently, so the
- * student never gets bounced to the login screen mid-question.
+ * Student-facing API types and calls.
  *
- * Concurrent 401s share one in-flight refresh — autosave can have several
- * requests in the air at once, and they must not each start their own
- * rotation (the loser would present an already-rotated token and get the
- * whole session revoked).
+ * Authentication lives in `lib/authClient` — the session is an HttpOnly
+ * cookie, so there is no token for this module to store or pass around.
  */
-let refreshInFlight: Promise<boolean> | null = null;
 
-async function refreshAccessToken(): Promise<boolean> {
-  if (!refreshInFlight) {
-    refreshInFlight = (async () => {
-      try {
-        const res = await fetch("/api/v1/auth/refresh", { method: "POST" });
-        if (!res.ok) return false;
-        const data = await res.json();
-        setStudentToken(data.access_token);
-        return true;
-      } catch {
-        return false;
-      } finally {
-        // allow the next 401 to try again
-        window.setTimeout(() => {
-          refreshInFlight = null;
-        }, 0);
-      }
-    })();
-  }
-  return refreshInFlight;
-}
-
-function send(path: string, init?: RequestInit): Promise<Response> {
-  const token = getStudentToken();
-  return fetch(`/api/v1${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...init?.headers,
-    },
-  });
-}
-
-export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  let res = await send(path, init);
-
-  if (res.status === 401 && !path.startsWith("/auth/")) {
-    if (await refreshAccessToken()) {
-      res = await send(path, init);
-    }
-  }
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    let message = text || `So'rov xatosi (${res.status})`;
-    try {
-      const parsed = JSON.parse(text);
-      if (typeof parsed.detail === "string") message = parsed.detail;
-    } catch {
-      // not JSON — keep raw text
-    }
-    throw new ApiError(res.status, message);
-  }
-
-  if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
-}
+export { api, apiUpload, ApiError, logout, providers, startGoogle } from "@/lib/authClient";
+export type { AuthProviders } from "@/lib/authClient";
 
 // ---- types mirroring the backend schemas ----
 
@@ -110,6 +15,7 @@ export interface UserOut {
   name: string | null;
   phone: string | null;
   email: string | null;
+  avatar_url: string | null;
   role: string;
   language: string;
   points: number;
