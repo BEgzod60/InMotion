@@ -3,6 +3,21 @@ import os
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./test_upscore.db")
 os.environ.setdefault("ENVIRONMENT", "test")
 
+# Settings reads the repo-root .env as well as backend/.env, so a developer
+# with real credentials on disk would otherwise have the suite calling live
+# Google/Gemini/Telegram endpoints. Environment variables win over both
+# files, so blanking them here isolates the run. Tests that exercise a
+# provider set what they need with monkeypatch.
+for _secret in (
+    "GEMINI_API_KEY",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_BOT_USERNAME",
+):
+    os.environ[_secret] = ""
+os.environ.setdefault("FRONTEND_ORIGIN", "http://localhost:3000")
+
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 

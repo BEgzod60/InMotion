@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
@@ -78,7 +78,9 @@ async def _current_session(db: DbSession, attempt_id: str) -> Optional[ModuleSes
 
 
 @router.post("/tests/{test_id}/attempts", response_model=CurrentModuleOut, status_code=status.HTTP_201_CREATED)
-async def start_attempt(test_id: str, user: CurrentUser, db: DbSession) -> CurrentModuleOut:
+async def start_attempt(
+    test_id: str, response: Response, user: CurrentUser, db: DbSession
+) -> CurrentModuleOut:
     test = await db.get(Test, test_id)
     if test is None or test.status != "published":
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Test topilmadi")
@@ -86,6 +88,30 @@ async def start_attempt(test_id: str, user: CurrentUser, db: DbSession) -> Curre
     first_module = await _get_module(db, test_id, "rw", 1)
     if first_module is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Testda modullar yo'q")
+
+    # Pressing "start" again on a test that is still running must resume it,
+    # not pile up an empty second attempt next to the first. Only a session
+    # whose timer is still running qualifies; an abandoned, expired one does
+    # not block a fresh start.
+    running = (
+        await db.execute(
+            select(Attempt, ModuleSession)
+            .join(ModuleSession, ModuleSession.attempt_id == Attempt.id)
+            .where(
+                Attempt.user_id == user.id,
+                Attempt.test_id == test_id,
+                Attempt.status != "completed",
+                ModuleSession.submitted_at.is_(None),
+            )
+            .order_by(Attempt.started_at.desc())
+        )
+    ).all()
+    now = datetime.now(timezone.utc)
+    for existing, open_session in running:
+        if as_aware(open_session.deadline) > now:
+            module = await db.get(Module, open_session.module_id)
+            response.status_code = status.HTTP_200_OK
+            return await _build_current_module(db, existing, open_session, module)  # type: ignore[arg-type]
 
     attempt = Attempt(user_id=user.id, test_id=test_id)
     db.add(attempt)

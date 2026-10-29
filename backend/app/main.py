@@ -10,9 +10,22 @@ settings = get_settings()
 
 app = FastAPI(title="UPscore API", version="0.1.0")
 
+# Session cookies are credentials, and a wildcard origin is rejected by the
+# browser on credentialed requests — so the allowed origins are explicit.
+# In practice the SPA is same-origin (Next.js proxies /api), and this list
+# only matters for a separately hosted frontend.
+allowed_origins = [settings.frontend_origin]
+if settings.environment != "prod":
+    allowed_origins += [
+        "http://localhost:3000",
+        "http://localhost:3006",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:3006",
+    ]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if settings.environment != "prod" else [],
+    allow_origins=sorted(set(allowed_origins)),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -3,20 +3,32 @@ import "katex/dist/katex.min.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "UPscore",
-  description: "SAT mock test platformasi",
+  title: "UPscore — Imtihonlarga tayyorgarlik",
+  description:
+    "SAT, IELTS, Milliy sertifikat va boshqa imtihonlarga bitta platformada tayyorlaning.",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uz">
-      <body className="min-h-screen bg-white text-base antialiased">
-        {children}
-      </body>
+    <html lang="uz" data-theme="light" suppressHydrationWarning>
+      <head>
+        {/* Apply the saved theme before first paint so a dark-mode visitor
+            does not see a white flash while React hydrates. Static string,
+            no user input. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{if(localStorage.getItem("upscore_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}',
+          }}
+        />
+        {/* Scroll-revealed sections start hidden and are released by an
+            IntersectionObserver. With scripting off nothing would ever
+            release them, so show everything up front instead. */}
+        <noscript>
+          <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
+      </head>
+      <body className="min-h-screen bg-bg text-base text-ink antialiased">{children}</body>
     </html>
   );
 }

@@ -24,8 +24,8 @@ export default function AdminDashboardPage() {
       );
   }, []);
 
-  if (error) return <p className="text-red-600">{error}</p>;
-  if (!data) return <p className="text-gray-500">Yuklanmoqda...</p>;
+  if (error) return <p className="text-rose-300">{error}</p>;
+  if (!data) return <p className="text-muted">Yuklanmoqda...</p>;
 
   const cards: [string, number][] = [
     ["Jami foydalanuvchilar", data.users_total],
@@ -38,12 +38,12 @@ export default function AdminDashboardPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-semibold">Bosh sahifa</h1>
+      <h1 className="mb-6 text-2xl font-bold tracking-tight text-ink">Bosh sahifa</h1>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         {cards.map(([label, value]) => (
-          <div key={label} className="rounded-lg border border-gray-200 p-4">
-            <div className="text-sm text-gray-500">{label}</div>
-            <div className="text-3xl font-semibold">{value}</div>
+          <div key={label} className="card-interactive p-5">
+            <div className="text-sm text-muted">{label}</div>
+            <div className="mt-1 text-3xl font-bold text-primary">{value}</div>
           </div>
         ))}
       </div>

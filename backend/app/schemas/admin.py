@@ -17,6 +17,12 @@ class DashboardOut(BaseModel):
 class TestCreate(BaseModel):
     name: str
     price_type: str = "free"
+    category_id: Optional[str] = None
+    language_id: Optional[str] = None
+    description: Optional[str] = None
+    instructions: Optional[str] = None
+    level: str = "medium"  # easy | medium | hard
+    cover_image_url: Optional[str] = None
 
 
 class TestAdminOut(BaseModel):
@@ -26,12 +32,24 @@ class TestAdminOut(BaseModel):
     name: str
     status: str
     price_type: str
+    category_id: Optional[str] = None
+    language_id: Optional[str] = None
+    description: Optional[str] = None
+    instructions: Optional[str] = None
+    level: str = "medium"
+    cover_image_url: Optional[str] = None
     created_at: UtcDatetime
 
 
 class TestUpdate(BaseModel):
     name: Optional[str] = None
     status: Optional[str] = None  # draft -> review -> published
+    category_id: Optional[str] = None
+    language_id: Optional[str] = None
+    description: Optional[str] = None
+    instructions: Optional[str] = None
+    level: Optional[str] = None
+    cover_image_url: Optional[str] = None
 
 
 class ModuleCreate(BaseModel):
