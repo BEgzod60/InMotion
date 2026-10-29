@@ -19,8 +19,10 @@ out/
 # OS
 .DS_Store
 
-# Local SQLite journal files and reference screenshots of other products
+# Local SQLite journal files
 *.db-journal
 *.db-wal
 *.db-shm
-images for page/
+# Kept local on purpose: shows a real e-mail address / other people's names
+images for page/profile-page.png
+images for page/olimpiada.png
