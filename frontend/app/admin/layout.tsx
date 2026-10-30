@@ -38,7 +38,6 @@ const NAV_GROUPS: { heading: string | null; items: NavItem[] }[] = [
       { href: "/admin/tests", label: "Imtihonlar", icon: "ClipboardList", adminOnly: false },
       { href: "/admin/questions", label: "Savollar banki", icon: "Brain", adminOnly: false },
       { href: "/admin/imports", label: "AI import", icon: "Sparkles", adminOnly: false },
-      { href: "/admin/courses", label: "Kurslar", icon: "GraduationCap", adminOnly: false },
     ],
   },
   {

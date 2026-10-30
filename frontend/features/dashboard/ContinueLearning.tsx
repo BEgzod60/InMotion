@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -16,14 +16,13 @@ export function ContinueLearning({
   loading: boolean;
 }) {
   const exams = data?.exams ?? [];
-  const courses = data?.courses ?? [];
-  const isEmpty = !loading && exams.length === 0 && courses.length === 0;
+  const isEmpty = !loading && exams.length === 0;
 
   return (
     <section>
       <SectionHeader icon="Flame" title="Davom eting" href="/app/results" />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="rail grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {loading &&
           Array.from({ length: 2 }).map((_, i) => (
             <Skeleton key={i} className="h-[132px] w-full rounded-2xl" />
@@ -32,13 +31,13 @@ export function ContinueLearning({
         {exams.map((exam) => {
           const percent = exam.total ? (exam.answered / exam.total) * 100 : 0;
           return (
-            <article key={exam.attempt_id} className="card-interactive flex flex-col p-5">
+            <article key={exam.attempt_id} className="card-interactive flex flex-col p-4 sm:p-5">
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card-hover text-primary">
                   <Play className="h-4 w-4" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-lg font-semibold text-ink">{exam.test_name}</h3>
+                  <h3 className="truncate text-base font-semibold text-ink sm:text-lg">{exam.test_name}</h3>
                   <p className="text-sm text-muted">
                     {exam.awaiting_break ? "Tanaffusda" : "Sessiya saqlangan"} ·{" "}
                     {new Date(exam.started_at).toLocaleDateString("uz-UZ", {
@@ -61,7 +60,7 @@ export function ContinueLearning({
 
               <Link
                 href={`/exam/${exam.attempt_id}`}
-                className="btn-primary focusable mt-4 w-full"
+                className="btn-primary focusable mt-3 w-full sm:mt-4"
               >
                 Davom ettirish
               </Link>
@@ -69,33 +68,6 @@ export function ContinueLearning({
           );
         })}
 
-        {courses.map((course) => (
-          <article key={course.course_id} className="card-interactive flex flex-col p-5">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card-hover text-primary">
-                <BookOpen className="h-4 w-4" aria-hidden />
-              </span>
-              <div className="min-w-0 flex-1">
-                <h3 className="truncate text-lg font-semibold text-ink">{course.title}</h3>
-                <p className="truncate text-sm text-muted">
-                  {course.next_lesson_title ?? "Kurs yakunlandi"}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <div className="mb-1.5 flex justify-between text-sm text-muted">
-                <span>Kurs</span>
-                <span className="font-semibold text-primary">{course.progress_percent}%</span>
-              </div>
-              <ProgressBar value={course.progress_percent} label={`${course.title} progress`} />
-            </div>
-
-            <Link href={`/app/courses/${course.slug}`} className="btn-ghost focusable mt-4 w-full">
-              Davom ettirish
-            </Link>
-          </article>
-        ))}
 
         {isEmpty && (
           <EmptyState

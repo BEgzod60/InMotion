@@ -18,7 +18,8 @@ from app.core.time import as_aware
 from app.models.link_token import LinkToken
 from app.services import telegram_login
 from app.services.accounts import get_or_create_user, save_phone
-from bot.keyboards import remove_kb, share_contact_kb
+from app.core.config import get_settings
+from bot.keyboards import open_app_kb, remove_kb, share_contact_kb
 
 router = Router(name="upscore")
 
@@ -122,7 +123,7 @@ async def start_handler(message: Message, command: CommandObject) -> None:
             await message.answer(
                 f"Xush kelibsiz, {user.name or 'do‘stim'}! UPscore'da SAT mock testlarini "
                 "yechishga tayyormisiz? Ilovani oching va mashqni boshlang.",
-                reply_markup=remove_kb,
+                reply_markup=open_app_kb(get_settings().telegram_webapp_url) or remove_kb,
             )
         else:
             await message.answer(
@@ -147,6 +148,18 @@ async def contact_handler(message: Message) -> None:
         "Rahmat! Raqamingiz saqlandi. Endi UPscore ilovasida birinchi mock testingizni boshlashingiz mumkin.",
         reply_markup=remove_kb,
     )
+    app_kb = open_app_kb(get_settings().telegram_webapp_url)
+    if app_kb:
+        await message.answer("Ilovani ochish uchun tugmani bosing 👇", reply_markup=app_kb)
+
+
+@router.message(Command("app"))
+async def app_handler(message: Message) -> None:
+    app_kb = open_app_kb(get_settings().telegram_webapp_url)
+    if app_kb is None:
+        await message.answer("Mini App manzili hali sozlanmagan.")
+        return
+    await message.answer("UPscore ilovasi 👇", reply_markup=app_kb)
 
 
 @router.message(Command("help"))
@@ -154,6 +167,7 @@ async def help_handler(message: Message) -> None:
     await message.answer(
         "UPscore bot buyruqlari:\n"
         "/start — ro'yxatdan o'tish\n"
+        "/app — Mini App'ni ochish\n"
         "Raqam ulashish — profilni to'ldirish uchun\n\n"
         "Google orqali ro'yxatdan o'tgan bo'lsangiz, profilda 'Telegram'ni ulash' "
         "tugmasini bosib, ochilgan havolani shu botda oching — akkauntlar birlashadi."

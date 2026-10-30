@@ -20,6 +20,7 @@ from typing import Optional
 
 from docx import Document
 from docx.oxml.ns import qn
+from pypdf import PdfReader
 
 from app.services.media import store_image
 
@@ -94,6 +95,29 @@ def extract_document(file_bytes: bytes) -> tuple:
                         lines.append(text)
 
     return lines, images
+
+
+def extract_pdf(file_bytes: bytes) -> tuple:
+    """Returns (lines, images) like `extract_document`, from a text PDF.
+
+    Only the text layer is read; figures are not extracted, so a question
+    that depends on a picture is left for the editor to complete in the
+    review screen. A scanned PDF has no text layer at all — that is reported
+    as an error instead of silently importing zero questions.
+    """
+    try:
+        reader = PdfReader(BytesIO(file_bytes))
+        pages = [page.extract_text() or "" for page in reader.pages]
+    except Exception as exc:  # noqa: BLE001 — pypdf raises many unrelated types on bad files
+        raise ValueError("PDF faylni o'qib bo'lmadi (buzilgan yoki parol bilan himoyalangan)") from exc
+
+    lines = [line.strip() for page in pages for line in page.splitlines() if line.strip()]
+    if not lines:
+        raise ValueError(
+            "PDF ichida matn topilmadi. Skaner qilingan rasm bo'lishi mumkin — "
+            "matnli PDF yoki .docx yuklang."
+        )
+    return lines, []
 
 
 def extract_lines(file_bytes: bytes) -> list:

@@ -43,13 +43,13 @@ export function DashboardHero({
         aria-hidden
       />
 
-      <div className="max-w-3xl px-6 py-12 sm:px-10 sm:py-14">
-        <h1 className="animate-rise-in text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+      <div className="max-w-3xl px-5 py-6 sm:px-10 sm:py-14">
+        <h1 className="animate-rise-in text-2xl font-extrabold tracking-tight text-white sm:text-5xl">
           Salom, {firstName}! 👋
         </h1>
 
         <p
-          className="mt-4 animate-rise-in text-lg leading-relaxed text-white/85"
+          className="mt-2 animate-rise-in text-sm leading-relaxed sm:mt-4 sm:text-lg text-white/85"
           style={{ animationDelay: "80ms" }}
         >
           {unfinished ? (
@@ -64,7 +64,7 @@ export function DashboardHero({
 
         <Link
           href={unfinished ? `/exam/${unfinished.attempt_id}` : "/app/tests"}
-          className="btn-gold focusable group mt-8 h-14 animate-rise-in px-8 text-lg hover:-translate-y-0.5"
+          className="btn-gold focusable group mt-4 h-11 w-full animate-rise-in px-6 text-base sm:mt-8 sm:h-14 sm:w-auto sm:px-8 sm:text-lg hover:-translate-y-0.5"
           style={{ animationDelay: "160ms" }}
         >
           {unfinished ? "Testni davom ettirish" : "Yangi test boshlash"}
@@ -73,37 +73,37 @@ export function DashboardHero({
 
         {/* Level and this week at a glance. */}
         <div
-          className="mt-9 grid animate-rise-in gap-5 rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur sm:grid-cols-2"
+          className="mt-4 grid animate-rise-in gap-3 rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur sm:mt-9 sm:grid-cols-2 sm:gap-5 sm:p-5"
           style={{ animationDelay: "240ms" }}
         >
           <div>
             <p className="flex items-baseline justify-between gap-3 text-white">
-              <span className="text-lg font-bold">
+              <span className="text-base font-bold sm:text-lg">
                 {level.number}-daraja · {level.name}
               </span>
             </p>
-            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/20">
+            <div className="mt-2 h-2 overflow-hidden sm:mt-3 sm:h-2.5 rounded-full bg-white/20">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-sky to-[#A78BFA] transition-[width] duration-1000 ease-out"
                 style={{ width: statsLoading ? "0%" : `${level.percent}%` }}
               />
             </div>
-            <p className="mt-2 text-sm text-white/80">
+            <p className="mt-1.5 text-xs text-white/80 sm:mt-2 sm:text-sm">
               <CountUp value={level.points} ready={!statsLoading} className="font-bold text-white" />
               {level.nextAt ? ` / ${level.nextAt} ball` : " ball · eng yuqori daraja!"}
             </p>
           </div>
 
           <div>
-            <p className="flex items-center gap-2 text-lg font-bold text-white">
+            <p className="flex items-center gap-2 text-base font-bold text-white sm:text-lg">
               <Flame className="h-5 w-5 text-gold" aria-hidden />
               <CountUp value={stats?.streak_days ?? 0} ready={!statsLoading} /> kunlik streak
             </p>
-            <ul className="mt-3 flex gap-2" aria-label="Oxirgi 7 kun">
+            <ul className="mt-2 flex justify-between gap-1 sm:mt-3 sm:justify-start sm:gap-2" aria-label="Oxirgi 7 kun">
               {week.map((day, i) => (
                 <li key={i} className="flex flex-col items-center gap-1">
                   <span
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-colors ${
+                    className={`flex h-7 w-7 items-center justify-center rounded-full text-xs sm:h-8 sm:w-8 font-bold transition-colors ${
                       day.active
                         ? "bg-gold text-[#2b2200]"
                         : "border border-white/25 text-white/60"
@@ -112,7 +112,7 @@ export function DashboardHero({
                   >
                     {day.active ? "✓" : ""}
                   </span>
-                  <span className="text-[11px] text-white/70">{day.label}</span>
+                  <span className="text-[10px] text-white/70 sm:text-[11px]">{day.label}</span>
                 </li>
               ))}
             </ul>

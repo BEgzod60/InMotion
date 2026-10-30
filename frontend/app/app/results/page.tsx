@@ -17,7 +17,7 @@ export default function ResultsPage() {
   const unfinished = (attempts.data ?? []).filter((a) => a.status !== "completed");
 
   return (
-    <div className="flex flex-col gap-12 lg:gap-16">
+    <div className="flex flex-col gap-5 lg:gap-16">
       <PageHeader
         icon="TrendingUp"
         title="Mening natijalarim"
@@ -28,12 +28,12 @@ export default function ResultsPage() {
 
       {unfinished.length > 0 && (
         <section>
-          <h2 className="mb-3 text-lg font-bold text-ink">Tugallanmagan</h2>
+          <h2 className="mb-2 text-base font-bold text-ink sm:mb-3 sm:text-lg">Tugallanmagan</h2>
           <ul className="flex flex-col gap-3">
             {unfinished.map((attempt) => (
               <li
                 key={attempt.id}
-                className="card flex flex-wrap items-center justify-between gap-4 p-4"
+                className="card flex items-center justify-between gap-3 p-3 sm:p-4"
               >
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-ink">{attempt.test_name}</p>
@@ -42,8 +42,8 @@ export default function ResultsPage() {
                     {new Date(attempt.started_at).toLocaleString("uz-UZ")}
                   </p>
                 </div>
-                <Link href={`/exam/${attempt.id}`} className="btn-primary focusable">
-                  Davom ettirish
+                <Link href={`/exam/${attempt.id}`} className="btn-primary focusable shrink-0 px-3 py-2">
+                  Davom
                 </Link>
               </li>
             ))}
@@ -52,7 +52,7 @@ export default function ResultsPage() {
       )}
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-ink">Yakunlangan</h2>
+        <h2 className="mb-2 text-base font-bold text-ink sm:mb-3 sm:text-lg">Yakunlangan</h2>
         {attempts.loading ? (
           <div className="flex flex-col gap-3">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -78,7 +78,7 @@ export default function ResultsPage() {
               <li key={attempt.id}>
                 <Link
                   href={`/result/${attempt.id}`}
-                  className="card-interactive focusable flex flex-wrap items-center justify-between gap-4 p-4"
+                  className="card-interactive focusable flex items-center justify-between gap-3 p-3 sm:p-4"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-ink">{attempt.test_name}</p>

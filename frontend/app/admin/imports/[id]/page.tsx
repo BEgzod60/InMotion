@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { Wand2 } from "lucide-react";
 import { adminFetch, AdminApiError } from "@/lib/adminApi";
 
 interface Draft {
@@ -95,7 +96,7 @@ export default function ImportReviewPage() {
     }
   }
 
-  if (loadError) return <p className="text-red-600">{loadError}</p>;
+  if (loadError) return <p className="text-rose-500">{loadError}</p>;
   if (!data) return <p className="text-muted">Yuklanmoqda...</p>;
 
   const pending = data.drafts.filter((d) => d.status === "draft");
@@ -105,14 +106,14 @@ export default function ImportReviewPage() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">{data.original_filename}</h1>
+          <h1 className="text-2xl font-extrabold text-ink">{data.original_filename}</h1>
           <p className="text-sm text-muted">
             {data.drafts.length} savol topildi, {pending.length} ta hali qaror kutmoqda.
           </p>
         </div>
         <div className="flex items-center gap-3">
           {data.status === "confirmed" && (
-            <span className="rounded bg-green-100 px-3 py-1 text-sm text-green-700">
+            <span className="tint-green rounded-full px-3 py-1 text-sm font-semibold">
               Tasdiqlangan{confirmedCount !== null ? ` — ${confirmedCount} savol yozildi` : ""}
             </span>
           )}
@@ -120,14 +121,14 @@ export default function ImportReviewPage() {
             <button
               onClick={confirmAll}
               disabled={confirming}
-              className="rounded bg-primary px-4 py-2 text-on-primary disabled:opacity-50"
+              className="btn-primary focusable"
             >
               {confirming ? "Yozilmoqda..." : "Hammasini tasdiqlash"}
             </button>
           )}
           <button
             onClick={() => router.push("/admin/imports")}
-            className="rounded border border-line px-3 py-2 text-sm"
+            className="btn-ghost focusable"
           >
             Ro&apos;yxatga qaytish
           </button>
@@ -135,7 +136,7 @@ export default function ImportReviewPage() {
       </div>
 
       {actionError && (
-        <p className="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-red-600">
+        <p className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-rose-500">
           {actionError}
         </p>
       )}
@@ -160,18 +161,56 @@ function DraftCard({
 }) {
   const [local, setLocal] = useState(draft);
   const isDecided = local.status !== "draft";
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+
+  // Fills the card with an AI-polished version; nothing is saved until "Saqlash".
+  async function improve() {
+    setAiBusy(true);
+    setAiError(null);
+    try {
+      const res = await adminFetch<{
+        prompt: string;
+        options: Record<string, string>;
+        answer: string;
+        domain: string | null;
+      }>("/admin/questions/ai-improve", {
+        method: "POST",
+        body: JSON.stringify({
+          mode: "improve",
+          type: local.type,
+          passage: local.passage,
+          prompt: local.prompt,
+          options: local.options,
+          answer: local.answer,
+          domain: local.domain,
+        }),
+      });
+      setLocal((l) => ({
+        ...l,
+        prompt: res.prompt,
+        options: l.type === "mcq" ? { ...l.options, ...res.options } : l.options,
+        answer: res.answer || l.answer,
+        domain: res.domain ?? l.domain,
+      }));
+    } catch (e) {
+      setAiError(e instanceof AdminApiError ? e.message : "AI hozir ishlamayapti");
+    } finally {
+      setAiBusy(false);
+    }
+  }
 
   return (
     <div
-      className={`grid grid-cols-2 gap-4 rounded-lg border p-4 ${
-        draft.flagged ? "border-yellow-400 bg-yellow-50" : "border-line"
+      className={`card grid gap-5 p-5 md:grid-cols-2 ${
+        draft.flagged ? "!border-amber-400/70 bg-amber-400/10" : ""
       } ${isDecided ? "opacity-60" : ""}`}
     >
       <div>
         <div className="mb-1 text-xs font-medium text-muted">Asl matn</div>
-        <pre className="whitespace-pre-wrap rounded bg-card-hover p-2 text-sm">{local.raw_text}</pre>
+        <pre className="whitespace-pre-wrap rounded-xl bg-card-hover p-3 text-sm text-ink">{local.raw_text}</pre>
         {draft.flagged && (
-          <p className="mt-2 text-sm text-yellow-700">⚠ {draft.flag_reasons.join("; ")}</p>
+          <p className="mt-2 text-sm text-amber-500">⚠ {draft.flag_reasons.join("; ")}</p>
         )}
         <p className="mt-2 text-xs text-muted">
           Holat: {local.status} · manba: {local.source}
@@ -184,7 +223,7 @@ function DraftCard({
           value={local.type}
           onChange={(e) => setLocal({ ...local, type: e.target.value })}
           disabled={isDecided}
-          className="rounded border border-line px-2 py-1 text-sm"
+          className="focusable h-10 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink shadow-sm transition-all duration-200 placeholder:text-muted hover:border-primary/50 focus:border-primary focus:shadow-[0_0_0_3px_rgb(var(--primary)/0.18)] disabled:opacity-50"
         >
           <option value="mcq">mcq</option>
           <option value="spr">spr</option>
@@ -193,11 +232,11 @@ function DraftCard({
           value={local.prompt}
           onChange={(e) => setLocal({ ...local, prompt: e.target.value })}
           disabled={isDecided}
-          rows={2}
-          className="rounded border border-line px-2 py-1 text-sm"
+          rows={3}
+          className="focusable py-2 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink shadow-sm transition-all duration-200 placeholder:text-muted hover:border-primary/50 focus:border-primary focus:shadow-[0_0_0_3px_rgb(var(--primary)/0.18)] disabled:opacity-50"
         />
         {local.type === "mcq" && (
-          <div className="grid grid-cols-2 gap-1">
+          <div className="grid grid-cols-2 gap-2">
             {["A", "B", "C", "D"].map((key) => (
               <input
                 key={key}
@@ -207,7 +246,7 @@ function DraftCard({
                 }
                 disabled={isDecided}
                 placeholder={key}
-                className="rounded border border-line px-2 py-1 text-sm"
+                className="focusable h-10 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink shadow-sm transition-all duration-200 placeholder:text-muted hover:border-primary/50 focus:border-primary focus:shadow-[0_0_0_3px_rgb(var(--primary)/0.18)] disabled:opacity-50"
               />
             ))}
           </div>
@@ -217,15 +256,15 @@ function DraftCard({
           onChange={(e) => setLocal({ ...local, answer: e.target.value })}
           disabled={isDecided}
           placeholder="Javob"
-          className="rounded border border-line px-2 py-1 text-sm"
+          className="focusable h-10 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink shadow-sm transition-all duration-200 placeholder:text-muted hover:border-primary/50 focus:border-primary focus:shadow-[0_0_0_3px_rgb(var(--primary)/0.18)] disabled:opacity-50"
         />
-        <div className="grid grid-cols-2 gap-1">
+        <div className="grid grid-cols-2 gap-2">
           <input
             value={local.domain ?? ""}
             onChange={(e) => setLocal({ ...local, domain: e.target.value })}
             disabled={isDecided}
             placeholder="Domen"
-            className="rounded border border-line px-2 py-1 text-sm"
+            className="focusable h-10 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink shadow-sm transition-all duration-200 placeholder:text-muted hover:border-primary/50 focus:border-primary focus:shadow-[0_0_0_3px_rgb(var(--primary)/0.18)] disabled:opacity-50"
           />
           <input
             type="number"
@@ -235,20 +274,25 @@ function DraftCard({
             }
             disabled={isDecided}
             placeholder="Qiyinlik"
-            className="rounded border border-line px-2 py-1 text-sm"
+            className="focusable h-10 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink shadow-sm transition-all duration-200 placeholder:text-muted hover:border-primary/50 focus:border-primary focus:shadow-[0_0_0_3px_rgb(var(--primary)/0.18)] disabled:opacity-50"
           />
         </div>
+        {aiError && <p className="text-sm text-rose-500">{aiError}</p>}
         {!isDecided && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button onClick={improve} disabled={aiBusy} className="btn-ghost focusable h-9 gap-1.5 px-4">
+              <Wand2 className="h-4 w-4" aria-hidden />
+              {aiBusy ? "Yaxshilanmoqda…" : "AI bilan yaxshilash"}
+            </button>
             <button
               onClick={() => onSave(local)}
-              className="rounded bg-primary px-3 py-1 text-sm text-white"
+              className="btn-primary focusable h-9 px-4"
             >
               Saqlash
             </button>
             <button
               onClick={() => onReject(draft.id)}
-              className="rounded border border-red-300 px-3 py-1 text-sm text-red-600"
+              className="btn focusable h-9 border border-rose-500/40 bg-rose-500/10 px-4 text-rose-500 hover:bg-rose-500/20"
             >
               Rad etish
             </button>

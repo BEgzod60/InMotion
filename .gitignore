@@ -26,3 +26,6 @@ out/
 # Kept local on purpose: shows a real e-mail address / other people's names
 images for page/profile-page.png
 images for page/olimpiada.png
+
+# Database backups
+backend/backups/

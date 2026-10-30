@@ -14,11 +14,14 @@ explanations.
 """
 
 import json
+import logging
 from typing import Optional, Protocol
 
 import httpx
 
 from app.core.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models"
 
@@ -27,6 +30,10 @@ class AIClient(Protocol):
     async def generate_explanation(self, question: dict) -> str: ...
 
     async def structure_block(self, numbered_text: str) -> Optional[dict]: ...
+
+    async def improve_question(self, question: dict, mode: str) -> Optional[dict]: ...
+
+    async def extract_questions(self, text: str) -> Optional[list]: ...
 
 
 class NullAIClient:
@@ -44,6 +51,12 @@ class NullAIClient:
         )
 
     async def structure_block(self, numbered_text: str) -> Optional[dict]:
+        return None
+
+    async def improve_question(self, question: dict, mode: str) -> Optional[dict]:
+        return None
+
+    async def extract_questions(self, text: str) -> Optional[list]:
         return None
 
 
@@ -93,6 +106,96 @@ class GeminiAIClient:
         except (httpx.HTTPError, KeyError, json.JSONDecodeError):
             return None
 
+    async def improve_question(self, question: dict, mode: str) -> Optional[dict]:
+        """Rewrite a question the editor typed (mode "improve") or write a full
+        one from a short topic line (mode "draft"). The correct answer is only
+        changed when it is missing or no longer matches an option, so an
+        "improve" never silently flips what the editor decided."""
+        schema = {
+            "type": "object",
+            "properties": {
+                "passage": {"type": "string"},
+                "prompt": {"type": "string"},
+                "options": {
+                    "type": "object",
+                    "properties": {k: {"type": "string"} for k in "ABCD"},
+                },
+                "answer": {"type": "string"},
+                "domain": {"type": "string"},
+                "explanation_uz": {"type": "string"},
+            },
+            "required": ["prompt", "answer", "explanation_uz"],
+        }
+        kind = "multiple-choice (options A-D)" if question.get("type") == "mcq" else "short answer (no options)"
+        if mode == "draft":
+            task = (
+                f"Write one exam-style {kind} question about this topic: "
+                f"{question.get('prompt') or question.get('domain')}. "
+                "Make it clear and unambiguous with exactly one correct answer."
+            )
+        else:
+            task = (
+                f"Improve this {kind} exam question: fix grammar and wording, make it "
+                "unambiguous, keep its meaning, difficulty and correct answer. "
+                "Make distractor options plausible. Keep the question in its original language."
+            )
+        prompt = (
+            f"{task}\nReturn JSON. 'explanation_uz' must be a short (2-3 sentences) "
+            "explanation in Uzbek of why the answer is correct.\n\n"
+            f"Current data: {json.dumps(question, ensure_ascii=False)}"
+        )
+        try:
+            return await self._generate_json(prompt, schema)
+        except (httpx.HTTPError, KeyError, IndexError, json.JSONDecodeError) as exc:
+            # Never log the exception text for HTTP errors: the URL carries the API key.
+            logger.warning("Gemini improve_question failed: %s", type(exc).__name__)
+            return None
+
+    async def extract_questions(self, text: str) -> Optional[list]:
+        """Last resort for files whose layout the numbering rules cannot read
+        (no "1." markers, "Question 1", columns...). The model copies the
+        questions it finds; it must not invent any or solve missing answers
+        — those stay empty so the review screen flags them."""
+        schema = {
+            "type": "object",
+            "properties": {
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "type": {"type": "string", "enum": ["mcq", "spr"]},
+                            "passage": {"type": "string"},
+                            "prompt": {"type": "string"},
+                            "options": {
+                                "type": "object",
+                                "properties": {k: {"type": "string"} for k in "ABCD"},
+                            },
+                            "answer": {"type": "string"},
+                            "domain": {"type": "string"},
+                        },
+                        "required": ["type", "prompt"],
+                    },
+                }
+            },
+            "required": ["questions"],
+        }
+        prompt = (
+            "Below is text extracted from an exam question file. Extract EVERY question "
+            "you can find. Copy the wording faithfully; do not invent questions. "
+            "type is 'mcq' when it has lettered options (A-D), otherwise 'spr'. "
+            "Put the correct answer in 'answer' ONLY if the file states it "
+            "(answer key, marked option); otherwise leave it empty. "
+            "If several questions share a reading text, repeat it in 'passage'.\n\n" + text
+        )
+        try:
+            data = await self._generate_json(prompt, schema)
+        except (httpx.HTTPError, KeyError, IndexError, json.JSONDecodeError) as exc:
+            logger.warning("Gemini extract_questions failed: %s", type(exc).__name__)
+            return None
+        items = data.get("questions")
+        return items if isinstance(items, list) else None
+
     async def _generate_text(self, prompt: str) -> str:
         data = await self._call({"contents": [{"parts": [{"text": prompt}]}]})
         return data["candidates"][0]["content"]["parts"][0]["text"]
@@ -112,7 +215,7 @@ class GeminiAIClient:
 
     async def _call(self, payload: dict) -> dict:
         url = f"{GEMINI_ENDPOINT}/{self.model_name}:generateContent?key={self.api_key}"
-        async with httpx.AsyncClient(timeout=30) as client:
+        async with httpx.AsyncClient(timeout=90) as client:
             resp = await client.post(url, json=payload)
             resp.raise_for_status()
             return resp.json()
@@ -121,5 +224,5 @@ class GeminiAIClient:
 def get_ai_client() -> AIClient:
     settings = get_settings()
     if settings.gemini_api_key:
-        return GeminiAIClient(settings.gemini_api_key, "gemini-2.5-flash-lite")
+        return GeminiAIClient(settings.gemini_api_key, settings.gemini_model)
     return NullAIClient()

@@ -13,6 +13,7 @@ import { ProfileHero } from "@/features/profile/ProfileHero";
 import { meApi } from "@/lib/catalogApi";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
+import { useIsMiniApp } from "@/lib/hooks/useIsMiniApp";
 import { api, logout, type AttemptListItem } from "@/lib/studentApi";
 
 const LANGUAGE_LABEL: Record<string, string> = { uz: "O'zbekcha", ru: "Русский", en: "English" };
@@ -20,6 +21,7 @@ const LANGUAGE_LABEL: Record<string, string> = { uz: "O'zbekcha", ru: "Русс�
 export default function ProfilePage() {
   const router = useRouter();
   const me = useCurrentUser();
+  const inMiniApp = useIsMiniApp();
   const stats = useAsync(() => meApi.stats(), []);
   const attempts = useAsync(() => api<AttemptListItem[]>("/attempts"), []);
 
@@ -31,7 +33,7 @@ export default function ProfilePage() {
   ];
 
   return (
-    <div className="flex flex-col gap-12 lg:gap-16">
+    <div className="flex flex-col gap-6 lg:gap-16">
       <ProfileHero user={me} stats={stats.data} statsLoading={stats.loading} />
 
       <DashboardStatsStrip stats={stats.data} loading={stats.loading} />
@@ -43,14 +45,14 @@ export default function ProfilePage() {
 
       <section>
         <SectionHeader icon="Target" title="Hisob ma'lumotlari" />
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <div className="card p-6">
+        <div className="grid gap-3 sm:gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="card p-4 sm:p-6">
             {!me ? (
               <Skeleton className="h-32 w-full" />
             ) : (
               <dl className="divide-y divide-line">
                 {details.map(({ label, value }) => (
-                  <div key={label} className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
+                  <div key={label} className="flex items-center justify-between gap-4 py-2.5 first:pt-0 sm:py-3.5 last:pb-0">
                     <dt className="text-sm text-muted">{label}</dt>
                     <dd className="truncate text-sm font-semibold text-ink">{value || "—"}</dd>
                   </div>
@@ -59,12 +61,12 @@ export default function ProfilePage() {
             )}
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3 sm:gap-4">
             <Link
               href="/app/premium"
-              className="card neon-card acc-amber focusable group flex items-center gap-4 p-5"
+              className="card neon-card acc-amber focusable group flex items-center gap-3 p-3.5 sm:gap-4 sm:p-5"
             >
-              <span className="neon-chip tint-amber flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+              <span className="neon-chip tint-amber flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl">
                 <Crown className="h-6 w-6" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
@@ -74,22 +76,22 @@ export default function ProfilePage() {
               <ArrowRight className="h-5 w-5 text-muted transition-transform group-hover:translate-x-1" />
             </Link>
 
-            <button
+            {!inMiniApp && <button
               type="button"
               onClick={async () => {
                 await logout();
                 router.replace("/");
               }}
-              className="btn-ghost focusable h-12 justify-start gap-3 px-5 text-base"
+              className="btn-ghost focusable h-11 justify-start gap-3 px-4 text-sm sm:h-12 sm:px-5 sm:text-base"
             >
               <LogOut className="h-5 w-5 text-muted" aria-hidden />
               Hisobdan chiqish
-            </button>
+            </button>}
           </div>
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-3 sm:gap-6 lg:grid-cols-2">
         <ReviewForm />
         <TelegramCard />
       </div>

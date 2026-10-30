@@ -10,6 +10,9 @@ const DWELL_MS = 3500;
 // How long the front card takes to fly off before the next one takes over.
 const EXIT_MS = 520;
 
+// Neon rim colour per card (classes defined in globals.css).
+const ACCENTS = ["acc-blue", "acc-green", "acc-pink", "acc-violet", "acc-amber"];
+
 const GRADIENTS = [
   "from-[#0165FE] to-[#6D4AEC]",
   "from-[#0E9F6E] to-[#0165FE]",
@@ -64,18 +67,33 @@ function Stars({ rating }: { rating: number }) {
         <Star
           key={i}
           aria-hidden
-          className={`h-5 w-5 ${i < rating ? "fill-gold text-gold" : "fill-white/10 text-white/30"}`}
+          style={{ animationDelay: `${i * 220}ms` }}
+          className={`h-5 w-5 ${
+            i < rating ? "star-twinkle fill-gold text-gold" : "fill-white/10 text-white/30"
+          }`}
         />
       ))}
     </div>
   );
 }
 
-function ReviewCard({ review, gradient }: { review: PublicReview; gradient: string }) {
+function ReviewCard({
+  review,
+  gradient,
+  accent,
+  live,
+}: {
+  review: PublicReview;
+  gradient: string;
+  accent: string;
+  live: boolean;
+}) {
   return (
-    <figure className="flex h-full flex-col rounded-3xl border border-white/25 bg-gradient-to-br from-[#1B4FB8] to-[#112F7E] p-6 shadow-lift sm:p-7">
+    <figure
+      className={`neon-review ${accent} ${live ? "neon-review-live" : ""} flex h-full flex-col rounded-3xl border border-white/20 bg-gradient-to-br from-[#1B4FB8] to-[#112F7E] p-6 shadow-lift sm:p-7`}
+    >
       <div className="flex items-start justify-between">
-        <Quote className="h-8 w-8 text-sky/80" aria-hidden />
+        <Quote className="quote-drift h-8 w-8 text-sky drop-shadow-[0_0_8px_rgba(56,189,248,0.8)]" aria-hidden />
         <Stars rating={review.rating} />
       </div>
 
@@ -95,7 +113,7 @@ function ReviewCard({ review, gradient }: { review: PublicReview; gradient: stri
           />
         ) : (
           <span
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-bold text-white ring-2 ring-white/40 ${gradient}`}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-bold text-white ring-2 ring-white/40 shadow-[0_0_14px_rgb(var(--accent)/0.7)] ${gradient}`}
             aria-hidden
           >
             {initials(review.name)}
@@ -226,7 +244,12 @@ export function TestimonialCarousel({
               className="absolute inset-x-0 top-0 h-[300px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
               style={cardStyle(position, isLeaving, returned === i)}
             >
-              <ReviewCard review={review} gradient={GRADIENTS[i % GRADIENTS.length]} />
+              <ReviewCard
+                review={review}
+                gradient={GRADIENTS[i % GRADIENTS.length]}
+                accent={ACCENTS[i % ACCENTS.length]}
+                live={position === 0}
+              />
             </div>
           );
         })}

@@ -42,8 +42,8 @@ export function ProfileHero({
         aria-hidden
       />
 
-      <div className="grid items-center gap-8 px-6 py-10 sm:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:py-12">
-        <div className="flex animate-rise-in flex-wrap items-center gap-6">
+      <div className="grid items-center gap-4 px-4 py-5 sm:gap-8 sm:px-10 sm:py-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:py-12">
+        <div className="flex animate-rise-in items-center gap-4 sm:gap-6">
           {user?.avatar_url ? (
             <Image
               src={user.avatar_url}
@@ -51,10 +51,10 @@ export function ProfileHero({
               width={96}
               height={96}
               unoptimized
-              className="h-24 w-24 rounded-3xl object-cover ring-4 ring-white/30"
+              className="h-16 w-16 shrink-0 rounded-2xl object-cover ring-2 sm:h-24 sm:w-24 sm:rounded-3xl sm:ring-4 ring-white/30"
             />
           ) : (
-            <span className="flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-[#0165FE] to-[#8B5CF6] text-4xl font-extrabold text-white shadow-[0_10px_40px_-8px_rgba(1,101,254,0.9)] ring-4 ring-white/30">
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0165FE] to-[#8B5CF6] text-2xl font-extrabold text-white shadow-[0_10px_40px_-8px_rgba(1,101,254,0.9)] ring-2 sm:h-24 sm:w-24 sm:rounded-3xl sm:text-4xl sm:ring-4 ring-white/30">
               {initial}
             </span>
           )}
@@ -64,12 +64,12 @@ export function ProfileHero({
               <Crown className="h-3.5 w-3.5 text-gold" aria-hidden />
               {ROLE_LABEL[user?.role ?? "student"] ?? user?.role}
             </span>
-            <h1 className="mt-2 truncate text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <h1 className="mt-1 truncate text-xl font-extrabold tracking-tight text-white sm:mt-2 sm:text-4xl">
               {name}
             </h1>
             {user?.email && <p className="mt-1 truncate text-sm text-white/75">{user.email}</p>}
 
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-3 hidden flex-wrap gap-3 sm:mt-5 sm:flex">
               <Link
                 href="/app/settings"
                 className="btn focusable h-11 border border-white/30 bg-white/10 px-5 text-white backdrop-blur hover:bg-white/20"
@@ -86,31 +86,42 @@ export function ProfileHero({
         </div>
 
         <div
-          className="grid animate-fade-in grid-cols-2 gap-4 rounded-3xl border border-white/25 bg-[rgba(18,56,140,0.5)] p-5 backdrop-blur-xl sm:p-6"
+          className="grid animate-fade-in grid-cols-2 gap-3 rounded-2xl border border-white/25 bg-[rgba(18,56,140,0.5)] p-3 backdrop-blur-xl sm:gap-4 sm:rounded-3xl sm:p-6"
           style={{ animationDelay: "200ms" }}
         >
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-sky">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 text-sky sm:h-11 sm:w-11 sm:rounded-xl">
               <Award className="h-5 w-5" aria-hidden />
             </span>
             <span>
-              <span className="block text-2xl font-bold leading-tight text-white">
+              <span className="block text-xl font-bold leading-tight text-white sm:text-2xl">
                 <CountUp value={stats?.points ?? user?.points ?? 0} ready={!statsLoading} />
               </span>
               <span className="block text-xs text-white/70">to&apos;plangan ball</span>
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-gold">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 text-gold sm:h-11 sm:w-11 sm:rounded-xl">
               <Flame className="h-5 w-5 animate-wiggle" aria-hidden />
             </span>
             <span>
-              <span className="block text-2xl font-bold leading-tight text-white">
+              <span className="block text-xl font-bold leading-tight text-white sm:text-2xl">
                 <CountUp value={stats?.streak_days ?? 0} ready={!statsLoading} />
               </span>
               <span className="block text-xs text-white/70">kunlik streak</span>
             </span>
           </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 sm:hidden">
+          <Link href="/app/settings" className="btn focusable h-10 border border-white/30 bg-white/10 text-white">
+            <Settings className="h-4 w-4" />
+            Sozlamalar
+          </Link>
+          <Link href="/app/results" className="btn-gold focusable h-10">
+            <LineChart className="h-4 w-4" />
+            Natijalarim
+          </Link>
         </div>
       </div>
     </section>

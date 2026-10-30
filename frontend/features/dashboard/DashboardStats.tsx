@@ -38,18 +38,18 @@ export function DashboardStatsStrip({
 
   return (
     <dl
-      className={`grid gap-6 rounded-3xl bg-primary-tint px-6 py-7 sm:grid-cols-2 lg:px-8 ${
-        compact ? "lg:grid-cols-3" : "lg:grid-cols-5"
+      className={`grid gap-2 rounded-2xl bg-primary-tint p-2.5 sm:gap-6 sm:rounded-3xl sm:px-6 sm:py-7 lg:px-8 ${
+        compact ? "grid-cols-3 lg:grid-cols-3" : "grid-cols-2 sm:grid-cols-2 lg:grid-cols-5"
       }`}
     >
       {items.map(({ icon: IconComponent, label, value, suffix, hint }, index) => (
-        <Reveal key={label} delay={index * 80} className="flex items-center gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card text-primary">
-            <IconComponent className="h-6 w-6" aria-hidden />
+        <Reveal key={label} delay={index * 80} className="flex flex-col gap-1.5 rounded-xl bg-card/60 p-2.5 sm:flex-row sm:items-center sm:gap-4 sm:bg-transparent sm:p-0">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-card text-primary sm:h-12 sm:w-12 sm:rounded-2xl">
+            <IconComponent className="h-4 w-4 sm:h-6 sm:w-6" aria-hidden />
           </span>
           <div className="min-w-0">
-            <dt className="text-base font-medium text-muted">{label}</dt>
-            <dd className="text-3xl font-bold tracking-tight text-ink">
+            <dt className="text-[11px] font-medium leading-tight text-muted sm:text-base">{label}</dt>
+            <dd className="text-xl font-bold tracking-tight text-ink sm:text-3xl">
               {!loading && value === null ? (
                 "—"
               ) : (
@@ -57,7 +57,7 @@ export function DashboardStatsStrip({
               )}
             </dd>
             {hint && value !== null && (
-              <dd className="mt-0.5 truncate text-sm font-medium text-primary" title={hint}>
+              <dd className="mt-0.5 hidden truncate text-sm font-medium text-primary sm:block" title={hint}>
                 {hint}
               </dd>
             )}

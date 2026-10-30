@@ -1,7 +1,9 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { Sparkles, Wand2 } from "lucide-react";
 import { Field, inputClass, textareaClass } from "@/components/admin/AdminPage";
+import { adminFetch, errorMessage } from "@/lib/adminApi";
 
 export interface QuestionValues {
   type: "mcq" | "spr";
@@ -76,9 +78,57 @@ export function QuestionForm({
   const [values, setValues] = useState<QuestionValues>(initial);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [aiBusy, setAiBusy] = useState<"improve" | "draft" | null>(null);
+  const [aiNote, setAiNote] = useState<string | null>(null);
 
   const set = <K extends keyof QuestionValues>(key: K, value: QuestionValues[K]) =>
     setValues((v) => ({ ...v, [key]: value }));
+
+  /** Ask the AI for a better version; the result only fills the form, nothing is saved. */
+  async function askAi(mode: "improve" | "draft") {
+    if (!values.prompt.trim()) {
+      setError(mode === "draft" ? "Mavzuni «Savol» maydoniga yozing, masalan: «Present perfect»." : "Avval savol matnini yozing.");
+      return;
+    }
+    setError(null);
+    setAiNote(null);
+    setAiBusy(mode);
+    try {
+      const res = await adminFetch<{
+        passage: string | null;
+        prompt: string;
+        options: Record<string, string>;
+        answer: string;
+        domain: string | null;
+        explanation_uz: string | null;
+      }>("/admin/questions/ai-improve", {
+        method: "POST",
+        body: JSON.stringify({
+          mode,
+          type: values.type,
+          passage: values.passage.trim() || null,
+          prompt: values.prompt,
+          options: values.options,
+          answer: values.answer,
+          domain: values.domain.trim() || null,
+        }),
+      });
+      setValues((v) => ({
+        ...v,
+        passage: res.passage ?? v.passage,
+        prompt: res.prompt,
+        options: v.type === "mcq" ? { A: "", B: "", C: "", D: "", ...res.options } : v.options,
+        answer: res.answer || v.answer,
+        domain: res.domain ?? v.domain,
+        explanation: res.explanation_uz ?? v.explanation,
+      }));
+      setAiNote("AI taklifi forma ichiga yozildi. Tekshirib, kerak bo'lsa o'zgartiring, so'ng saqlang.");
+    } catch (e) {
+      setError(errorMessage(e, "AI hozir ishlamayapti"));
+    } finally {
+      setAiBusy(null);
+    }
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -165,6 +215,36 @@ export function QuestionForm({
           <textarea value={values.explanation} onChange={(e) => set("explanation", e.target.value)} className={textareaClass} />
         </Field>
       </div>
+
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/30 bg-primary-tint/40 p-4 md:col-span-2">
+        <Sparkles className="h-5 w-5 text-primary" aria-hidden />
+        <span className="mr-auto text-sm text-ink">AI yordamchi — o&apos;zingiz yozing, AI tuzatib beradi.</span>
+        <button
+          type="button"
+          onClick={() => askAi("improve")}
+          disabled={aiBusy !== null}
+          className="btn-ghost focusable h-10 gap-2 px-4 text-sm"
+        >
+          <Wand2 className="h-4 w-4" aria-hidden />
+          {aiBusy === "improve" ? "Yaxshilanmoqda…" : "AI bilan yaxshilash"}
+        </button>
+        <button
+          type="button"
+          onClick={() => askAi("draft")}
+          disabled={aiBusy !== null}
+          className="btn-ghost focusable h-10 gap-2 px-4 text-sm"
+          title="«Savol» maydoniga mavzu yozing"
+        >
+          <Sparkles className="h-4 w-4" aria-hidden />
+          {aiBusy === "draft" ? "Yozilmoqda…" : "Mavzudan AI yozsin"}
+        </button>
+      </div>
+
+      {aiNote && (
+        <p role="status" className="text-sm text-emerald-500 md:col-span-2">
+          {aiNote}
+        </p>
+      )}
 
       {error && (
         <p role="alert" className="text-base text-rose-500 md:col-span-2">

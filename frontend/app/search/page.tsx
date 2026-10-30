@@ -6,7 +6,6 @@ import { Search } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { AuthModal } from "@/features/auth/AuthModal";
-import { CourseCardGrid } from "@/features/catalog/CourseCardGrid";
 import { ExamCardGrid } from "@/features/catalog/ExamCardGrid";
 import { SiteFooter } from "@/features/landing/SiteFooter";
 import { SiteHeader } from "@/features/landing/SiteHeader";
@@ -26,15 +25,9 @@ function SearchResults() {
 
   // The catalog is small enough to filter client-side.
   const exams = useAsync(() => catalogApi.exams({ limit: 100 }), []);
-  const courses = useAsync(() => catalogApi.courses({ limit: 100 }), []);
 
   const matchedExams = (exams.data ?? []).filter((exam) =>
     `${exam.name} ${exam.description ?? ""} ${exam.category_name ?? ""}`.toLowerCase().includes(term)
-  );
-  const matchedCourses = (courses.data ?? []).filter((course) =>
-    `${course.title} ${course.description ?? ""} ${course.category_name ?? ""}`
-      .toLowerCase()
-      .includes(term)
   );
 
   return (
@@ -52,7 +45,7 @@ function SearchResults() {
           type="search"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Imtihon yoki kurs qidiring…"
+          placeholder="Imtihon qidiring…"
           autoFocus
           className="focusable h-14 w-full rounded-2xl border border-line bg-card pl-12 pr-4 text-base text-ink shadow-card placeholder:text-muted"
         />
@@ -61,7 +54,7 @@ function SearchResults() {
       <PageHeader
         icon="Library"
         title="Qidiruv"
-        description={term ? `"${urlTerm}" bo'yicha natijalar` : "Barcha imtihon va kurslar."}
+        description={term ? `"${urlTerm}" bo'yicha natijalar` : "Barcha imtihonlar."}
       />
 
       <section>
@@ -72,11 +65,6 @@ function SearchResults() {
           emptyTitle="Mos test topilmadi"
           emptyDescription="Boshqa so'z bilan qidirib ko'ring."
         />
-      </section>
-
-      <section>
-        <SectionHeader icon="GraduationCap" title={`Kurslar (${matchedCourses.length})`} />
-        <CourseCardGrid courses={matchedCourses} loading={courses.loading} />
       </section>
     </div>
   );

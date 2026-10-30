@@ -20,6 +20,7 @@ import { catalogApi } from "@/lib/catalogApi";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { reviewApi } from "@/lib/reviewApi";
 import { api } from "@/lib/studentApi";
+import { getWebApp } from "@/lib/telegram";
 
 const FEATURES = [
   {
@@ -79,6 +80,11 @@ function LandingContent() {
   // cookies are gone and this check fails. `api` also rotates an expired
   // access cookie via the refresh cookie, so a returning user still counts.
   useEffect(() => {
+    // Opened inside Telegram: the app signs the visitor in from initData.
+    if (getWebApp()?.initData) {
+      router.replace("/app");
+      return;
+    }
     let cancelled = false;
     api("/users/me")
       .then(() => {

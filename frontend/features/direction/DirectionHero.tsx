@@ -37,7 +37,7 @@ export function DirectionHero({
           <Sparkles className="absolute right-[4%] bottom-[10%] h-10 w-10 animate-float opacity-30 [animation-delay:0.6s]" style={{ color: accent }} />
         </div>
 
-        <div className="px-6 py-9 sm:px-10 sm:py-12">
+        <div className="px-4 py-5 sm:px-10 sm:py-12">
           {parent && (
             <Link
               href={`/app/category/${parent.slug}`}
@@ -47,12 +47,12 @@ export function DirectionHero({
               {parent.name}
             </Link>
           )}
-          <div className="mt-3 flex animate-rise-in flex-wrap items-center gap-5" style={{ animationDelay: "80ms" }}>
+          <div className="mt-3 flex animate-rise-in items-center gap-3 sm:gap-5" style={{ animationDelay: "80ms" }}>
             <span
-              className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl text-[#2a1c05] shadow-[0_0_40px_-4px_var(--glow)]"
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl sm:h-20 sm:w-20 sm:rounded-3xl text-[#2a1c05] shadow-[0_0_40px_-4px_var(--glow)]"
               style={{ backgroundColor: accent, ["--glow" as string]: `${accent}aa` }}
             >
-              <Icon name={icon} className="h-10 w-10" />
+              <Icon name={icon} className="h-7 w-7 sm:h-10 sm:w-10" />
             </span>
             <div className="min-w-0">
               <span
@@ -61,12 +61,12 @@ export function DirectionHero({
               >
                 Maxsus yo&apos;nalish
               </span>
-              <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">{title}</h1>
+              <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-5xl">{title}</h1>
               {description && <p className="mt-2 max-w-xl text-sm text-white/80 sm:text-base">{description}</p>}
             </div>
           </div>
           {children && (
-            <div className="mt-6 animate-rise-in" style={{ animationDelay: "160ms" }}>
+            <div className="mt-4 animate-rise-in sm:mt-6" style={{ animationDelay: "160ms" }}>
               {children}
             </div>
           )}
@@ -90,7 +90,7 @@ export function DirectionHero({
         aria-hidden
       />
 
-      <div className="px-6 py-8 sm:px-10 sm:py-10">
+      <div className="px-4 py-5 sm:px-10 sm:py-10">
         {parent && (
           <Link
             href={`/app/category/${parent.slug}`}
@@ -100,17 +100,17 @@ export function DirectionHero({
             {parent.name}
           </Link>
         )}
-        <div className="mt-3 flex animate-rise-in flex-wrap items-center gap-5" style={{ animationDelay: "80ms" }}>
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-white shadow-lift backdrop-blur-xl">
-            <Icon name={icon} className="h-8 w-8" />
+        <div className="mt-3 flex animate-rise-in items-center gap-3 sm:gap-5" style={{ animationDelay: "80ms" }}>
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border sm:h-16 sm:w-16 border-white/25 bg-white/15 text-white shadow-lift backdrop-blur-xl">
+            <Icon name={icon} className="h-6 w-6 sm:h-8 sm:w-8" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{title}</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">{title}</h1>
             {description && <p className="mt-1.5 max-w-xl text-sm text-white/80 sm:text-base">{description}</p>}
           </div>
         </div>
         {children && (
-          <div className="mt-6 animate-rise-in" style={{ animationDelay: "160ms" }}>
+          <div className="mt-4 animate-rise-in sm:mt-6" style={{ animationDelay: "160ms" }}>
             {children}
           </div>
         )}

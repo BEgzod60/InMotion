@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     # (/setdomain), so it is off by default and the bot deep-link flow is
     # used instead — that one works on localhost too.
     telegram_login_widget: bool = False
+    # Public HTTPS URL of the frontend's /app, opened as the Mini App from
+    # the bot's menu button. Telegram rejects plain http.
+    telegram_webapp_url: str = ""
     google_client_id: str = ""
     google_client_secret: str = ""
     # Must match a redirect URI registered on the Google OAuth client. Left
@@ -41,6 +44,11 @@ class Settings(BaseSettings):
     # in local dev but not behind a proxy that rewrites the host.
     google_redirect_uri: str = ""
     gemini_api_key: str = ""
+    # Google retires models often; override with GEMINI_MODEL without a code change.
+    gemini_model: str = "gemini-3.5-flash-lite"
+    # Comma-separated e-mails that become admins on their next Google sign-in
+    # (only when Google reports the address as verified).
+    admin_emails: str = ""
 
     # Where to send the browser back after an OAuth round trip, and the only
     # origin a `next` parameter may point at.
@@ -67,6 +75,20 @@ class Settings(BaseSettings):
                 value = value[len(prefix):]
                 break
         return value
+
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _async_driver(cls, value: str) -> str:
+        """Hosting panels hand out `postgres://` / `postgresql://` URLs, but
+        the async engine needs the asyncpg driver spelled out."""
+        for prefix in ("postgres://", "postgresql://"):
+            if value.startswith(prefix):
+                return "postgresql+asyncpg://" + value[len(prefix):]
+        return value
+
+    @property
+    def admin_email_set(self) -> frozenset[str]:
+        return frozenset(e.strip().lower() for e in self.admin_emails.split(",") if e.strip())
 
     @field_validator("frontend_origin", mode="after")
     @classmethod

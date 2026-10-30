@@ -198,6 +198,17 @@ async def google_callback(
             user.email = email
             await db.commit()
 
+    # Promote configured admin e-mails; requires Google's verified flag so an
+    # unverified address can never claim the role.
+    if (
+        claims.get("email_verified")
+        and email
+        and email.lower() in settings.admin_email_set
+        and user.role != "admin"
+    ):
+        user.role = "admin"
+        await db.commit()
+
     response = RedirectResponse(
         _frontend_url(_safe_next(next_path)), status_code=status.HTTP_303_SEE_OTHER
     )
