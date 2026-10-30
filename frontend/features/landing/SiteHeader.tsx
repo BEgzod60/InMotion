@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useTheme } from "@/lib/hooks/useTheme";
 
@@ -10,7 +11,7 @@ const NAV = [
   { href: "/", label: "Bosh sahifa" },
   { href: "/app/tests", label: "Imtihonlar", hasMenu: true },
   { href: "/app/courses", label: "Kurslar" },
-  { href: "/app/about", label: "Biz haqimizda" },
+  { href: "/about", label: "Biz haqimizda" },
   { href: "/#narxlar", label: "Narxlar" },
   { href: "/#faq", label: "Savol-javob" },
   { href: "/#blog", label: "Blog" },
@@ -19,6 +20,7 @@ const NAV = [
 export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, toggleTheme] = useTheme();
+  const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-xl">
@@ -48,7 +50,7 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
               className={`focusable relative flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors
                 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-center after:rounded-full
                 after:bg-primary after:transition-transform after:duration-200 after:content-[''] ${
-                  item.href === "/"
+                  item.href === pathname
                     ? "text-primary after:scale-x-100"
                     : "text-muted after:scale-x-0 hover:text-ink hover:after:scale-x-100"
                 }`}

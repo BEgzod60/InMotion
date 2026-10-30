@@ -16,7 +16,7 @@ const COLUMNS = [
   {
     heading: "Kompaniya",
     links: [
-      { href: "/app/about", label: "Biz haqimizda" },
+      { href: "/about", label: "Biz haqimizda" },
       { href: "/#narxlar", label: "Narxlar" },
       { href: "/#blog", label: "Blog" },
     ],
