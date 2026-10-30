@@ -13,7 +13,6 @@ import { Reveal } from "@/components/ui/Reveal";
 import { AuthModal } from "@/features/auth/AuthModal";
 import { CategoryShowcase } from "@/features/landing/CategoryShowcase";
 import { LandingHero } from "@/features/landing/LandingHero";
-import { FaqSection } from "@/features/landing/FaqSection";
 import { PricingSection } from "@/features/landing/PricingSection";
 import { StatsStrip } from "@/features/landing/StatsStrip";
 import { SiteFooter } from "@/features/landing/SiteFooter";
@@ -150,8 +149,6 @@ function LandingContent() {
             ))}
           </div>
         </section>
-
-        <FaqSection />
 
         <PricingSection onSelect={choosePlan} />
 

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -73,13 +72,6 @@ export function PricingSection({
               ))}
             </div>
           )}
-
-          <p className="mt-6 text-center text-sm text-muted">
-            Batafsil ma&apos;lumot kerakmi?{" "}
-            <Link href="/#faq" className="font-semibold text-primary hover:underline">
-              Savol-javob
-            </Link>
-          </p>
         </div>
       </div>
     </section>

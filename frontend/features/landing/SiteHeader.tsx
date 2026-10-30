@@ -13,7 +13,6 @@ const NAV = [
   { href: "/app/courses", label: "Kurslar" },
   { href: "/about", label: "Biz haqimizda" },
   { href: "/#narxlar", label: "Narxlar" },
-  { href: "/#faq", label: "Savol-javob" },
   { href: "/#blog", label: "Blog" },
 ];
 
