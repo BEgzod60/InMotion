@@ -26,16 +26,22 @@ import { useAsync } from "@/lib/hooks/useAsync";
 const WHY = [
   {
     icon: GraduationCap,
+    tint: "tint-blue",
+    accent: "acc-blue",
     title: "Sifatli kontent",
     body: "Xalqaro standartlarga mos testlar va kurslar",
   },
   {
     icon: Users,
+    tint: "tint-green",
+    accent: "acc-green",
     title: "Tajribali ustozlar",
     body: "Soha mutaxassislari tomonidan yaratilgan materiallar",
   },
   {
     icon: Zap,
+    tint: "tint-violet",
+    accent: "acc-violet",
     title: "Natijaga yo'naltirilgan",
     body: "Har bir o'quvchining maqsadiga mos reja",
   },
@@ -174,15 +180,22 @@ export function AboutContent({
             </p>
           </Reveal>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            {WHY.map(({ icon: IconComponent, title, body }, index) => (
+          {/* force-dark: the shared card and neon tokens follow the page
+              theme, but this page is always dark. */}
+          <div className="force-dark grid gap-4 sm:grid-cols-3">
+            {WHY.map(({ icon: IconComponent, tint, accent, title, body }, index) => (
               <Reveal key={title} delay={index * 90}>
-                <article className="h-full rounded-2xl border border-white/10 bg-[#0C1B46] p-6 transition-colors duration-200 hover:border-[#3B8CFF]/60">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#14295F] text-[#5B9CFF]">
+                <article
+                  tabIndex={0}
+                  className={`card neon-card focusable group h-full cursor-default p-6 ${accent}`}
+                >
+                  <span
+                    className={`neon-chip flex h-12 w-12 items-center justify-center rounded-full ${tint}`}
+                  >
                     <IconComponent className="h-5 w-5" aria-hidden />
                   </span>
-                  <h3 className="mt-5 font-semibold">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/60">{body}</p>
+                  <h3 className="neon-title mt-5 font-semibold text-ink">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
                 </article>
               </Reveal>
             ))}
