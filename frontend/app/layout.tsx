@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   description:
     "SAT, IELTS, Milliy sertifikat va boshqa imtihonlarga bitta platformada tayyorlaning.",
 };
+
+// `cover` lets the bottom bar and sheets pad for the iPhone home indicator
+// through env(safe-area-inset-bottom).
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

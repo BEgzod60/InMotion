@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg">
+    <div className="flex min-h-screen flex-col bg-bg pb-16 lg:pb-0">
       <AppHeader items={items} loading={navLoading} user={user} />
       <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pb-20 pt-10 sm:px-6">
         <CurrentUserProvider value={user}>{children}</CurrentUserProvider>

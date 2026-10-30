@@ -143,18 +143,18 @@ export function AboutContent({
         </div>
 
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
-          <dl className="grid gap-6 rounded-3xl border border-white/10 bg-[#0C1B46] px-6 py-6 sm:grid-cols-2 lg:grid-cols-3 lg:px-8">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-5 rounded-3xl border border-white/10 bg-[#0C1B46] px-4 py-5 sm:gap-6 sm:px-6 sm:py-6 lg:grid-cols-3 lg:px-8">
             {items.map(({ icon: IconComponent, label, value }, index) => (
-              <Reveal key={label} delay={index * 90} className="flex items-center gap-4">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#14295F] text-[#5B9CFF]">
-                  <IconComponent className="h-6 w-6" aria-hidden />
+              <Reveal key={label} delay={index * 90} className="flex items-center gap-3 sm:gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#14295F] text-[#5B9CFF] sm:h-14 sm:w-14">
+                  <IconComponent className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden />
                 </span>
                 <div>
                   <dt className="sr-only">{label}</dt>
                   <dd className="text-2xl font-bold tracking-tight">
                     <CountUp value={value} ready={ready} />
                   </dd>
-                  <dd className="text-sm text-white/60">{label}</dd>
+                  <dd className="text-xs text-white/60 sm:text-sm">{label}</dd>
                 </div>
               </Reveal>
             ))}

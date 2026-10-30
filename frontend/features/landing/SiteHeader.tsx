@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 import { useTheme } from "@/lib/hooks/useTheme";
 
 const NAV = [
@@ -20,8 +21,10 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, toggleTheme] = useTheme();
   const pathname = usePathname();
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
 
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-4 px-4 sm:px-6">
         <Link href="/" className="focusable flex shrink-0 items-center gap-2 rounded-xl">
@@ -98,23 +101,36 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
         </div>
       </div>
 
-      {mobileOpen && (
-        <nav className="border-t border-line bg-bg px-4 py-3 lg:hidden" aria-label="Mobil menyu">
-          <ul className="flex flex-col">
-            {NAV.map((item) => (
-              <li key={item.label}>
-                <Link
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="focusable block rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-card-hover"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
     </header>
+
+    {/* Outside the header: its backdrop-filter would capture `fixed`. */}
+    <BottomSheet open={mobileOpen} onClose={closeMobile} title="Menyu">
+      <ul className="flex flex-col">
+        {NAV.map((item) => (
+          <li key={item.label}>
+            <Link
+              href={item.href}
+              onClick={closeMobile}
+              className={`focusable block rounded-xl px-4 py-3.5 text-base font-medium hover:bg-card-hover ${
+                item.href === pathname ? "text-primary" : "text-ink"
+              }`}
+            >
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        onClick={() => {
+          closeMobile();
+          onSignIn();
+        }}
+        className="btn-primary focusable mt-3 h-12 w-full text-base"
+      >
+        Kirish
+      </button>
+    </BottomSheet>
+    </>
   );
 }

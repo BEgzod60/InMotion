@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -17,6 +17,8 @@ import {
   User,
   X,
 } from "lucide-react";
+import { BottomNav } from "@/components/layout/BottomNav";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useTheme } from "@/lib/hooks/useTheme";
@@ -222,6 +224,7 @@ export function AppHeader({
   const pathname = usePathname();
   const [theme, toggleTheme] = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [queryText, setQueryText] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -267,6 +270,7 @@ export function AppHeader({
   const initial = (user?.name ?? "U").charAt(0).toUpperCase();
 
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-xl">
       <div className="mx-auto flex h-20 max-w-[1320px] items-center gap-4 px-4 sm:px-6 xl:gap-6">
         <Link href="/app" className="focusable flex shrink-0 items-center gap-2 rounded-xl" aria-label="UPscore">
@@ -445,43 +449,44 @@ export function AppHeader({
         </div>
       </div>
 
-      {mobileOpen && (
-        <nav
-          className="max-h-[calc(100vh-5rem)] animate-fade-up overflow-y-auto border-t border-line bg-bg px-4 py-3 lg:hidden"
-          aria-label="Mobil menyu"
-        >
-          <form onSubmit={submitSearch} role="search" className="relative mb-3">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input
-              value={queryText}
-              onChange={(e) => setQueryText(e.target.value)}
-              placeholder="Testlar yoki kurslarni qidiring…"
-              aria-label="Qidiruv"
-              className="focusable h-11 w-full rounded-xl border border-line bg-card pl-9 pr-3 text-sm text-ink placeholder:text-muted"
-            />
-          </form>
-          {loading ? (
-            <div className="space-y-2">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-10 w-full rounded-xl" />
-              ))}
-            </div>
-          ) : (
-            <MenuTree
-              items={items.filter((i) => !HIDDEN.has(i.slug ?? ""))}
-              onNavigate={() => setMobileOpen(false)}
-            />
-          )}
-          <Link
-            href="/app/premium"
-            onClick={() => setMobileOpen(false)}
-            className="btn-gold mt-3 w-full"
-          >
-            <Crown className="h-4 w-4" />
-            Premium olish
-          </Link>
-        </nav>
+        </header>
+
+    {/* Outside the header: its backdrop-filter would otherwise capture the
+        fixed positioning of the bar and the sheet. */}
+    <BottomNav menuOpen={mobileOpen} onMenu={() => setMobileOpen((v) => !v)} />
+    <BottomSheet open={mobileOpen} onClose={closeMobile} title="Menyu">
+      <form onSubmit={submitSearch} role="search" className="relative mb-3">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+        <input
+          value={queryText}
+          onChange={(e) => setQueryText(e.target.value)}
+          placeholder="Testlar yoki kurslarni qidiring…"
+          aria-label="Qidiruv"
+          className="focusable h-11 w-full rounded-xl border border-line bg-card pl-9 pr-3 text-sm text-ink placeholder:text-muted"
+        />
+      </form>
+      {loading ? (
+        <div className="space-y-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-10 w-full rounded-xl" />
+          ))}
+        </div>
+      ) : (
+        <MenuTree items={items.filter((i) => !HIDDEN.has(i.slug ?? ""))} onNavigate={closeMobile} />
       )}
-    </header>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Link href="/app/profile" onClick={closeMobile} className="btn-ghost focusable">
+          <User className="h-4 w-4" /> Profil
+        </Link>
+        <Link href="/app/settings" onClick={closeMobile} className="btn-ghost focusable">
+          <Settings className="h-4 w-4" /> Sozlamalar
+        </Link>
+      </div>
+      <Link href="/app/premium" onClick={closeMobile} className="btn-gold mt-2 w-full">
+        <Crown className="h-4 w-4" />
+        Premium olish
+      </Link>
+    </BottomSheet>
+    </>
   );
 }
