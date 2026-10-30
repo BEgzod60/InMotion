@@ -16,6 +16,7 @@ import sys
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
+from aiogram.types import MenuButtonWebApp, WebAppInfo
 
 from app.core.config import get_settings
 from bot.handlers import router
@@ -35,6 +36,12 @@ async def main() -> None:
     )
     dp = Dispatcher()
     dp.include_router(router)
+
+    if settings.telegram_webapp_url:
+        # The blue button next to the message field opens the Mini App.
+        await bot.set_chat_menu_button(
+            menu_button=MenuButtonWebApp(text="UPscore", web_app=WebAppInfo(url=settings.telegram_webapp_url))
+        )
 
     await bot.delete_webhook(drop_pending_updates=False)
     logger.info("UPscore bot polling boshlandi")

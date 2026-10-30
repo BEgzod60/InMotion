@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useIsMiniApp } from "@/lib/hooks/useIsMiniApp";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAsync } from "@/lib/hooks/useAsync";
@@ -10,6 +11,7 @@ import { useTheme } from "@/lib/hooks/useTheme";
 import { api, logout, type UserOut } from "@/lib/studentApi";
 
 export default function SettingsPage() {
+  const inMiniApp = useIsMiniApp();
   const router = useRouter();
   const me = useAsync(() => api<UserOut>("/users/me"), []);
   const [theme, toggleTheme] = useTheme();
@@ -35,10 +37,10 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3 sm:gap-6">
       <PageHeader icon="Settings" title="Sozlamalar" description="Hisob va ko'rinish sozlamalari." />
 
-      <section className="card p-6">
+      <section className="card p-4 sm:p-6">
         <h2 className="font-bold text-ink">Hisob</h2>
         {me.loading ? (
           <Skeleton className="mt-4 h-20 w-full" />
@@ -64,7 +66,7 @@ export default function SettingsPage() {
         )}
       </section>
 
-      <section className="card flex flex-wrap items-center justify-between gap-4 p-6">
+      <section className="card flex flex-wrap items-center justify-between gap-3 p-4 sm:gap-4 sm:p-6">
         <div>
           <h2 className="font-bold text-ink">Ko&apos;rinish</h2>
           <p className="mt-1 text-sm text-muted">
@@ -76,7 +78,8 @@ export default function SettingsPage() {
         </button>
       </section>
 
-      <section className="card p-6">
+      {!inMiniApp && (
+      <section className="card p-4 sm:p-6">
         <h2 className="font-bold text-ink">Telegram&apos;ni ulash</h2>
         <p className="mt-1 text-sm text-muted">
           Natijalar va eslatmalarni Telegram orqali olish uchun hisobingizni bog&apos;lang.
@@ -102,8 +105,9 @@ export default function SettingsPage() {
           </p>
         )}
       </section>
+      )}
 
-      <section className="card flex flex-wrap items-center justify-between gap-4 p-6">
+      <section className="card flex flex-wrap items-center justify-between gap-3 p-4 sm:gap-4 sm:p-6">
         <div>
           <h2 className="font-bold text-ink">Sessiya</h2>
           <p className="mt-1 text-sm text-muted">Bu qurilmadan chiqish.</p>
@@ -114,7 +118,7 @@ export default function SettingsPage() {
               Admin panel
             </Link>
           )}
-          <button
+          {!inMiniApp && <button
             type="button"
             onClick={async () => {
               await logout();
@@ -123,7 +127,7 @@ export default function SettingsPage() {
             className="btn focusable border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
           >
             Chiqish
-          </button>
+          </button>}
         </div>
       </section>
     </div>

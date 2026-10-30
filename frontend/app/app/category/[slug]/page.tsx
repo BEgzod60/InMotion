@@ -27,7 +27,7 @@ export default function CategoryPage() {
 
   if (category.loading) {
     return (
-      <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-6 lg:gap-12">
         <Skeleton className="h-[170px] w-full rounded-3xl" />
         <Skeleton className="h-[220px] w-full rounded-2xl" />
       </div>
@@ -48,7 +48,7 @@ export default function CategoryPage() {
   const examCount = exams.data?.length ?? 0;
 
   return (
-    <div className="flex flex-col gap-12 lg:gap-16">
+    <div className="flex flex-col gap-6 lg:gap-16">
       <DirectionHero
         icon={detail.icon}
         title={detail.name}
@@ -91,7 +91,7 @@ export default function CategoryPage() {
         </section>
       )}
 
-      <section id="imtihonlar" className="scroll-mt-24">
+      <section id="imtihonlar" className="scroll-mt-20">
         <SectionHeader icon="ClipboardList" title="Imtihonlar" />
         <ExamCardGrid
           exams={exams.data ?? []}

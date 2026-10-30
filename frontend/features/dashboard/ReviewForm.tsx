@@ -63,7 +63,7 @@ export function ReviewForm() {
   const shown = hover || rating;
 
   return (
-    <section className="card p-6">
+    <section className="card p-4 sm:p-6">
       <h2 className="text-lg font-bold text-ink">
         {hasReview ? "Sharhingizni tahrirlang" : "Fikringizni qoldiring"}
       </h2>

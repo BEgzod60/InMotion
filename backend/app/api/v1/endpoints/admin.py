@@ -10,6 +10,8 @@ from app.models.audit_log import AuditLog
 from app.models.test import Module, Question, Test
 from app.models.user import User
 from app.schemas.admin import (
+    AiImproveIn,
+    AiImproveOut,
     AuditLogOut,
     DashboardOut,
     ModuleAdminOut,
@@ -25,6 +27,7 @@ from app.schemas.admin import (
     TestUpdate,
 )
 from app.services import settings_service
+from app.services.ai_import.ai_client import get_ai_client, NullAIClient
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -352,6 +355,37 @@ async def delete_question(question_id: str, user: AdminOrEditor, db: DbSession) 
 
     await db.delete(question)
     await db.commit()
+
+
+@router.post("/questions/ai-improve", response_model=AiImproveOut)
+async def ai_improve_question(payload: AiImproveIn, user: AdminOrEditor) -> AiImproveOut:
+    """Suggest a better version of the question in the editor form (or write a
+    whole one from a topic). Nothing is saved: the editor reviews the
+    suggestion in the form and decides."""
+    if payload.mode not in ("improve", "draft"):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Noma'lum rejim")
+    if not payload.prompt.strip():
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Avval savol matnini (yoki mavzuni) yozing")
+
+    client = get_ai_client()
+    if isinstance(client, NullAIClient):
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "AI ulanmagan: backend/.env da GEMINI_API_KEY sozlanmagan",
+        )
+    result = await client.improve_question(payload.model_dump(exclude={"mode"}), payload.mode)
+    if not result or not result.get("prompt"):
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "AI javob bermadi, qayta urinib ko'ring")
+
+    options = {k: str(v) for k, v in (result.get("options") or {}).items() if k in "ABCD" and v}
+    return AiImproveOut(
+        passage=result.get("passage") or payload.passage,
+        prompt=result["prompt"],
+        options=options if payload.type == "mcq" else {},
+        answer=str(result.get("answer") or payload.answer),
+        domain=result.get("domain") or payload.domain,
+        explanation_uz=result.get("explanation_uz"),
+    )
 
 
 @router.get("/questions", response_model=list[QuestionAdminOut])

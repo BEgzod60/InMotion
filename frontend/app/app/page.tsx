@@ -29,7 +29,7 @@ export default function DashboardPage() {
   const exams = useAsync(() => catalogApi.exams({ limit: 6, sort: "popular" }), []);
 
   return (
-    <div className="flex flex-col gap-12 lg:gap-16">
+    <div className="flex flex-col gap-7 lg:gap-16">
       <DashboardHero
         userName={user?.name}
         stats={stats.data}
@@ -54,7 +54,7 @@ export default function DashboardPage() {
 
       <section>
         <SectionHeader icon="ClipboardList" title="Mashhur imtihonlar" href="/app/tests" />
-        <ExamCardGrid exams={exams.data ?? []} loading={exams.loading} />
+        <ExamCardGrid rail exams={exams.data ?? []} loading={exams.loading} />
       </section>
     </div>
   );

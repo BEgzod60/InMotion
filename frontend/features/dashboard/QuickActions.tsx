@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ClipboardList, GraduationCap, LineChart, ScrollText } from "lucide-react";
+import { ClipboardList, LineChart, ScrollText } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 
 const ACTIONS = [
@@ -12,14 +12,6 @@ const ACTIONS = [
     accent: "acc-blue",
     title: "Yangi test",
     body: "Haqiqiy formatdagi mock testni boshlang",
-  },
-  {
-    href: "/app/courses",
-    icon: GraduationCap,
-    tint: "tint-violet",
-    accent: "acc-violet",
-    title: "Kurslar",
-    body: "Video darslar bilan bosqichma-bosqich o'rganing",
   },
   {
     href: "/app/results",
@@ -41,7 +33,7 @@ const ACTIONS = [
 
 export function QuickActions() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {ACTIONS.map(({ href, icon: IconComponent, tint, accent, title, body }, index) => (
         <Reveal key={href} delay={index * 80}>
           <Link

@@ -10,7 +10,6 @@ const COLUMNS = [
     links: [
       { href: "/", label: "Bosh sahifa" },
       { href: "/app/tests", label: "Imtihonlar" },
-      { href: "/app/courses", label: "Kurslar" },
     ],
   },
   {

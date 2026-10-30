@@ -29,13 +29,7 @@ STATIC_NAV_TOP = [
 ]
 STATIC_NAV_BOTTOM = [
     NavItem(key="tests", label="Testlar", icon="ClipboardList", kind="static", slug="tests"),
-    NavItem(key="courses", label="Kurslar", icon="GraduationCap", kind="static", slug="courses"),
-    NavItem(key="live", label="Jonli darslar", icon="Video", kind="static", slug="live", badge="Tez orada"),
-    NavItem(key="bank", label="Savollar banki", icon="Library", kind="static", slug="bank", badge="Tez orada"),
     NavItem(key="results", label="Mening natijalarim", icon="TrendingUp", kind="static", slug="results"),
-    NavItem(key="certificates", label="Sertifikatlar", icon="Award", kind="static", slug="certificates", badge="Tez orada"),
-    NavItem(key="payments", label="To'lovlar", icon="CreditCard", kind="static", slug="payments", badge="Tez orada"),
-    NavItem(key="settings", label="Sozlamalar", icon="Settings", kind="static", slug="settings"),
 ]
 
 

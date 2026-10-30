@@ -16,7 +16,7 @@ const FAQS = [
   {
     question: "Bepul va Premium o'rtasidagi farq nima?",
     answer:
-      "Birinchi mock test bepul — to'lovsiz platformani sinab ko'rishingiz mumkin. Ba'zi testlar va kurslar bepul, ba'zilari pullik deb belgilanadi. Premium tarif rejalari tayyorlanmoqda; e'lon qilinganda narx va imkoniyatlar shu yerda va «Narxlar» bo'limida ko'rsatiladi.",
+      "Birinchi mock test bepul — to'lovsiz platformani sinab ko'rishingiz mumkin. Ba'zi testlar bepul, ba'zilari pullik deb belgilanadi. Premium tarif rejalari tayyorlanmoqda; e'lon qilinganda narx va imkoniyatlar shu yerda va «Narxlar» bo'limida ko'rsatiladi.",
   },
   {
     question: "AI qanday ishlaydi?",

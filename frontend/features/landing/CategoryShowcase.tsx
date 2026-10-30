@@ -64,7 +64,7 @@ export function CategoryShowcase({
                   <span className="min-w-0 flex-1">
                     <span className="hw-title block truncate font-semibold text-ink">{category.name}</span>
                     <span className="hw-sub block truncate text-xs text-muted">
-                      {category.description ?? "Imtihonlar va kurslar"}
+                      {category.description ?? "Imtihonlar"}
                     </span>
                     <span className="hw-sub mt-0.5 block text-xs font-medium text-muted">
                       {category.exam_count ?? 0} test

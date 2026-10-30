@@ -19,6 +19,13 @@ const ROLES = [
   { value: "admin", label: "Administrator" },
 ];
 
+const ROLE_HELP = [
+  { role: "admin", text: "Butun panelni boshqaradi: foydalanuvchilar, tariflar, sozlamalar." },
+  { role: "content_editor", text: "Faqat testlar, savollar va AI import bilan ishlaydi." },
+  { role: "teacher", text: "Ustoz — o'quvchilar bilan ishlaydi, panelga kira olmaydi." },
+  { role: "student", text: "Oddiy o'quvchi." },
+];
+
 const roleLabel = (value: string) => ROLES.find((r) => r.value === value)?.label ?? value;
 
 export default function AdminUsersPage() {
@@ -67,6 +74,15 @@ export default function AdminUsersPage() {
       description="Rollar va o'quvchi faolligi. Har bir rol o'zgarishi harakatlar jurnaliga yoziladi."
       error={list.error}
     >
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {ROLE_HELP.map((r) => (
+          <div key={r.role} className="card p-4">
+            <p className="font-semibold text-ink">{roleLabel(r.role)}</p>
+            <p className="mt-1 text-sm text-muted">{r.text}</p>
+          </div>
+        ))}
+      </div>
+
       <div className="mb-6 flex flex-wrap gap-3">
         <div className="relative min-w-[260px] flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -94,11 +110,12 @@ export default function AdminUsersPage() {
         <EmptyState icon="Target" title="Foydalanuvchi topilmadi" description="Boshqa so'z yoki rolni sinab ko'ring." />
       ) : (
         <div className="card overflow-x-auto">
-          <table className="w-full min-w-[780px]">
+          <table className="w-full min-w-[900px]">
             <thead>
               <tr className="border-b border-line">
                 <th scope="col" className={thClass}>Foydalanuvchi</th>
                 <th scope="col" className={thClass}>Rol</th>
+                <th scope="col" className={thClass}>Admin huquqi</th>
                 <th scope="col" className={thClass}>Urinishlar</th>
                 <th scope="col" className={thClass}>Eng yaxshi ball</th>
                 <th scope="col" className={thClass}>Ro&apos;yxatdan o&apos;tgan</th>
@@ -134,6 +151,27 @@ export default function AdminUsersPage() {
                           </option>
                         ))}
                       </select>
+                    </td>
+                    <td className={tdClass}>
+                      {isMe ? (
+                        <span className="text-sm text-muted">—</span>
+                      ) : user.role === "admin" ? (
+                        <button
+                          type="button"
+                          onClick={() => setUserRole(user.id, user.name, user.role, "student")}
+                          className="btn-ghost focusable h-9 px-3 text-sm text-rose-500"
+                        >
+                          Adminlikdan olish
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setUserRole(user.id, user.name, user.role, "admin")}
+                          className="btn-primary focusable h-9 px-3 text-sm"
+                        >
+                          Admin qilish
+                        </button>
+                      )}
                     </td>
                     <td className={`${tdClass} text-muted`}>
                       {user.completed_count} / {user.attempts_count}

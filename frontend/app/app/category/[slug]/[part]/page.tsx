@@ -24,7 +24,7 @@ export default function ExamPartPage() {
 
   if (category.loading) {
     return (
-      <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-6 lg:gap-12">
         <Skeleton className="h-[170px] w-full rounded-3xl" />
         <Skeleton className="h-[140px] w-full rounded-2xl" />
       </div>
@@ -50,7 +50,7 @@ export default function ExamPartPage() {
   ].filter((f): f is { icon: typeof Clock; label: string; value: string } => f !== null);
 
   return (
-    <div className="flex flex-col gap-12 lg:gap-16">
+    <div className="flex flex-col gap-6 lg:gap-16">
       <DirectionHero
         icon={part.icon}
         title={`${detail.name} · ${part.title}`}

@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { ExamCardGrid } from "@/features/catalog/ExamCardGrid";
-import { CourseCardGrid } from "@/features/catalog/CourseCardGrid";
 import { catalogApi } from "@/lib/catalogApi";
 import { useAsync } from "@/lib/hooks/useAsync";
 
@@ -15,15 +14,9 @@ function SearchResults() {
   // The catalog is small enough to filter client-side; a dedicated search
   // endpoint is the next step once the question bank is public.
   const exams = useAsync(() => catalogApi.exams({ limit: 100 }), []);
-  const courses = useAsync(() => catalogApi.courses({ limit: 100 }), []);
 
   const matchedExams = (exams.data ?? []).filter((exam) =>
     `${exam.name} ${exam.description ?? ""} ${exam.category_name ?? ""}`.toLowerCase().includes(term)
-  );
-  const matchedCourses = (courses.data ?? []).filter((course) =>
-    `${course.title} ${course.description ?? ""} ${course.category_name ?? ""}`
-      .toLowerCase()
-      .includes(term)
   );
 
   return (
@@ -42,11 +35,6 @@ function SearchResults() {
           emptyTitle="Mos test topilmadi"
           emptyDescription="Boshqa so'z bilan qidirib ko'ring."
         />
-      </section>
-
-      <section>
-        <SectionHeader icon="GraduationCap" title={`Kurslar (${matchedCourses.length})`} />
-        <CourseCardGrid courses={matchedCourses} loading={courses.loading} />
       </section>
     </div>
   );

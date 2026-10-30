@@ -254,3 +254,24 @@ Tech spec barcha servislarni Docker'da ishlatishni talab qiladi
 Python venv bilan ishlaydi; production uchun Postgres + Redis + bu
 servisni (va botni alohida konteyner sifatida) konteynerlashtirish
 keyingi qadam.
+
+
+## PostgreSQL'ga o'tish (deploydan oldin)
+
+Dev'da SQLite (`upscore.db`) ishlatiladi. Production uchun PostgreSQL tayyor:
+`DATABASE_URL`ni o'zgartirish yetarli (`postgres://` va `postgresql://`
+ko'rinishlari ham qabul qilinadi), connection pool avtomatik sozlanadi.
+
+1. **Zaxira oling:** `python -m scripts.backup_db` (SQLite uchun xavfsiz,
+   API ishlab turganda ham; PostgreSQL uchun `pg_dump -Fc`). Fayllar
+   `backups/` ga tushadi (git'ga kirmaydi), oxirgi 14 tasi saqlanadi.
+2. **Bazani ko'taring:** repo ildizida `.env`ga `POSTGRES_PASSWORD` yozing va
+   `docker compose up -d db`. Ma'lumotlar `upscore_pgdata` volume'ida; port
+   faqat `127.0.0.1` ga ochiladi. **`docker compose down -v` ishlatmang** —
+   u bazani o'chiradi.
+3. **Sxemani yarating:** `DATABASE_URL=postgresql+asyncpg://upscore:<parol>@127.0.0.1:5433/upscore alembic upgrade head`
+4. **Ma'lumotni ko'chiring:**
+   `python -m scripts.sqlite_to_postgres --target postgresql+asyncpg://upscore:<parol>@127.0.0.1:5433/upscore`
+   Skript SQLite'ni faqat o'qiydi, bo'sh bo'lmagan bazaga yozishni rad etadi,
+   hammasini bitta tranzaksiyada ko'chiradi va qatorlar sonini solishtiradi.
+5. `backend/.env`da `DATABASE_URL`ni yangilab, API va botni qayta ishga tushiring.
