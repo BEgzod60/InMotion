@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.question_import import ImportDraftQuestion, QuestionImport
 from app.models.test import Module, Question
 from app.services.ai_import import extraction, parsing, validation
-from app.services.ai_import.ai_client import get_ai_client
+from app.services.ai_import.ai_client import NullAIClient, get_ai_client
 
 IMG_PLACEHOLDER = re.compile(r"\[IMG_(\d+)\]")
 
@@ -65,6 +65,50 @@ async def _existing_content_hashes(db: AsyncSession, test_id: str) -> set:
     return {validation.content_hash(prompt) for prompt in result.scalars().all() if prompt}
 
 
+# Roughly one prompt's worth of text; large files are sent in pieces.
+AI_CHUNK_CHARS = 12000
+
+
+async def _ai_extract_all(ai_client, lines: list) -> list:
+    """Draft dicts (same shape as `extraction.extract_question`) read by the AI
+    from the whole file. Empty when no AI is configured or it found nothing."""
+    chunks: list = []
+    current, size = [], 0
+    for line in lines:
+        if size + len(line) > AI_CHUNK_CHARS and current:
+            chunks.append("\n".join(current))
+            current, size = [], 0
+        current.append(line)
+        size += len(line) + 1
+    if current:
+        chunks.append("\n".join(current))
+
+    drafts: list = []
+    for chunk in chunks:
+        items = await ai_client.extract_questions(chunk)
+        for item in items or []:
+            prompt = str(item.get("prompt") or "").strip()
+            if not prompt:
+                continue
+            options = {k: str(v).strip() for k, v in (item.get("options") or {}).items() if k in "ABCD" and v}
+            answer = str(item.get("answer") or "").strip()
+            is_mcq = item.get("type") == "mcq" and len(options) >= 2
+            drafts.append(
+                {
+                    "source_lines": [],
+                    "raw_text": prompt,
+                    "type": "mcq" if is_mcq else "spr",
+                    "prompt": prompt,
+                    "passage": (item.get("passage") or None),
+                    "options": options if is_mcq else {},
+                    "answer": answer.upper() if is_mcq else answer,
+                    "domain": item.get("domain") or None,
+                    "source": "ai",
+                }
+            )
+    return drafts
+
+
 async def import_docx(
     db: AsyncSession,
     *,
@@ -79,7 +123,17 @@ async def import_docx(
     cached = (
         await db.execute(select(QuestionImport).where(QuestionImport.file_hash == file_hash))
     ).scalar_one_or_none()
+    cached_has_drafts = False
     if cached is not None:
+        cached_has_drafts = (
+            await db.execute(
+                select(ImportDraftQuestion.id).where(ImportDraftQuestion.import_id == cached.id).limit(1)
+            )
+        ).first() is not None
+
+    # An earlier upload that produced nothing (unreadable layout) must not be
+    # served from cache forever: re-run it on the same record.
+    if cached is not None and cached_has_drafts:
         # Re-upload hit the cache (tech spec: same file → no re-parse), but
         # the caller may be binding it to a module for the first time —
         # e.g. it was uploaded once without picking a module yet. Don't
@@ -90,29 +144,50 @@ async def import_docx(
             await db.refresh(cached)
         return cached
 
-    lines, document_images = parsing.extract_document(file_bytes)
+    if filename.lower().endswith(".pdf"):
+        lines, document_images = parsing.extract_pdf(file_bytes)
+    else:
+        lines, document_images = parsing.extract_document(file_bytes)
     blocks = extraction.split_blocks(lines)
+    ai_client = get_ai_client()
+
+    # The numbering rules found nothing: let the AI read the whole file.
+    ai_drafts: list = []
+    if not blocks:
+        ai_drafts = await _ai_extract_all(ai_client, lines)
+        if not ai_drafts:
+            preview = " | ".join(lines[:3])[:160]
+            raise ValueError(
+                "Fayldan savol topilmadi. Savollar «1.» yoki «1)» bilan raqamlanishi, "
+                "variantlar «A)» ko'rinishida bo'lishi kerak"
+                + ("" if not isinstance(ai_client, NullAIClient) else " (AI ulanmagan)")
+                + f". Fayl boshi: «{preview}»"
+            )
 
     existing_hashes = await _existing_content_hashes(db, test_id)
     seen_in_file: set = set()
 
-    question_import = QuestionImport(
-        test_id=test_id,
-        module_id=module_id,
-        original_filename=filename,
-        file_hash=file_hash,
-        uploaded_by=uploaded_by,
-        status="parsed",
-    )
-    db.add(question_import)
+    if cached is not None:
+        question_import = cached
+        question_import.test_id = test_id
+        question_import.module_id = module_id
+    else:
+        question_import = QuestionImport(
+            test_id=test_id,
+            module_id=module_id,
+            original_filename=filename,
+            file_hash=file_hash,
+            uploaded_by=uploaded_by,
+            status="parsed",
+        )
+        db.add(question_import)
     await db.flush()
 
-    ai_client = get_ai_client()
+    prepared = [(order, extraction.extract_question(block), block) for order, block in enumerate(blocks, start=1)]
+    prepared += [(order, draft, None) for order, draft in enumerate(ai_drafts, start=1)]
 
-    for order, block in enumerate(blocks, start=1):
-        draft = extraction.extract_question(block)
-
-        if extraction.needs_ai_assist(draft):
+    for order, draft, block in prepared:
+        if block is not None and extraction.needs_ai_assist(draft):
             line_numbers = [n for n, _ in block["lines"]]
             ai_result = await ai_client.structure_block(parsing.numbered_text(lines, line_numbers))
             if ai_result:

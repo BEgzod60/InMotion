@@ -33,28 +33,28 @@ export function Achievements({ stats, loading }: { stats: DashboardStats | null;
 
   return (
     <div>
-      <p className="mb-5 text-base text-muted">
+      <p className="mb-3 text-sm text-muted sm:mb-5 sm:text-base">
         <strong className="font-bold text-ink">{earned}</strong> / {items.length} ta yutuq ochildi
       </p>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="rail grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {items.map((item, index) => {
           const done = item.value >= item.goal;
           const percent = Math.min(100, (item.value / item.goal) * 100);
           return (
             <Reveal key={item.key} delay={(index % 3) * 80}>
               <div
-                className={`card flex items-center gap-4 p-5 transition-all duration-300 ${
+                className={`card flex items-center gap-3 p-3 transition-all sm:gap-4 sm:p-5 duration-300 ${
                   done ? "hover:-translate-y-1 hover:shadow-card" : ""
                 }`}
               >
                 <span
-                  className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white ${
+                  className={`relative flex h-11 w-11 shrink-0 sm:h-14 sm:w-14 items-center justify-center rounded-2xl text-white ${
                     done
                       ? `bg-gradient-to-br ${GRADIENTS[index % GRADIENTS.length]} shadow-[0_8px_24px_-8px_rgb(var(--primary)/0.7)]`
                       : "bg-card-hover text-muted"
                   }`}
                 >
-                  <Icon name={item.icon} className="h-7 w-7" />
+                  <Icon name={item.icon} className="h-5 w-5 sm:h-7 sm:w-7" />
                   <span
                     className={`absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-card ${
                       done ? "bg-[#0E9F6E] text-white" : "bg-line text-muted"
@@ -65,7 +65,7 @@ export function Achievements({ stats, loading }: { stats: DashboardStats | null;
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <p className={`text-lg font-bold ${done ? "text-ink" : "text-muted"}`}>{item.title}</p>
+                  <p className={`text-base font-bold sm:text-lg ${done ? "text-ink" : "text-muted"}`}>{item.title}</p>
                   <p className="text-sm text-muted">{item.hint}</p>
                   {!done && (
                     <div className="mt-2 flex items-center gap-2">

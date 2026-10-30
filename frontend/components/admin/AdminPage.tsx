@@ -72,18 +72,18 @@ export function Field({
   hint?: string;
 }) {
   return (
-    <label className="flex flex-col gap-2">
+    <label className="flex min-w-0 flex-col gap-2">
       <span className="text-sm font-semibold text-ink">{label}</span>
       {children}
-      {hint && <span className="text-sm text-muted">{hint}</span>}
+      {hint && <span className="truncate text-sm text-muted">{hint}</span>}
     </label>
   );
 }
 
 export const inputClass =
-  "focusable h-11 rounded-xl border border-line bg-bg px-3.5 text-base text-ink placeholder:text-muted";
+  "focusable h-11 rounded-xl border border-line bg-card px-3.5 text-base text-ink shadow-sm transition-all duration-200 placeholder:text-muted hover:border-primary/50 focus:border-primary focus:shadow-[0_0_0_3px_rgb(var(--primary)/0.18)] disabled:opacity-50";
 export const textareaClass =
-  "focusable min-h-[104px] rounded-xl border border-line bg-bg px-3.5 py-2.5 text-base text-ink placeholder:text-muted";
+  "focusable min-h-[104px] rounded-xl border border-line bg-card px-3.5 py-2.5 text-base text-ink shadow-sm transition-all duration-200 placeholder:text-muted hover:border-primary/50 focus:border-primary focus:shadow-[0_0_0_3px_rgb(var(--primary)/0.18)] disabled:opacity-50";
 
 /** Table header / cell classes shared by every admin table. */
 export const thClass = "px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-muted";

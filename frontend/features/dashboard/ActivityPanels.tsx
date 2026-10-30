@@ -40,12 +40,12 @@ function WeeklyActivity({ attempts }: { attempts: AttemptListItem[] }) {
   const total = days.reduce((sum, d) => sum + d.count, 0);
 
   return (
-    <div className="card flex flex-col p-5">
+    <div className="card flex flex-col p-4 sm:p-5">
       <div className="flex items-baseline justify-between">
         <h3 className="font-bold text-ink">Haftalik faollik</h3>
         <span className="text-xs text-muted">{total} ta test · 7 kun</span>
       </div>
-      <div className="mt-5 flex h-36 items-end gap-2.5">
+      <div className="mt-3 flex h-24 items-end gap-2 sm:mt-5 sm:h-36 sm:gap-2.5">
         {days.map((d, i) => (
           <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
             <span className="text-xs font-semibold text-muted">{d.count || ""}</span>
@@ -108,7 +108,7 @@ function RecentResults({ attempts }: { attempts: AttemptListItem[] }) {
     .reverse();
 
   return (
-    <div className="card flex flex-col p-5">
+    <div className="card flex flex-col p-4 sm:p-5">
       <div className="flex items-baseline justify-between">
         <h3 className="font-bold text-ink">So&apos;nggi natijalar</h3>
         <Link href="/app/results" className="focusable flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-soft">
@@ -166,7 +166,7 @@ export function ActivityPanels({
 }) {
   if (loading) {
     return (
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
         <Skeleton className="h-[250px] w-full rounded-2xl" />
         <Skeleton className="h-[250px] w-full rounded-2xl" />
       </div>

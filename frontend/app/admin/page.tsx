@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ClipboardList,
   FilePlus2,
+  FolderPlus,
   PlayCircle,
   Sparkles,
   Users,
@@ -23,6 +24,7 @@ import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
 const QUICK_ACTIONS = [
   { href: "/admin/tests", icon: FilePlus2, label: "Yangi imtihon", hint: "Test yaratish va savol qo'shish", tint: "tint-blue", adminOnly: false },
   { href: "/admin/imports", icon: Sparkles, label: "AI import", hint: "Word fayldan savollarni olish", tint: "tint-violet", adminOnly: false },
+  { href: "/admin/categories", icon: FolderPlus, label: "Bo'limlar", hint: "Yangi bo'lim (yo'nalish) qo'shish", tint: "tint-pink", adminOnly: true },
   { href: "/admin/plans", icon: ClipboardList, label: "Obuna tariflari", hint: "Narx va imkoniyatlar", tint: "tint-amber", adminOnly: true },
   { href: "/admin/users", icon: Users, label: "Foydalanuvchilar", hint: "Rollarni boshqarish", tint: "tint-green", adminOnly: true },
 ];
@@ -94,7 +96,7 @@ export default function AdminDashboardPage() {
 
       <section className={isAdmin ? "mt-12" : ""}>
         <h2 className="mb-5 text-xl font-bold text-ink">Tezkor harakatlar</h2>
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-5">
           {QUICK_ACTIONS.filter((a) => !a.adminOnly || isAdmin).map(({ href, icon: IconComponent, label, hint, tint }) => (
             <Link key={href} href={href} className="card-interactive focusable group flex items-start gap-4 p-6">
               <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${tint}`}>

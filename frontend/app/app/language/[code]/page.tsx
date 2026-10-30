@@ -14,7 +14,7 @@ export default function LanguagePage() {
   const language = (languages.data ?? []).find((l) => l.code === code);
 
   return (
-    <div className="flex flex-col gap-12 lg:gap-16">
+    <div className="flex flex-col gap-6 lg:gap-16">
       <DirectionHero
         icon="Languages"
         title={language ? `${language.flag ?? ""} ${language.name}`.trim() : code.toUpperCase()}

@@ -3,13 +3,13 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { ChevronDown, Menu, Moon, Search, Sun } from "lucide-react";
+import { MobileDrawer } from "@/components/ui/MobileDrawer";
 import { useTheme } from "@/lib/hooks/useTheme";
 
 const NAV = [
   { href: "/", label: "Bosh sahifa" },
   { href: "/app/tests", label: "Imtihonlar", hasMenu: true },
-  { href: "/app/courses", label: "Kurslar" },
   { href: "/app/about", label: "Biz haqimizda" },
   { href: "/#narxlar", label: "Narxlar" },
   { href: "/#faq", label: "Savol-javob" },
@@ -23,21 +23,23 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-4 px-4 sm:px-6">
-        <Link href="/" className="focusable flex shrink-0 items-center gap-2 rounded-xl">
-          <Image
-            src="/images/logo.png"
-            alt=""
-            width={36}
-            height={36}
-            className="h-9 w-9 object-contain"
-            priority
-          />
-          <span className="text-xl font-extrabold tracking-tight text-ink">
-            <span className="text-primary">UP</span>score
-          </span>
-        </Link>
+        <div className="flex flex-1 items-center">
+          <Link href="/" className="focusable flex shrink-0 items-center gap-2 rounded-xl">
+            <Image
+              src="/images/logo.png"
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 object-contain"
+              priority
+            />
+            <span className="text-xl font-extrabold tracking-tight text-ink">
+              <span className="text-primary">UP</span>score
+            </span>
+          </Link>
+        </div>
 
-        <nav className="ml-6 hidden items-center gap-1 lg:flex" aria-label="Asosiy menyu">
+        <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label="Asosiy menyu">
           {NAV.map((item) => (
             <Link
               key={item.label}
@@ -59,7 +61,7 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex flex-1 items-center justify-end gap-2">
           <Link
             href="/search"
             aria-label="Qidirish"
@@ -92,20 +94,38 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
             aria-label="Menyu"
             className="focusable rounded-xl p-2.5 text-muted hover:bg-card-hover hover:text-ink lg:hidden"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <Menu className="h-5 w-5" />
           </button>
         </div>
       </div>
 
-      {mobileOpen && (
-        <nav className="border-t border-line bg-bg px-4 py-3 lg:hidden" aria-label="Mobil menyu">
-          <ul className="flex flex-col">
-            {NAV.map((item) => (
-              <li key={item.label}>
+      <MobileDrawer
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        homeHref="/"
+        footer={
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              onSignIn();
+            }}
+            className="btn-primary focusable h-12 w-full"
+          >
+            Kirish
+          </button>
+        }
+      >
+        <nav aria-label="Mobil menyu">
+          <ul className="flex flex-col gap-1">
+            {NAV.map((item, i) => (
+              <li key={item.label} className="animate-fade-up" style={{ animationDelay: `${80 + i * 35}ms` }}>
                 <Link
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="focusable block rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-card-hover"
+                  className={`focusable block rounded-xl px-4 py-3 text-base font-medium transition-colors ${
+                    item.href === "/" ? "bg-primary-tint text-primary" : "text-ink hover:bg-card-hover"
+                  }`}
                 >
                   {item.label}
                 </Link>
@@ -113,7 +133,7 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
             ))}
           </ul>
         </nav>
-      )}
+      </MobileDrawer>
     </header>
   );
 }
