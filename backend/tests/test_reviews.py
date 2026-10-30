@@ -125,6 +125,8 @@ async def test_platform_stats_are_public_and_count_real_rows(client):
         "tests",
         "questions",
         "completed_attempts",
+        "courses",
+        "lessons",
         "satisfaction_percent",
     }
 

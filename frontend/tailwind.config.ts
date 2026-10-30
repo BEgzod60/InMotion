@@ -97,6 +97,11 @@ const config: Config = {
           from: { opacity: "1", transform: "translateY(0) scale(1)" },
           to: { opacity: "0", transform: "translateY(16px) scale(0.96)" },
         },
+        // Slow wandering for the decorative icons behind call-to-action blocks.
+        drift: {
+          "0%, 100%": { transform: "translate3d(0, 0, 0) rotate(-6deg)" },
+          "50%": { transform: "translate3d(10px, -22px, 0) rotate(8deg)" },
+        },
         // Fills the active carousel dot over the dwell time.
         "progress-fill": {
           from: { transform: "scaleX(0)" },
@@ -119,6 +124,7 @@ const config: Config = {
         "overlay-out": "overlay-out 0.22s ease-in both",
         "modal-out": "modal-out 0.22s cubic-bezier(0.4, 0, 1, 1) both",
         "progress-fill": "progress-fill 6s linear both",
+        drift: "drift 7s ease-in-out infinite",
       },
     },
   },

@@ -9,18 +9,27 @@ import { SiteHeader } from "@/features/landing/SiteHeader";
 /** Public "Biz haqimizda" page: same header and footer as the landing page. */
 export default function AboutPage() {
   const [authOpen, setAuthOpen] = useState(false);
-  const openAuth = useCallback(() => setAuthOpen(true), []);
+  const [next, setNext] = useState("/app");
+  const openAuth = useCallback(() => {
+    setNext("/app");
+    setAuthOpen(true);
+  }, []);
+  // Picking a plan signs in first, then lands on the plans page.
+  const choosePlan = useCallback(() => {
+    setNext("/app/premium");
+    setAuthOpen(true);
+  }, []);
 
   return (
     <div className="flex min-h-screen flex-col bg-bg">
       <SiteHeader onSignIn={openAuth} />
       <main className="flex-1">
         <Suspense fallback={null}>
-          <AboutContent onStart={openAuth} />
+          <AboutContent onStart={openAuth} onChoosePlan={choosePlan} />
         </Suspense>
       </main>
       <SiteFooter onSignIn={openAuth} />
-      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} next="/app" initialError={null} />
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} next={next} initialError={null} />
     </div>
   );
 }

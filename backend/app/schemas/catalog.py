@@ -342,6 +342,8 @@ class PlatformStatsOut(BaseModel):
     tests: int
     questions: int
     completed_attempts: int
+    courses: int
+    lessons: int
     # Share of published reviews rated 4 or 5; None until someone has reviewed.
     satisfaction_percent: Optional[int] = None
 

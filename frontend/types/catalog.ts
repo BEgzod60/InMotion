@@ -242,6 +242,8 @@ export interface PlatformStats {
   tests: number;
   questions: number;
   completed_attempts: number;
+  courses: number;
+  lessons: number;
   satisfaction_percent: number | null;
 }
 

@@ -8,11 +8,13 @@ import {
   Target,
   Users,
 } from "lucide-react";
+import { FloatingIcons } from "@/components/ui/FloatingIcons";
 import { Reveal } from "@/components/ui/Reveal";
 import { AuthModal } from "@/features/auth/AuthModal";
 import { CategoryShowcase } from "@/features/landing/CategoryShowcase";
 import { LandingHero } from "@/features/landing/LandingHero";
 import { FaqSection } from "@/features/landing/FaqSection";
+import { PricingSection } from "@/features/landing/PricingSection";
 import { StatsStrip } from "@/features/landing/StatsStrip";
 import { SiteFooter } from "@/features/landing/SiteFooter";
 import { SiteHeader } from "@/features/landing/SiteHeader";
@@ -97,6 +99,13 @@ function LandingContent() {
     setAuthOpen(true);
   }, []);
 
+  // A visitor picking a plan signs in first, then lands on the plans page.
+  const choosePlan = useCallback(() => {
+    setAuthError(null);
+    setNext("/app/premium");
+    setAuthOpen(true);
+  }, []);
+
   return (
     <div className="flex min-h-screen flex-col bg-bg">
       <SiteHeader onSignIn={openAuth} />
@@ -144,13 +153,16 @@ function LandingContent() {
 
         <FaqSection />
 
-        <section id="narxlar" className="mx-auto mt-16 max-w-[1320px] px-4 pb-20 sm:px-6">
+        <PricingSection onSelect={choosePlan} />
+
+        <section className="mx-auto mt-16 max-w-[1320px] px-4 pb-20 sm:px-6">
           <Reveal className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#3B82F6] via-[#5B6CF6] to-[#8B5CF6] px-6 py-12 text-center shadow-[0_24px_70px_-28px_rgba(91,108,246,0.75)] sm:px-12">
             {/* Soft glows in the corners give the flat gradient some depth. */}
             <div
               className="absolute -left-16 -top-20 -z-10 h-64 w-64 rounded-full bg-white/20 blur-3xl"
               aria-hidden
             />
+            <FloatingIcons />
             <div
               className="absolute -bottom-24 -right-10 -z-10 h-72 w-72 rounded-full bg-[#22D3EE]/30 blur-3xl"
               aria-hidden

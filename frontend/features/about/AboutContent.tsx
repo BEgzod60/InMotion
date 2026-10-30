@@ -10,10 +10,14 @@ import {
   GraduationCap,
   HelpCircle,
   Home,
+  Layers,
+  Library,
   Target,
   Users,
   Zap,
 } from "lucide-react";
+import { FloatingIcons } from "@/components/ui/FloatingIcons";
+import { PricingSection } from "@/features/landing/PricingSection";
 import { CountUp } from "@/components/ui/CountUp";
 import { Reveal } from "@/components/ui/Reveal";
 import { catalogApi } from "@/lib/catalogApi";
@@ -38,13 +42,21 @@ const WHY = [
 ];
 
 /** Dark royal-blue page body; the header and footer around it are the shared ones. */
-export function AboutContent({ onStart }: { onStart: () => void }) {
+export function AboutContent({
+  onStart,
+  onChoosePlan,
+}: {
+  onStart: () => void;
+  onChoosePlan: () => void;
+}) {
   const stats = useAsync(() => catalogApi.stats(), []);
   const ready = !stats.loading && stats.data !== null;
 
   // Real numbers from the database — nothing on this page is invented.
   const items = [
     { icon: Users, label: "Faol o'quvchilar", value: stats.data?.active_students ?? 0 },
+    { icon: Library, label: "Kurslar", value: stats.data?.courses ?? 0 },
+    { icon: Layers, label: "Mavzular (darslar)", value: stats.data?.lessons ?? 0 },
     { icon: FileText, label: "Testlar", value: stats.data?.tests ?? 0 },
     { icon: HelpCircle, label: "Savollar", value: stats.data?.questions ?? 0 },
     {
@@ -125,7 +137,7 @@ export function AboutContent({ onStart }: { onStart: () => void }) {
         </div>
 
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
-          <dl className="grid gap-6 rounded-3xl border border-white/10 bg-[#0C1B46] px-6 py-6 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+          <dl className="grid gap-6 rounded-3xl border border-white/10 bg-[#0C1B46] px-6 py-6 sm:grid-cols-2 lg:grid-cols-3 lg:px-8">
             {items.map(({ icon: IconComponent, label, value }, index) => (
               <Reveal key={label} delay={index * 90} className="flex items-center gap-4">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#14295F] text-[#5B9CFF]">
@@ -178,9 +190,12 @@ export function AboutContent({ onStart }: { onStart: () => void }) {
         </div>
       </section>
 
+      <PricingSection dark onSelect={onChoosePlan} />
+
       {/* Call to action */}
-      <section className="mx-auto max-w-[1320px] px-4 pb-20 sm:px-6">
-        <Reveal className="rounded-3xl border border-white/10 bg-gradient-to-br from-[#0C1B46] to-[#0A3282] px-6 py-12 text-center sm:px-12">
+      <section className="mx-auto mt-16 max-w-[1320px] px-4 pb-20 sm:px-6">
+        <Reveal className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#0C1B46] to-[#0A3282] px-6 py-12 text-center sm:px-12">
+          <FloatingIcons />
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Birinchi testni bugun yeching
           </h2>

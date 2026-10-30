@@ -7,6 +7,7 @@ from sqlalchemy import distinct, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.attempt import Attempt
+from app.models.catalog import Course, CourseModule, Lesson
 from app.models.review import Review
 from app.models.test import Module, Question, Test
 from app.models.user import Session, User
@@ -37,6 +38,17 @@ async def platform_stats(db: AsyncSession) -> PlatformStatsOut:
         select(func.count(Attempt.id)).where(Attempt.status == "completed")
     )
 
+    published_courses = await db.scalar(
+        select(func.count(Course.id)).where(Course.is_published.is_(True))
+    )
+    # "Mavzular" are the lessons of published courses.
+    lessons = await db.scalar(
+        select(func.count(Lesson.id))
+        .join(CourseModule, CourseModule.id == Lesson.module_id)
+        .join(Course, Course.id == CourseModule.course_id)
+        .where(Course.is_published.is_(True))
+    )
+
     review_total = await db.scalar(
         select(func.count(Review.id)).where(Review.is_published.is_(True))
     )
@@ -53,5 +65,7 @@ async def platform_stats(db: AsyncSession) -> PlatformStatsOut:
         tests=published_tests or 0,
         questions=questions or 0,
         completed_attempts=completed_attempts or 0,
+        courses=published_courses or 0,
+        lessons=lessons or 0,
         satisfaction_percent=satisfaction,
     )

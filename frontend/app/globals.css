@@ -38,7 +38,8 @@
 /* Slate-navy rather than near-black: a lighter base keeps contrast soft,
    and surfaces step up in clear increments so cards still read as layers.
    Accents lean neon so they glow against it. */
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+.force-dark {
   --bg: 14 22 46;
   --surface: 19 29 58;
   --sidebar: 16 25 52;
