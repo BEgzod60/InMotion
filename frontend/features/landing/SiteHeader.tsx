@@ -26,21 +26,23 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
     <>
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-4 px-4 sm:px-6">
-        <Link href="/" className="focusable flex shrink-0 items-center gap-2 rounded-xl">
-          <Image
-            src="/images/logo.png"
-            alt=""
-            width={36}
-            height={36}
-            className="h-9 w-9 object-contain"
-            priority
-          />
-          <span className="text-xl font-extrabold tracking-tight text-ink">
-            <span className="text-primary">UP</span>score
-          </span>
-        </Link>
+        <div className="flex flex-1 items-center">
+          <Link href="/" className="focusable flex shrink-0 items-center gap-2 rounded-xl">
+            <Image
+              src="/images/logo.png"
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 object-contain"
+              priority
+            />
+            <span className="text-xl font-extrabold tracking-tight text-ink">
+              <span className="text-primary">UP</span>score
+            </span>
+          </Link>
+        </div>
 
-        <nav className="ml-6 hidden items-center gap-1 lg:flex" aria-label="Asosiy menyu">
+        <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label="Asosiy menyu">
           {NAV.map((item) => (
             <Link
               key={item.label}
@@ -62,7 +64,7 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex flex-1 items-center justify-end gap-2">
           <Link
             href="/search"
             aria-label="Qidirish"
@@ -95,7 +97,7 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
             aria-label="Menyu"
             className="focusable rounded-xl p-2.5 text-muted hover:bg-card-hover hover:text-ink lg:hidden"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <Menu className="h-5 w-5" />
           </button>
         </div>
       </div>

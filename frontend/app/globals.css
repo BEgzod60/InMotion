@@ -258,6 +258,73 @@ body {
   }
 }
 
+/* Review cards: a neon rim whose colour comes from .acc-*, a slow breathing
+   halo on the front card, twinkling stars and a drifting quote mark. */
+@property --neon-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes neon-spin { to { --neon-angle: 360deg; } }
+@keyframes neon-breathe {
+  0%, 100% { box-shadow: 0 0 14px rgb(var(--accent) / 0.35), 0 14px 40px -16px rgb(var(--accent) / 0.55); }
+  50% { box-shadow: 0 0 30px rgb(var(--accent) / 0.65), 0 18px 48px -14px rgb(var(--accent) / 0.8); }
+}
+@keyframes star-twinkle {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px rgb(251 191 36 / 0.5)); }
+  50% { transform: scale(1.18); filter: drop-shadow(0 0 7px rgb(251 191 36 / 0.95)); }
+}
+@keyframes quote-drift {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-6deg); }
+}
+.neon-review { position: relative; isolation: isolate; }
+.neon-review::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--neon-angle), rgb(var(--accent)), transparent 30%, rgb(var(--accent) / 0.2) 55%, transparent 75%, rgb(var(--accent)));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.neon-review-live { animation: neon-breathe 3.6s ease-in-out infinite; }
+.neon-review-live::before { animation: neon-spin 5s linear infinite; }
+.star-twinkle { animation: star-twinkle 2.4s ease-in-out infinite; }
+.quote-drift { animation: quote-drift 4s ease-in-out infinite; }
+@media (max-width: 1023px) {
+  .neon-review-live, .neon-review-live::before, .star-twinkle, .quote-drift { animation: none !important; }
+}
+
+/*
+ * Phone rail: a grid that becomes a swipeable one-row strip below 768px, so a
+ * list of cards costs one card of height instead of a screenful. Unlayered on
+ * purpose, so it wins over the Tailwind `grid` utility on the same element.
+ */
+@media (max-width: 767px) {
+  .rail {
+    position: relative; /* contains absolutely positioned sr-only children */
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail > * {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+  .rail > .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Native form controls follow the theme: without color-scheme the browser
    paints dropdown lists and file buttons white, so light text vanishes on
    them in dark mode. */
@@ -299,40 +366,49 @@ input[type="file"]::file-selector-button:hover {
   box-shadow: 0 0 16px rgb(var(--primary) / 0.5);
 }
 
-/* Review cards: a neon rim whose colour comes from .acc-*, a slow breathing
-   halo on the front card, twinkling stars and a drifting quote mark. */
-@property --neon-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@keyframes neon-spin { to { --neon-angle: 360deg; } }
-@keyframes neon-breathe {
-  0%, 100% { box-shadow: 0 0 14px rgb(var(--accent) / 0.35), 0 14px 40px -16px rgb(var(--accent) / 0.55); }
-  50% { box-shadow: 0 0 30px rgb(var(--accent) / 0.65), 0 18px 48px -14px rgb(var(--accent) / 0.8); }
+/* Native-feeling touch: no 300ms tap delay, no grey tap flash, no zoom-on-focus. */
+html {
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
 }
-@keyframes star-twinkle {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px rgb(251 191 36 / 0.5)); }
-  50% { transform: scale(1.18); filter: drop-shadow(0 0 7px rgb(251 191 36 / 0.95)); }
+a,
+button {
+  touch-action: manipulation;
 }
-@keyframes quote-drift {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-4px) rotate(-6deg); }
-}
-.neon-review { position: relative; isolation: isolate; }
-.neon-review::before {
-  content: "";
-  position: absolute;
-  inset: -1.5px;
-  z-index: -1;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(from var(--neon-angle), rgb(var(--accent)), transparent 30%, rgb(var(--accent) / 0.2) 55%, transparent 75%, rgb(var(--accent)));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-.neon-review-live { animation: neon-breathe 3.6s ease-in-out infinite; }
-.neon-review-live::before { animation: neon-spin 5s linear infinite; }
-.star-twinkle { animation: star-twinkle 2.4s ease-in-out infinite; }
-.quote-drift { animation: quote-drift 4s ease-in-out infinite; }
-@media (max-width: 1023px) {
-  .neon-review-live, .neon-review-live::before, .star-twinkle, .quote-drift { animation: none !important; }
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
+/*
+ * Phone scroll smoothness. Backdrop blur behind a sticky header or fixed tab
+ * bar is re-rendered on every scroll frame, endless decorative animations keep
+ * the compositor busy, and `will-change` on every revealed card pins a GPU
+ * layer each — together they make scrolling stutter on mid-range phones.
+ */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+@media (max-width: 1023px) {
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  header.sticky,
+  nav.fixed {
+    background-color: rgb(var(--bg)) !important;
+  }
+  .animate-ken-burns,
+  .animate-float,
+  .animate-wiggle {
+    animation: none !important;
+  }
+  .reveal {
+    will-change: auto;
+    transition-duration: 0.35s;
+  }
+}

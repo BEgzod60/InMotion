@@ -21,20 +21,17 @@ def upgrade() -> None:
     # Clear duplicates left behind before the constraint existed: autosave
     # could insert two rows for one question when writes raced. Keep the most
     # recently updated row for each (module_session_id, question_id).
+    # Written without GROUP BY on a non-aggregated column so PostgreSQL accepts
+    # it too; ties on updated_at are broken by id, so exactly one row survives.
     op.execute(
         """
         DELETE FROM answers
-        WHERE id NOT IN (
-            SELECT keep_id FROM (
-                SELECT id AS keep_id
-                FROM answers a
-                WHERE a.updated_at = (
-                    SELECT MAX(b.updated_at) FROM answers b
-                    WHERE b.module_session_id = a.module_session_id
-                      AND b.question_id = a.question_id
-                )
-                GROUP BY a.module_session_id, a.question_id
-            ) AS keepers
+        WHERE EXISTS (
+            SELECT 1 FROM answers b
+            WHERE b.module_session_id = answers.module_session_id
+              AND b.question_id = answers.question_id
+              AND (b.updated_at > answers.updated_at
+                   OR (b.updated_at = answers.updated_at AND b.id > answers.id))
         )
         """
     )

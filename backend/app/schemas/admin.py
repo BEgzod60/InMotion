@@ -153,3 +153,24 @@ class AuditLogOut(BaseModel):
     before: dict
     after: dict
     created_at: UtcDatetime
+
+
+class AiImproveIn(BaseModel):
+    """Question as currently typed in the editor form."""
+
+    mode: str = "improve"  # improve | draft
+    type: str = "mcq"
+    passage: Optional[str] = None
+    prompt: str
+    options: dict = {}
+    answer: str = ""
+    domain: Optional[str] = None
+
+
+class AiImproveOut(BaseModel):
+    passage: Optional[str] = None
+    prompt: str
+    options: dict
+    answer: str
+    domain: Optional[str] = None
+    explanation_uz: Optional[str] = None

@@ -33,6 +33,7 @@ function tintFor(name: string | null): string {
 export function ExamCardGrid({
   exams,
   loading,
+  rail = false,
   emptyTitle = "Nashr qilingan test yo'q",
   emptyDescription = "Admin panelda testni 'published' holatiga o'tkazing.",
 }: {
@@ -40,6 +41,8 @@ export function ExamCardGrid({
   loading: boolean;
   emptyTitle?: string;
   emptyDescription?: string;
+  /** On phones, lay the cards out as a swipeable strip instead of a column. */
+  rail?: boolean;
 }) {
   const router = useRouter();
   const [starting, setStarting] = useState<string | null>(null);
@@ -76,27 +79,27 @@ export function ExamCardGrid({
           {error}
         </p>
       )}
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className={`${rail ? "rail " : ""}grid gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-3`}>
         {exams.map((exam) => (
           <article
             key={exam.id}
-            className="card flex flex-col p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card"
+            className="card flex flex-col p-4 transition-all sm:p-6 duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card"
           >
-            <div className="flex items-start gap-4">
+            <div className="flex items-start gap-3 sm:gap-4">
               <span
-                className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${tintFor(exam.category_name)}`}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-14 sm:w-14 sm:rounded-2xl ${tintFor(exam.category_name)}`}
               >
-                <ClipboardList className="h-7 w-7" aria-hidden />
+                <ClipboardList className="h-5 w-5 sm:h-7 sm:w-7" aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
-                <h3 className="text-lg font-bold leading-snug text-ink">{exam.name}</h3>
+                <h3 className="text-base font-bold leading-snug text-ink sm:text-lg">{exam.name}</h3>
                 <p className="mt-0.5 text-sm text-muted">
                   {exam.category_name ?? "Umumiy"}
                   {exam.language_name ? ` · ${exam.language_name}` : ""}
                 </p>
               </div>
               <span
-                className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${
+                className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold sm:px-3 sm:py-1 sm:text-sm ${
                   exam.price_type === "free" ? "tint-green" : "tint-amber"
                 }`}
               >
@@ -105,10 +108,10 @@ export function ExamCardGrid({
             </div>
 
             {exam.description && (
-              <p className="mt-4 line-clamp-2 text-base leading-relaxed text-muted">{exam.description}</p>
+              <p className="mt-3 line-clamp-2 text-sm leading-relaxed sm:mt-4 sm:text-base text-muted">{exam.description}</p>
             )}
 
-            <dl className="mt-5 flex flex-wrap gap-x-5 gap-y-2.5 text-base text-ink">
+            <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-ink sm:mt-5 sm:gap-x-5 sm:gap-y-2.5 sm:text-base">
               <div className="flex items-center gap-2">
                 <Clock className="h-[18px] w-[18px] text-muted" aria-hidden />
                 <dt className="sr-only">Davomiyligi</dt>
@@ -127,7 +130,7 @@ export function ExamCardGrid({
             </dl>
 
             {exam.attempts_count > 0 && (
-              <p className="mt-4 flex items-center gap-2 text-sm text-muted">
+              <p className="mt-2 flex items-center gap-2 text-xs text-muted sm:mt-4 sm:text-sm">
                 <Users className="h-4 w-4" aria-hidden />
                 {exam.attempts_count} marta ishlangan
               </p>
@@ -137,7 +140,7 @@ export function ExamCardGrid({
               type="button"
               onClick={() => start(exam.id)}
               disabled={starting === exam.id}
-              className="btn-primary focusable group mt-6 h-12 w-full text-base"
+              className="btn-primary focusable group mt-4 h-11 w-full text-base sm:mt-6 sm:h-12"
             >
               {starting === exam.id ? (
                 "Boshlanmoqda..."

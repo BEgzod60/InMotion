@@ -15,12 +15,12 @@ import {
   Settings,
   Sun,
   User,
-  X,
 } from "lucide-react";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useIsMiniApp } from "@/lib/hooks/useIsMiniApp";
 import { useTheme } from "@/lib/hooks/useTheme";
 import { logout, type UserOut } from "@/lib/studentApi";
 import type { NavItem } from "@/types/catalog";
@@ -211,6 +211,53 @@ function MenuTree({ items, onNavigate }: { items: NavItem[]; onNavigate: () => v
   );
 }
 
+/**
+ * Phone menu as an accordion: a direction with sub-items shows a chevron and
+ * keeps them folded; opening one folds the previous one, so the list stays
+ * one screen tall. The label still navigates, only the chevron toggles.
+ */
+function MobileMenu({ items, onNavigate }: { items: NavItem[]; onNavigate: () => void }) {
+  const pathname = usePathname();
+  const [openKey, setOpenKey] = useState<string | null>(null);
+
+  return (
+    <>
+      {items.map((item) => {
+        const href = hrefFor(item);
+        const expandable = item.children.length > 0;
+        const open = openKey === item.key;
+        return (
+          <div key={item.key}>
+            <div className="flex items-center">
+              <div className="min-w-0 flex-1">
+                <MenuLink item={item} onNavigate={onNavigate} />
+              </div>
+              {expandable && (
+                <button
+                  type="button"
+                  aria-label={`${item.label} bo'limlari`}
+                  aria-expanded={open}
+                  onClick={() => setOpenKey(open ? null : item.key)}
+                  className="focusable mr-1 shrink-0 rounded-xl p-3 text-muted hover:bg-card-hover"
+                >
+                  <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+                </button>
+              )}
+            </div>
+            {expandable && open && (
+              <div className="ml-4 animate-fade-up border-l border-line pl-1" data-active={isActive(pathname, href)}>
+                {item.children.map((child) => (
+                  <MenuLink key={child.key} item={child} onNavigate={onNavigate} />
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
 export function AppHeader({
   items,
   loading,
@@ -223,6 +270,7 @@ export function AppHeader({
   const router = useRouter();
   const pathname = usePathname();
   const [theme, toggleTheme] = useTheme();
+  const inMiniApp = useIsMiniApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeMobile = useCallback(() => setMobileOpen(false), []);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -272,16 +320,18 @@ export function AppHeader({
   return (
     <>
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-20 max-w-[1320px] items-center gap-4 px-4 sm:px-6 xl:gap-6">
-        <Link href="/app" className="focusable flex shrink-0 items-center gap-2 rounded-xl" aria-label="UPscore">
-          <Image src="/images/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" priority />
-          <span className="text-xl font-extrabold tracking-tight text-ink">
-            <span className="text-primary">UP</span>score
-          </span>
-        </Link>
+      <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-4 px-4 sm:px-6 lg:h-20 xl:gap-6">
+        <div className="flex flex-1 items-center">
+          <Link href="/app" className="focusable flex shrink-0 items-center gap-2 rounded-xl" aria-label="UPscore">
+            <Image src="/images/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" priority />
+            <span className="text-xl font-extrabold tracking-tight text-ink">
+              <span className="text-primary">UP</span>score
+            </span>
+          </Link>
+        </div>
 
         <nav
-          className="ml-2 hidden items-center gap-1 lg:flex xl:ml-8 xl:gap-3"
+          className="hidden items-center justify-center gap-1 lg:flex xl:gap-3"
           aria-label="Asosiy menyu"
         >
           {loading ? (
@@ -335,7 +385,7 @@ export function AppHeader({
           )}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 xl:gap-4">
+        <div className="flex flex-1 items-center justify-end gap-2 xl:gap-4">
           <form onSubmit={submitSearch} role="search" className="relative hidden xl:block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
@@ -422,7 +472,7 @@ export function AppHeader({
                     <IconComponent className="h-4 w-4" /> {label}
                   </Link>
                 ))}
-                <button
+                {!inMiniApp && <button
                   type="button"
                   role="menuitem"
                   onClick={async () => {
@@ -432,7 +482,7 @@ export function AppHeader({
                   className="flex w-full items-center gap-2.5 border-t border-line px-4 py-2.5 text-left text-sm text-muted hover:bg-card-hover hover:text-ink"
                 >
                   <LogOut className="h-4 w-4" /> Chiqish
-                </button>
+                </button>}
               </div>
             )}
           </div>
@@ -444,7 +494,7 @@ export function AppHeader({
             aria-label="Menyu"
             className="focusable rounded-xl p-2.5 text-muted hover:bg-card-hover hover:text-ink lg:hidden"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <Menu className="h-5 w-5" />
           </button>
         </div>
       </div>

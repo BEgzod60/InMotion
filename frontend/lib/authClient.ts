@@ -25,6 +25,16 @@ function readCookie(name: string): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+/**
+ * Telegram's in-app browsers (and Telegram Web, which frames the page) often
+ * drop cookies. Inside the Mini App the signed `initData` is the credential,
+ * so the access token the login returns is kept in memory and sent as a
+ * Bearer header instead — never written to storage.
+ */
+let miniAppToken: string | null = null;
+let miniAppInitData: string | null = null;
+let miniAppLogin: Promise<void> | null = null;
+
 const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function send(path: string, init?: RequestInit): Promise<Response> {
@@ -38,6 +48,7 @@ function send(path: string, init?: RequestInit): Promise<Response> {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...(miniAppToken ? { Authorization: `Bearer ${miniAppToken}` } : {}),
       ...(UNSAFE.has(method) && csrf ? { [CSRF_HEADER]: csrf } : {}),
       ...init?.headers,
     },
@@ -54,6 +65,17 @@ function send(path: string, init?: RequestInit): Promise<Response> {
 let refreshInFlight: Promise<boolean> | null = null;
 
 async function refreshSession(): Promise<boolean> {
+  // After a hard reload (e.g. straight onto /exam) only Telegram still has it.
+  const initData = miniAppInitData ?? window.Telegram?.WebApp?.initData ?? null;
+  if (initData) {
+    // No refresh cookie to rely on: sign in again from the signed initData.
+    try {
+      await loginWithMiniApp(initData, true);
+      return true;
+    } catch {
+      return false;
+    }
+  }
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
       try {
@@ -107,6 +129,7 @@ export async function apiUpload<T>(path: string, formData: FormData): Promise<T>
     credentials: "include",
     headers: {
       // No Content-Type — the browser sets the multipart boundary itself.
+      ...(miniAppToken ? { Authorization: `Bearer ${miniAppToken}` } : {}),
       ...(csrf ? { [CSRF_HEADER]: csrf } : {}),
     },
   });
@@ -180,4 +203,30 @@ export function claimTelegramDeepLink(pollToken: string): Promise<TelegramLoginS
     `/auth/telegram/deep-link/claim?poll_token=${encodeURIComponent(pollToken)}`,
     { method: "POST" }
   );
+}
+
+/**
+ * Mini App sign-in: Telegram hands the page a signed `initData` string, the
+ * backend verifies it against the bot token and returns an access token.
+ * Concurrent calls (React strict mode runs effects twice) share one request.
+ */
+export function loginWithMiniApp(initData: string, force = false): Promise<void> {
+  if (!miniAppLogin || force) {
+    miniAppInitData = initData;
+    miniAppLogin = (async () => {
+      const res = await fetch("/api/v1/auth/telegram", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ init_data: initData }),
+      });
+      if (!res.ok) {
+        miniAppLogin = null;
+        throw new ApiError(res.status, "Telegram orqali kirib bo'lmadi");
+      }
+      const body = (await res.json()) as { access_token?: string };
+      miniAppToken = body.access_token ?? null;
+    })();
+  }
+  return miniAppLogin;
 }

@@ -25,7 +25,7 @@ export default function PremiumPage() {
     setNotice(`${what} uchun to'lov tizimi hozircha ulanmagan. Ishga tushganda sizga xabar beramiz.`);
 
   return (
-    <div className="mx-auto flex max-w-[1070px] flex-col gap-10">
+    <div className="mx-auto flex max-w-[1070px] flex-col gap-6 sm:gap-10">
       {notice && (
         <div
           role="status"
@@ -55,7 +55,7 @@ export default function PremiumPage() {
       )}
 
       <Reveal>
-        <section className="card p-6 sm:p-7">
+        <section className="card p-4 sm:p-7">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight text-ink">Bepul</h1>
@@ -71,16 +71,16 @@ export default function PremiumPage() {
             </div>
           </div>
 
-          <hr className="my-5 border-line" />
+          <hr className="my-4 border-line sm:my-5" />
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <a href="#tariflar" className="btn-primary focusable h-12 text-base">
+            <a href="#tariflar" className="btn-primary focusable h-11 text-base sm:h-12">
               Obuna olish
             </a>
             <button
               type="button"
               onClick={() => announce("Balansni to'ldirish")}
-              className="btn-ghost focusable h-12 text-base"
+              className="btn-ghost focusable h-11 text-base sm:h-12"
             >
               Balansni to&apos;ldirish
             </button>

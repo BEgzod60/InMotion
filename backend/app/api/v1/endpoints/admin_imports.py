@@ -19,7 +19,7 @@ from app.worker.queue import enqueue
 
 router = APIRouter(prefix="/admin/imports", tags=["admin-imports"])
 
-MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB — a question-bank .docx has no business being bigger
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB — a question-bank file has no business being bigger
 
 
 @router.post("", response_model=QuestionImportDetailOut, status_code=status.HTTP_201_CREATED)
@@ -30,8 +30,8 @@ async def upload_import(
     module_id: Optional[str] = Form(None),
     file: UploadFile = File(...),  # noqa: B008 — required FastAPI pattern for upload params
 ) -> QuestionImportDetailOut:
-    if not file.filename or not file.filename.lower().endswith(".docx"):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Faqat .docx fayl qabul qilinadi")
+    if not file.filename or not file.filename.lower().endswith((".docx", ".pdf")):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Faqat .docx yoki .pdf fayl qabul qilinadi")
 
     test = await db.get(Test, test_id)
     if test is None:
@@ -46,14 +46,17 @@ async def upload_import(
     if len(file_bytes) > MAX_UPLOAD_BYTES:
         raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Fayl juda katta")
 
-    question_import = await ai_import_service.import_docx(
-        db,
-        test_id=test_id,
-        module_id=module_id,
-        uploaded_by=user.id,
-        filename=file.filename,
-        file_bytes=file_bytes,
-    )
+    try:
+        question_import = await ai_import_service.import_docx(
+            db,
+            test_id=test_id,
+            module_id=module_id,
+            uploaded_by=user.id,
+            filename=file.filename,
+            file_bytes=file_bytes,
+        )
+    except ValueError as exc:  # unreadable / text-less PDF
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
     await settings_service.log_action(
         db,
         actor_id=user.id,

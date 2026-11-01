@@ -42,7 +42,7 @@ export function StatsRow({ stats, loading }: { stats: DashboardStats | null; loa
 
   if (loading) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-[86px] w-full rounded-2xl" />
         ))}
@@ -51,11 +51,11 @@ export function StatsRow({ stats, loading }: { stats: DashboardStats | null; loa
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
       {cards.map(({ icon: IconComponent, label, value, hint }) => (
-        <div key={label} className="card-interactive flex items-center gap-4 p-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-card-hover text-primary">
-            <IconComponent className="h-5 w-5" aria-hidden />
+        <div key={label} className="card-interactive flex flex-col gap-1.5 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-card-hover sm:h-11 sm:w-11 sm:rounded-xl text-primary">
+            <IconComponent className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
           </span>
           <div className="min-w-0">
             <p className="truncate text-xs font-medium text-muted">{label}</p>

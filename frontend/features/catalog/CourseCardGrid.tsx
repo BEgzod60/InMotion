@@ -32,14 +32,14 @@ export function CourseCardGrid({
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
       {courses.map((course) => (
         <Link
           key={course.id}
           href={`/app/courses/${course.slug}`}
           className="card-interactive focusable group flex flex-col overflow-hidden"
         >
-          <div className="relative h-36 w-full overflow-hidden bg-card-hover">
+          <div className="relative h-24 w-full sm:h-36 overflow-hidden bg-card-hover">
             {course.cover_image_url ? (
               <Image
                 src={course.cover_image_url}
@@ -65,7 +65,7 @@ export function CourseCardGrid({
             </span>
           </div>
 
-          <div className="flex flex-1 flex-col p-5">
+          <div className="flex flex-1 flex-col p-3.5 sm:p-5">
             <h3 className="font-semibold text-ink">{course.title}</h3>
             {course.description && (
               <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">

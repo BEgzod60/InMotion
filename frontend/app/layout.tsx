@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
@@ -32,7 +33,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
         </noscript>
       </head>
-      <body className="min-h-screen bg-bg text-base text-ink antialiased">{children}</body>
+      <body className="min-h-screen bg-bg text-base text-ink antialiased">
+        {/* Defines window.Telegram.WebApp inside the Telegram Mini App; a
+            harmless no-op in a normal browser. */}
+        <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
+        {children}
+      </body>
     </html>
   );
 }
