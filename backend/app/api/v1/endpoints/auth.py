@@ -105,15 +105,37 @@ def _safe_next(target: Optional[str]) -> str:
     return target
 
 
-def _frontend_url(path: str) -> str:
-    base = settings.frontend_origin.rstrip("/") + "/"
+def _public_origin(request: Optional[Request]) -> Optional[str]:
+    """Dev only: the origin the browser really used when the API is reached
+    through a tunnel or proxy (X-Forwarded-Host). Lets one running backend
+    serve both localhost and a temporary public URL. Never used outside dev,
+    so a spoofed header cannot steer redirects in production.
+    """
+    if request is None or settings.environment != "dev":
+        return None
+    host = request.headers.get("x-forwarded-host", "").split(",")[0].strip()
+    if not host or host.startswith(("localhost", "127.0.0.1")):
+        return None
+    proto = request.headers.get("x-forwarded-proto", "https").split(",")[0].strip() or "https"
+    return f"{proto}://{host}"
+
+
+def _google_redirect_uri(request: Request) -> str:
+    origin = _public_origin(request)
+    if origin:
+        return f"{origin}/api/v1/auth/google/callback"
+    return google_auth.redirect_uri_for(str(request.base_url))
+
+
+def _frontend_url(path: str, request: Optional[Request] = None) -> str:
+    base = (_public_origin(request) or settings.frontend_origin).rstrip("/") + "/"
     return urljoin(base, path.lstrip("/"))
 
 
-def _error_redirect(reason: str) -> RedirectResponse:
+def _error_redirect(reason: str, request: Optional[Request] = None) -> RedirectResponse:
     """Back to the landing page with the auth modal reopened and an error."""
     return RedirectResponse(
-        _frontend_url("/") + "?" + urlencode({"auth_error": reason}),
+        _frontend_url("/", request) + "?" + urlencode({"auth_error": reason}),
         status_code=status.HTTP_303_SEE_OTHER,
     )
 
@@ -124,11 +146,11 @@ def _error_redirect(reason: str) -> RedirectResponse:
 @router.get("/google/start")
 async def google_start(request: Request, next: str = Query("/app")) -> RedirectResponse:
     if not google_auth.is_configured():
-        return _error_redirect("google_not_configured")
+        return _error_redirect("google_not_configured", request)
 
     state = secrets.token_urlsafe(24)
     verifier, challenge = google_auth.make_pkce_pair()
-    redirect_uri = google_auth.redirect_uri_for(str(request.base_url))
+    redirect_uri = _google_redirect_uri(request)
 
     response = RedirectResponse(
         google_auth.authorization_url(
@@ -160,27 +182,27 @@ async def google_callback(
     upscore_oauth: Optional[str] = Cookie(default=None),
 ) -> RedirectResponse:
     if error:
-        return _error_redirect("google_denied")
+        return _error_redirect("google_denied", request)
     if not code or not state or not upscore_oauth:
-        return _error_redirect("invalid_state")
+        return _error_redirect("invalid_state", request)
 
     expected_state, _, rest = upscore_oauth.partition(":")
     verifier, _, next_path = rest.partition(":")
     if not secrets.compare_digest(expected_state, state) or not verifier:
-        return _error_redirect("invalid_state")
+        return _error_redirect("invalid_state", request)
 
     try:
         tokens = await google_auth.exchange_code(
             code=code,
             verifier=verifier,
-            redirect_uri=google_auth.redirect_uri_for(str(request.base_url)),
+            redirect_uri=_google_redirect_uri(request),
         )
         id_token = tokens.get("id_token")
         if not id_token:
             raise google_auth.GoogleAuthError("javobda id_token yo'q")
         claims = await google_auth.verify_id_token(id_token)
     except google_auth.GoogleAuthError:
-        return _error_redirect("google_failed")
+        return _error_redirect("google_failed", request)
 
     user = await get_or_create_user(
         db, "google", claims["sub"], google_auth.profile_from_claims(claims)
@@ -199,7 +221,7 @@ async def google_callback(
             await db.commit()
 
     response = RedirectResponse(
-        _frontend_url(_safe_next(next_path)), status_code=status.HTTP_303_SEE_OTHER
+        _frontend_url(_safe_next(next_path), request), status_code=status.HTTP_303_SEE_OTHER
     )
     await _issue_session(db, response, request, user)
     response.delete_cookie(OAUTH_STATE_COOKIE, path=REFRESH_COOKIE_PATH)
@@ -218,11 +240,11 @@ async def telegram_widget_callback(request: Request, db: DbSession) -> RedirectR
 
     profile = validate_widget_data(params, settings.telegram_bot_token)
     if profile is None:
-        return _error_redirect("telegram_failed")
+        return _error_redirect("telegram_failed", request)
 
     user = await get_or_create_user(db, "telegram", str(profile["id"]), profile)
     response = RedirectResponse(
-        _frontend_url(next_path), status_code=status.HTTP_303_SEE_OTHER
+        _frontend_url(next_path, request), status_code=status.HTTP_303_SEE_OTHER
     )
     await _issue_session(db, response, request, user)
     return response

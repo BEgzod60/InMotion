@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Crown, LogOut } from "lucide-react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Achievements } from "@/features/dashboard/Achievements";
 import { ActivityPanels } from "@/features/dashboard/ActivityPanels";
 import { DashboardStatsStrip } from "@/features/dashboard/DashboardStats";
 import { ReviewForm } from "@/features/dashboard/ReviewForm";
@@ -35,6 +36,11 @@ export default function ProfilePage() {
       <ProfileHero user={me} stats={stats.data} statsLoading={stats.loading} />
 
       <DashboardStatsStrip stats={stats.data} loading={stats.loading} />
+
+      <section>
+        <SectionHeader icon="Trophy" title="Yutuqlaringiz" />
+        <Achievements stats={stats.data} loading={stats.loading} />
+      </section>
 
       <section>
         <SectionHeader icon="TrendingUp" title="Faollik va natijalar" href="/app/results" />

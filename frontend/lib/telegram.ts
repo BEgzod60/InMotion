@@ -28,14 +28,20 @@ declare global {
   }
 }
 
+/**
+ * telegram-web-app.js defines `window.Telegram.WebApp` in every browser, not
+ * just inside Telegram, and logs "… is not supported in version 6.0" for each
+ * call made outside it. Only hand the object out when real launch data is
+ * present, so ordinary browsers never touch it.
+ */
 export function getWebApp(): TelegramWebApp | null {
   if (typeof window === "undefined") return null;
-  return window.Telegram?.WebApp ?? null;
+  const app = window.Telegram?.WebApp;
+  return app?.initData ? app : null;
 }
 
 export function isMiniApp(): boolean {
-  const app = getWebApp();
-  return Boolean(app?.initData);
+  return getWebApp() !== null;
 }
 
 export function initMiniApp(): void {

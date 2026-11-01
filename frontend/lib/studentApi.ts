@@ -85,6 +85,8 @@ export interface CurrentModuleOut {
   module_session: ModuleSessionOut;
   section: "rw" | "math";
   stage: number;
+  /** Decided by the server per module; "none" hides the calculator entirely. */
+  calculator: "none" | "basic" | "graphing";
   questions: QuestionOut[];
   answers: AnswerOut[];
   server_now: string;

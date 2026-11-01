@@ -7,8 +7,9 @@ import { ExamCardGrid } from "@/features/catalog/ExamCardGrid";
 import { DirectionHero } from "@/features/direction/DirectionHero";
 import { ExamFormat } from "@/features/direction/ExamFormat";
 import { LanguagePicker } from "@/features/direction/LanguagePicker";
+import { OlympiadView } from "@/features/olympiad/OlympiadView";
 import { SubjectPicker } from "@/features/direction/SubjectPicker";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { catalogApi } from "@/lib/catalogApi";
 import { useAsync } from "@/lib/hooks/useAsync";
@@ -25,14 +26,7 @@ export default function CategoryPage() {
   const exams = useAsync(() => catalogApi.exams({ category: slug, limit: 60 }), [slug]);
   const courses = useAsync(() => catalogApi.courses({ category: slug, limit: 60 }), [slug]);
 
-  if (category.loading) {
-    return (
-      <div className="flex flex-col gap-12">
-        <Skeleton className="h-[170px] w-full rounded-3xl" />
-        <Skeleton className="h-[220px] w-full rounded-2xl" />
-      </div>
-    );
-  }
+  if (category.loading) return <LoadingScreen fullscreen={false} />;
 
   const detail = category.data;
   if (!detail) {
@@ -44,6 +38,9 @@ export default function CategoryPage() {
       />
     );
   }
+
+  // An accented direction (Olimpiadalar) is a ranking page, not an exam list.
+  if (detail.accent) return <OlympiadView detail={detail} />;
 
   const examCount = exams.data?.length ?? 0;
 
