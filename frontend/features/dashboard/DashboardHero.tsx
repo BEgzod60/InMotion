@@ -2,10 +2,77 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ArrowRight, Flame } from "lucide-react";
 import { CountUp } from "@/components/ui/CountUp";
 import { levelFor, type WeekDay } from "@/lib/progress";
 import type { ContinueOut, DashboardStats } from "@/types/catalog";
+
+const GREETINGS = ["Salom!", "Xush kelibsiz!", "Boshladikmi?", "Siz uddalaysiz!"];
+
+/**
+ * The "U" mascot hovering at the edge of the hero, "saying" a short line in a
+ * speech bubble that changes every few seconds. Decorative only (aria-hidden).
+ */
+function GreetingMascot() {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setIndex((i) => (i + 1) % GREETINGS.length), 4500);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    // Phone: sits in the flow above the greeting (right-aligned), so it can
+    // never cover text. sm+: floats vertically centred at the right edge; the
+    // dance animation lives on an inner wrapper so it does not fight the
+    // centring transform.
+    <div
+      className="pointer-events-none relative z-0 ml-auto mr-4 mt-10 w-[84px] sm:absolute sm:right-4 sm:top-1/2 sm:m-0 sm:w-[130px] sm:-translate-y-1/2 md:right-8 md:w-[180px] lg:right-14 lg:w-[220px]"
+      aria-hidden
+    >
+      {/* The bubble sits OUTSIDE the dancing wrapper: that one squashes and
+          rotates, which would resample the text and make it blurry. */}
+      <div className="relative">
+        {/* yellow neon speech bubble; re-keyed so each new line re-animates */}
+        <div className="absolute -top-9 -left-12 z-10 sm:-top-14 sm:-left-16 lg:-left-24">
+          <div key={index} className="origin-bottom-right animate-bubble-pop" style={{ animationDelay: index === 0 ? "700ms" : "0ms" }}>
+            <div className="animate-bubble-bob">
+              <div className="animate-neon-gold relative whitespace-nowrap rounded-full border-2 border-[#ffd23f] bg-[#1a1204] px-4 py-1.5 text-sm font-black uppercase tracking-wider text-[#ffd23f] sm:px-7 sm:py-2.5 sm:text-2xl">
+                {GREETINGS[index].split("").map((ch, i) => (
+                  <span
+                    key={i}
+                    className="inline-block animate-letter-in"
+                    style={{ animationDelay: `${i * 45}ms` }}
+                  >
+                    {ch === " " ? "\u00a0" : ch}
+                  </span>
+                ))}
+                {/* sparkles around the bubble */}
+                <span className="absolute -right-2 -top-3 animate-sparkle text-base text-[#fff2b0] sm:text-xl">✦</span>
+                <span className="absolute -left-2 -bottom-2 animate-sparkle text-xs text-[#ffd23f] sm:text-base" style={{ animationDelay: "0.9s" }}>✦</span>
+                {/* tail pointing at the mascot */}
+                <span className="absolute -bottom-2 right-7 h-3.5 w-3.5 rotate-45 border-b-2 border-r-2 border-[#ffd23f] bg-[#1a1204] sm:right-10 sm:h-4 sm:w-4" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative animate-mascot-dance origin-bottom">
+          <div className="absolute inset-x-4 bottom-2 h-1/2 rounded-full bg-sky/30 blur-3xl" />
+          <Image
+            src="/images/salom-mascot.png"
+            alt=""
+            width={560}
+            height={516}
+            priority
+            className="relative h-auto w-full select-none drop-shadow-2xl"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /**
  * One greeting, one thing to do. The single large button is either "continue
@@ -29,13 +96,17 @@ export function DashboardHero({
   const level = levelFor(stats?.points ?? 0);
 
   return (
-    <section className="relative isolate overflow-hidden rounded-3xl bg-navy">
+    // Full-bleed: the image runs to both screen edges (and up under the
+    // header), while the greeting and the mascot stay in the centred content
+    // column. The bottom padding leaves room for the directions card to
+    // overlap the image.
+    <section className="relative isolate -mt-4 w-screen overflow-hidden bg-navy left-1/2 -translate-x-1/2 sm:-mt-8 lg:-mt-10">
       <Image
         src="/images/hero-bg.png"
         alt=""
         fill
         priority
-        sizes="(max-width: 1024px) 100vw, 1200px"
+        sizes="100vw"
         className="-z-20 object-cover object-center"
       />
       <div
@@ -43,7 +114,10 @@ export function DashboardHero({
         aria-hidden
       />
 
-      <div className="max-w-3xl px-5 py-6 sm:px-10 sm:py-14">
+      <div className="relative mx-auto max-w-[1500px] pb-14 sm:pb-24 lg:pb-40">
+      <GreetingMascot />
+
+      <div className="relative z-10 max-w-3xl px-5 lg:max-w-[660px] pb-6 pt-6 sm:px-10 sm:pt-14 sm:pb-0">
         <h1 className="animate-rise-in text-2xl font-extrabold tracking-tight text-white sm:text-5xl">
           Salom, {firstName}! 👋
         </h1>
@@ -118,6 +192,7 @@ export function DashboardHero({
             </ul>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

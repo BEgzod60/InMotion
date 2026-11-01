@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { SiteFooter } from "@/features/landing/SiteFooter";
 import { catalogApi } from "@/lib/catalogApi";
@@ -97,17 +98,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   if (!ready) {
-    return (
-      <div className="min-h-screen bg-bg p-6">
-        <div className="skeleton h-64 w-full rounded-3xl" />
-      </div>
-    );
+    return <LoadingScreen detail="Sahifa tayyorlanmoqda" />;
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-bg">
       <AppHeader items={items} loading={navLoading} user={user} />
-      <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pb-24 pt-4 sm:px-6 sm:pt-8 lg:pb-20 lg:pt-10">
+      <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 pb-24 pt-4 sm:px-6  sm:pt-8 lg:pb-20 lg:pt-10">
         <CurrentUserProvider value={user}>{children}</CurrentUserProvider>
       </main>
       <div className="hidden lg:block">

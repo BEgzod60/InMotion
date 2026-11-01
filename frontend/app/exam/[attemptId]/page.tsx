@@ -8,6 +8,9 @@ import { useExam } from "@/lib/useExam";
 import { useServerTimer } from "@/lib/useServerTimer";
 import { initMiniApp, lockForExam } from "@/lib/telegram";
 import { TopBar, ToolName } from "@/components/exam/TopBar";
+import { TimerChip, useTimerVisibility } from "@/components/exam/Timer";
+import { QuestionSidebar } from "@/components/exam/QuestionSidebar";
+import { InfoSidebar } from "@/components/exam/InfoSidebar";
 import { PassagePane } from "@/components/exam/PassagePane";
 import { QuestionPane } from "@/components/exam/QuestionPane";
 import { BottomBar } from "@/components/exam/BottomBar";
@@ -16,12 +19,13 @@ import { CheckYourWork } from "@/components/exam/CheckYourWork";
 import { BreakScreen } from "@/components/exam/BreakScreen";
 import { DirectionsModal } from "@/components/exam/DirectionsModal";
 import { ReferenceSheet } from "@/components/exam/tools/ReferenceSheet";
+import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { LineReader } from "@/components/exam/tools/LineReader";
 
 // mathjs plus the plotting engine is ~100kB — keep it out of the exam's
 // initial bundle and fetch it only when a student opens the calculator.
-const GraphingCalculator = dynamic(
-  () => import("@/components/exam/tools/GraphingCalculator").then((m) => m.GraphingCalculator),
+const CalculatorTool = dynamic(
+  () => import("@/components/exam/tools/CalculatorTool").then((m) => m.CalculatorTool),
   { ssr: false }
 );
 
@@ -41,9 +45,14 @@ export default function ExamPage() {
     exam.data?.server_now
   );
 
+  const timerVis = useTimerVisibility(remainingMs);
+
   const [phase, setPhase] = useState<Phase>("loading");
   const [fatal, setFatal] = useState<string | null>(null);
   const [studentName, setStudentName] = useState("");
+  const [studentAvatar, setStudentAvatar] = useState<string | null>(null);
+  const [testName, setTestName] = useState("Test");
+  const centerRef = useRef<HTMLDivElement>(null);
   const [navigatorOpen, setNavigatorOpen] = useState(false);
   const [directionsOpen, setDirectionsOpen] = useState(false);
   const [eliminatorOn, setEliminatorOn] = useState(false);
@@ -51,6 +60,9 @@ export default function ExamPage() {
   const [mobileTab, setMobileTab] = useState<"passage" | "question">("question");
   const [splitPercent, setSplitPercent] = useState(50);
   const [submitting, setSubmitting] = useState(false);
+  // Once opened the calculator stays mounted (hidden when closed), so its
+  // history and expressions survive closing and moving between questions.
+  const [calculatorUsed, setCalculatorUsed] = useState(false);
   const [tools, setTools] = useState<Record<ToolName, boolean>>({
     calculator: false,
     reference: false,
@@ -66,9 +78,22 @@ export default function ExamPage() {
   useEffect(() => {
     initMiniApp();
     api<UserOut>("/users/me")
-      .then((u) => setStudentName(u.name ?? "Talaba"))
+      .then((u) => {
+        setStudentName(u.name ?? "Talaba");
+        setStudentAvatar(u.avatar_url);
+      })
       .catch(() => undefined);
   }, []);
+
+  // The module payload carries no test title; the attempt list does.
+  useEffect(() => {
+    api<AttemptListItem[]>("/attempts")
+      .then((list) => {
+        const found = list.find((a) => a.id === attemptId);
+        if (found?.test_name) setTestName(found.test_name);
+      })
+      .catch(() => undefined);
+  }, [attemptId]);
 
   // Telegram mini app: block accidental swipe-to-close while a module is open.
   useEffect(() => {
@@ -118,6 +143,7 @@ export default function ExamPage() {
       const result = await exam.submitModule();
       setNavigatorOpen(false);
       setTools({ calculator: false, reference: false, highlights: false, lineReader: false });
+      setCalculatorUsed(false); // a new module starts with a fresh calculator
 
       if (result.attempt_status === "completed") {
         router.replace(`/result/${attemptId}`);
@@ -177,7 +203,9 @@ export default function ExamPage() {
   useEffect(() => {
     function onMove(e: MouseEvent) {
       if (!splitDragging.current) return;
-      const percent = (e.clientX / window.innerWidth) * 100;
+      const rect = centerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const percent = ((e.clientX - rect.left) / rect.width) * 100;
       setSplitPercent(Math.max(25, Math.min(75, percent)));
     }
     function onUp() {
@@ -192,6 +220,7 @@ export default function ExamPage() {
   }, []);
 
   function toggleTool(tool: ToolName) {
+    if (tool === "calculator") setCalculatorUsed(true);
     setTools((t) => ({ ...t, [tool]: !t[tool] }));
   }
 
@@ -210,7 +239,7 @@ export default function ExamPage() {
   }
 
   if (phase === "loading") {
-    return <CenterMessage title="Yuklanmoqda..." />;
+    return <LoadingScreen detail="Test yuklanmoqda" />;
   }
 
   if (phase === "error") {
@@ -233,9 +262,9 @@ export default function ExamPage() {
 
   if (phase === "switching") {
     return (
-      <CenterMessage
+      <LoadingScreen
         title="Keyingi modul tayyorlanmoqda"
-        detail="Birinchi modul natijangizga qarab mos qiyinlikdagi modul tanlanmoqda..."
+        detail="Birinchi modul natijangizga qarab mos qiyinlikdagi modul tanlanmoqda"
       />
     );
   }
@@ -248,28 +277,44 @@ export default function ExamPage() {
   const sectionLabel = SECTION_LABEL[data.section] ?? data.section;
   const hasPassage = Boolean(exam.current.passage);
   const isLastQuestion = exam.index === exam.questions.length - 1;
+  const isMath = data.section === "math";
+  const answeredCount = exam.questions.filter((q) => Boolean(exam.answers[q.id]?.value)).length;
+  const totalMs = Math.max(
+    0,
+    new Date(data.module_session.deadline).getTime() - new Date(data.module_session.started_at).getTime()
+  );
+
+  function confirmExit() {
+    if (window.confirm("Testdan chiqmoqchimisiz? Javoblaringiz saqlanadi.")) router.push("/app");
+  }
 
   return (
-    <div className={`flex h-screen flex-col bg-white ${FONT_CLASS[fontStep]}`}>
+    <div className={`flex h-screen flex-col bg-bg text-ink ${FONT_CLASS[fontStep]}`}>
       <TopBar
         section={data.section}
-        stage={data.stage}
-        remainingMs={remainingMs}
+        calculator={data.calculator}
+        testName={testName}
+        moduleLabel={`${isMath ? "Math" : "R&W"} - Module ${data.stage}`}
+        studentName={studentName || "Talaba"}
+        studentAvatar={studentAvatar}
+        timerChip={<TimerChip remainingMs={remainingMs} vis={timerVis} />}
         activeTools={tools}
         onToggleTool={toggleTool}
         onShowDirections={() => setDirectionsOpen(true)}
+        onExit={confirmExit}
+        onFinish={() => setPhase("review")}
         fontStep={fontStep}
         onFontStep={setFontStep}
       />
 
       {exam.offline && (
-        <div className="bg-amber-100 px-3 py-1 text-center text-xs text-amber-900">
+        <div className="bg-amber-400/20 px-3 py-1 text-center text-xs text-amber-300">
           Internet uzilgan — javoblaringiz qurilmada saqlanmoqda va aloqa tiklanganda yuboriladi.
         </div>
       )}
 
       {phase === "review" ? (
-        <main className="flex-1 overflow-hidden">
+        <main className="min-h-0 flex-1 overflow-hidden">
           <CheckYourWork
             questions={exam.questions}
             answers={exam.answers}
@@ -283,87 +328,114 @@ export default function ExamPage() {
           />
         </main>
       ) : (
-        <>
-          {hasPassage && (
-            <div className="flex border-b border-gray-200 md:hidden">
-              {(["passage", "question"] as const).map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setMobileTab(tab)}
-                  className={`flex-1 py-2 text-sm font-medium ${
-                    mobileTab === tab
-                      ? "border-b-2 border-brand text-brand"
-                      : "text-gray-500"
-                  }`}
-                >
-                  {tab === "passage" ? "Matn" : "Savol"}
-                </button>
-              ))}
-            </div>
-          )}
+        <main className="flex min-h-0 flex-1 gap-5 px-3 pb-3 xl:px-8 xl:pb-6">
+          <aside className="hidden w-[300px] shrink-0 overflow-y-auto xl:block">
+            <QuestionSidebar
+              questions={exam.questions}
+              answers={exam.answers}
+              currentIndex={exam.index}
+              currentMarked={Boolean(exam.answer.marked)}
+              onJump={exam.goTo}
+              onToggleMark={() => exam.update(exam.current!.id, { marked: !exam.answer.marked })}
+              onOpenNavigator={() => setNavigatorOpen(true)}
+              fontStep={fontStep}
+              onFontStep={setFontStep}
+              lineReaderOn={tools.lineReader}
+              onToggleLineReader={() => toggleTool("lineReader")}
+            />
+          </aside>
 
-          <main className="flex min-h-0 flex-1">
+          <div ref={centerRef} className="flex min-w-0 flex-1 flex-col">
             {hasPassage && (
-              <>
-                <section
-                  className={`min-w-0 border-r border-gray-200 md:basis-[var(--split)] ${
-                    mobileTab === "passage" ? "block w-full" : "hidden"
-                  } md:block`}
-                  // Inline styles can't be media-queried, so the split width
-                  // travels as a CSS variable that only the md+ class applies.
-                  style={{ "--split": `${splitPercent}%` } as React.CSSProperties}
-                >
-                  <PassagePane
-                    passage={exam.current.passage ?? ""}
-                    highlights={exam.answer.highlights ?? []}
-                    highlightingEnabled={tools.highlights}
-                    images={exam.current.images}
-                    onChange={(highlights) =>
-                      exam.update(exam.current!.id, { highlights })
-                    }
-                  />
-                </section>
-                <div
-                  onMouseDown={() => {
-                    splitDragging.current = true;
-                  }}
-                  className="hidden w-1 cursor-col-resize bg-gray-200 hover:bg-brand md:block"
-                  aria-label="Kengliklarni o'zgartirish"
-                />
-              </>
+              <div className="mb-2 flex rounded-xl border border-line bg-card p-1 md:hidden">
+                {(["passage", "question"] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setMobileTab(tab)}
+                    className={`flex-1 rounded-lg py-2 text-sm font-semibold ${
+                      mobileTab === tab ? "bg-primary text-on-primary" : "text-muted"
+                    }`}
+                  >
+                    {tab === "passage" ? "Matn" : "Savol"}
+                  </button>
+                ))}
+              </div>
             )}
 
-            <section
-              className={`min-w-0 flex-1 ${
-                hasPassage && mobileTab === "question" ? "block" : hasPassage ? "hidden" : "block"
-              } md:block`}
-            >
-              <QuestionPane
-                question={exam.current}
-                number={exam.index + 1}
-                answer={exam.answer}
-                eliminatorOn={eliminatorOn}
-                onToggleEliminator={() => setEliminatorOn((v) => !v)}
-                onChange={(patch) => exam.update(exam.current!.id, patch)}
-              />
-            </section>
-          </main>
-        </>
-      )}
+            <div className="flex min-h-0 flex-1 overflow-hidden rounded-2xl border border-line bg-surface">
+              {hasPassage && (
+                <>
+                  <section
+                    className={`min-w-0 bg-white text-gray-900 md:basis-[var(--split)] ${
+                      mobileTab === "passage" ? "block w-full" : "hidden"
+                    } md:block`}
+                    // Inline styles can't be media-queried, so the split width
+                    // travels as a CSS variable that only the md+ class applies.
+                    style={{ "--split": `${splitPercent}%` } as React.CSSProperties}
+                  >
+                    <PassagePane
+                      passage={exam.current.passage ?? ""}
+                      highlights={exam.answer.highlights ?? []}
+                      highlightingEnabled={tools.highlights}
+                      images={exam.current.images}
+                      onChange={(highlights) =>
+                        exam.update(exam.current!.id, { highlights })
+                      }
+                    />
+                  </section>
+                  <div
+                    onMouseDown={() => {
+                      splitDragging.current = true;
+                    }}
+                    className="hidden w-1.5 cursor-col-resize bg-line hover:bg-primary md:block"
+                    aria-label="Kengliklarni o'zgartirish"
+                  />
+                </>
+              )}
 
-      {phase !== "review" && (
-        <BottomBar
-          studentName={studentName}
-          index={exam.index}
-          total={exam.questions.length}
-          onOpenNavigator={() => setNavigatorOpen(true)}
-          onBack={() => exam.goTo(exam.index - 1)}
-          onNext={() => {
-            if (isLastQuestion) setPhase("review");
-            else exam.goTo(exam.index + 1);
-          }}
-          nextLabel={isLastQuestion ? "Check your work" : "Next"}
-        />
+              <section
+                className={`min-w-0 flex-1 ${
+                  hasPassage && mobileTab === "question" ? "block" : hasPassage ? "hidden" : "block"
+                } md:block`}
+              >
+                <QuestionPane
+                  question={exam.current}
+                  number={exam.index + 1}
+                  total={exam.questions.length}
+                  answer={exam.answer}
+                  eliminatorOn={eliminatorOn}
+                  onToggleEliminator={() => setEliminatorOn((v) => !v)}
+                  onChange={(patch) => exam.update(exam.current!.id, patch)}
+                />
+              </section>
+            </div>
+
+            <BottomBar
+              index={exam.index}
+              total={exam.questions.length}
+              onOpenNavigator={() => setNavigatorOpen(true)}
+              onBack={() => exam.goTo(exam.index - 1)}
+              onNext={() => {
+                if (isLastQuestion) setPhase("review");
+                else exam.goTo(exam.index + 1);
+              }}
+              nextLabel={isLastQuestion ? "Tekshirish" : "Keyingi"}
+            />
+          </div>
+
+          <aside className="hidden w-[300px] shrink-0 overflow-y-auto xl:block">
+            <InfoSidebar
+              remainingMs={remainingMs}
+              totalMs={totalMs}
+              vis={timerVis}
+              subject={isMath ? "Mathematics" : "Reading & Writing"}
+              moduleName={`Module ${data.stage}`}
+              questionCount={exam.questions.length}
+              questionType={exam.current.type === "spr" ? "Student-produced response" : "Multiple Choice"}
+              answeredCount={answeredCount}
+            />
+          </aside>
+        </main>
       )}
 
       {navigatorOpen && (
@@ -379,7 +451,14 @@ export default function ExamPage() {
       {directionsOpen && (
         <DirectionsModal section={data.section} onClose={() => setDirectionsOpen(false)} />
       )}
-      {tools.calculator && <GraphingCalculator onClose={() => toggleTool("calculator")} />}
+      {data.calculator !== "none" && calculatorUsed && (
+        <CalculatorTool
+          key={data.module_session.id}
+          open={tools.calculator}
+          mode={data.calculator === "graphing" ? "graphing" : "basic"}
+          onClose={() => toggleTool("calculator")}
+        />
+      )}
       {tools.reference && <ReferenceSheet onClose={() => toggleTool("reference")} />}
       {tools.lineReader && <LineReader onClose={() => toggleTool("lineReader")} />}
     </div>

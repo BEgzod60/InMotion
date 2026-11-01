@@ -2,37 +2,30 @@
 
 import { useParams } from "next/navigation";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { CourseCardGrid } from "@/features/catalog/CourseCardGrid";
-import { ExamCardGrid } from "@/features/catalog/ExamCardGrid";
+import { ExamList } from "@/features/catalog/ExamList";
+import { TestsHeader } from "@/features/direction/TestsHeader";
 import { DirectionHero } from "@/features/direction/DirectionHero";
-import { ExamFormat } from "@/features/direction/ExamFormat";
 import { LanguagePicker } from "@/features/direction/LanguagePicker";
+import { OlympiadView } from "@/features/olympiad/OlympiadView";
 import { SubjectPicker } from "@/features/direction/SubjectPicker";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { catalogApi } from "@/lib/catalogApi";
 import { useAsync } from "@/lib/hooks/useAsync";
 
 /**
- * One page per direction, shaped by what the backend says it contains:
- * subjects to pick from (Milliy sertifikat), languages to pick from
- * (Tillar), a published exam format (IELTS, SAT) — plus its exams and
- * courses. A direction with none of the first three just shows the last two.
+ * One page per direction, kept as plain as possible:
+ *  - a direction with subjects (Milliy sertifikat) or languages (Tillar) only
+ *    shows that picker; the tests live on the page of the chosen subject;
+ *  - any other direction shows nothing but its tests, one row each.
+ * The hero image stays; there are no exam-format blocks and no courses.
  */
 export default function CategoryPage() {
   const slug = String(useParams().slug ?? "");
   const category = useAsync(() => catalogApi.category(slug), [slug]);
   const exams = useAsync(() => catalogApi.exams({ category: slug, limit: 60 }), [slug]);
-  const courses = useAsync(() => catalogApi.courses({ category: slug, limit: 60 }), [slug]);
 
-  if (category.loading) {
-    return (
-      <div className="flex flex-col gap-6 lg:gap-12">
-        <Skeleton className="h-[170px] w-full rounded-3xl" />
-        <Skeleton className="h-[220px] w-full rounded-2xl" />
-      </div>
-    );
-  }
+  if (category.loading) return <LoadingScreen fullscreen={false} />;
 
   const detail = category.data;
   if (!detail) {
@@ -45,66 +38,49 @@ export default function CategoryPage() {
     );
   }
 
-  const examCount = exams.data?.length ?? 0;
+  // An accented direction (Olimpiadalar) is a ranking page, not an exam list.
+  if (detail.accent) return <OlympiadView detail={detail} />;
+
+  const hasSubjects = detail.children.length > 0;
+  const hasLanguages = detail.languages.length > 0;
+
+  // A direction that is just tests: compact header and the numbered list.
+  if (!hasSubjects && !hasLanguages) {
+    return (
+      <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-6">
+        <TestsHeader
+          icon={detail.icon}
+          title={detail.name}
+          topics={detail.description}
+          backHref={detail.parent_slug ? `/app/category/${detail.parent_slug}` : "/app"}
+        />
+        <ExamList title={detail.name} exams={exams.data ?? []} loading={exams.loading} />
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-6 lg:gap-16">
+    <div className="flex flex-col gap-6 lg:gap-10">
       <DirectionHero
         icon={detail.icon}
         title={detail.name}
         description={detail.description}
-        accent={detail.accent}
         parent={detail.parent_slug ? { slug: detail.parent_slug, name: detail.parent_name ?? "" } : null}
-      >
-        {!exams.loading && (
-          <div className="flex flex-wrap gap-2 text-sm text-white">
-            <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur">
-              {examCount} ta test
-            </span>
-            {(courses.data?.length ?? 0) > 0 && (
-              <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur">
-                {courses.data?.length} ta kurs
-              </span>
-            )}
-          </div>
-        )}
-      </DirectionHero>
+      />
 
-      {detail.children.length > 0 && (
+      {hasSubjects && (
         <section>
           <SectionHeader icon="Library" title="Fanni tanlang" />
           <SubjectPicker subjects={detail.children} />
         </section>
       )}
 
-      {detail.languages.length > 0 && (
+      {hasLanguages && (
         <section>
           <SectionHeader icon="Languages" title="Tilni tanlang" />
           <LanguagePicker languages={detail.languages} />
         </section>
       )}
-
-      {detail.parts.length > 0 && (
-        <section>
-          <SectionHeader icon="Target" title="Imtihon formati" />
-          <ExamFormat parts={detail.parts} categorySlug={detail.slug} examsAnchor="imtihonlar" />
-        </section>
-      )}
-
-      <section id="imtihonlar" className="scroll-mt-20">
-        <SectionHeader icon="ClipboardList" title="Imtihonlar" />
-        <ExamCardGrid
-          exams={exams.data ?? []}
-          loading={exams.loading}
-          emptyTitle="Hozircha test yo'q"
-          emptyDescription="Bu yo'nalishdagi testlar tez orada qo'shiladi."
-        />
-      </section>
-
-      <section>
-        <SectionHeader icon="GraduationCap" title="Kurslar" />
-        <CourseCardGrid courses={courses.data ?? []} loading={courses.loading} />
-      </section>
     </div>
   );
 }

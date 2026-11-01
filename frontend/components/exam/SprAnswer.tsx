@@ -39,7 +39,7 @@ export function SprAnswer({
 
   return (
     <div className="max-w-sm">
-      <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="spr">
+      <label className="mb-1 block text-sm font-medium text-ink" htmlFor="spr">
         Javobingiz
       </label>
       <input
@@ -53,14 +53,14 @@ export function SprAnswer({
           if (next.length > maxLength(next)) return;
           onChange(next);
         }}
-        className="w-full rounded-lg border border-gray-300 px-3 py-2 font-mono text-lg"
+        className="w-full rounded-xl border border-line bg-card px-4 py-3 font-mono text-xl text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none"
         placeholder="masalan 3.5 yoki 7/2"
       />
       <div className="mt-2 text-sm">
-        <span className="text-gray-500">Answer preview: </span>
-        <span className={valid ? "font-mono text-gray-900" : "text-red-600"}>{text}</span>
+        <span className="text-muted">Answer preview: </span>
+        <span className={valid ? "font-mono text-ink" : "text-red-400"}>{text}</span>
       </div>
-      <p className="mt-1 text-xs text-gray-400">
+      <p className="mt-1 text-xs text-muted">
         {maxLength(current)} belgigacha. Kasr (3/4) yoki o&apos;nli kasr (0.75) qabul qilinadi.
       </p>
     </div>

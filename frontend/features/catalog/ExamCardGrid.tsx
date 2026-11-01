@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowRight, ClipboardList, Clock, FileQuestion, Users } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ClipboardList, Clock, FileQuestion, Lock, Users } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { api, ApiError } from "@/lib/studentApi";
+import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
+import { canStartExam, useStartExam } from "@/lib/hooks/useStartExam";
 import type { ExamCard } from "@/types/catalog";
 
 const LEVEL_LABEL: Record<string, string> = {
@@ -30,6 +30,21 @@ function tintFor(name: string | null): string {
   return TINTS[hash % TINTS.length];
 }
 
+/**
+ * Columns for `count` cards, at most `max`: prefers a count that divides
+ * evenly (4 cards -> 2x2, 6 -> 3x2) and otherwise uses `max` columns, where
+ * the last card stretches over the leftover cells.
+ */
+function fitColumns(count: number, max: number): number {
+  if (count <= 1) return 1;
+  for (let cols = Math.min(max, count); cols >= 2; cols--) {
+    if (count % cols === 0) return cols;
+  }
+  return Math.min(max, count);
+}
+
+const fillSpan = (count: number, cols: number) => (cols - (count % cols)) % cols + 1;
+
 export function ExamCardGrid({
   exams,
   loading,
@@ -44,23 +59,10 @@ export function ExamCardGrid({
   /** On phones, lay the cards out as a swipeable strip instead of a column. */
   rail?: boolean;
 }) {
-  const router = useRouter();
-  const [starting, setStarting] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  async function start(examId: string) {
-    setStarting(examId);
-    setError(null);
-    try {
-      const state = await api<{ attempt: { id: string } }>(`/tests/${examId}/attempts`, {
-        method: "POST",
-      });
-      router.push(`/exam/${state.attempt.id}`);
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Testni boshlab bo'lmadi");
-      setStarting(null);
-    }
-  }
+  const user = useCurrentUser();
+  const { start, starting, error } = useStartExam();
+  const colsMd = fitColumns(exams.length, 2);
+  const colsXl = fitColumns(exams.length, 3);
 
   if (loading) {
     return (
@@ -79,11 +81,23 @@ export function ExamCardGrid({
           {error}
         </p>
       )}
-      <div className={`${rail ? "rail " : ""}grid gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-3`}>
-        {exams.map((exam) => (
+      <div
+        className={`${rail ? "rail " : ""}fit-grid grid gap-3 md:gap-6`}
+        style={{ "--cols-md": colsMd, "--cols-xl": colsXl } as React.CSSProperties}
+      >
+        {exams.map((exam, index) => (
           <article
             key={exam.id}
-            className="card flex flex-col p-4 transition-all sm:p-6 duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card"
+            style={
+              index === exams.length - 1
+                ? ({
+                    "--span-3": fillSpan(exams.length, colsMd),
+                    "--span-lg": fillSpan(exams.length, colsMd),
+                    "--span-xl": fillSpan(exams.length, colsXl),
+                  } as React.CSSProperties)
+                : undefined
+            }
+            className={`${index === exams.length - 1 ? "last-fill " : ""}card flex flex-col p-4 transition-all sm:p-6 duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card`}
           >
             <div className="flex items-start gap-3 sm:gap-4">
               <span
@@ -136,21 +150,32 @@ export function ExamCardGrid({
               </p>
             )}
 
-            <button
-              type="button"
-              onClick={() => start(exam.id)}
-              disabled={starting === exam.id}
-              className="btn-primary focusable group mt-4 h-11 w-full text-base sm:mt-6 sm:h-12"
-            >
-              {starting === exam.id ? (
-                "Boshlanmoqda..."
-              ) : (
-                <>
-                  Boshlash
-                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </>
-              )}
-            </button>
+            {canStartExam(exam, user) ? (
+              <button
+                type="button"
+                onClick={() => start(exam.id)}
+                disabled={starting === exam.id}
+                className="btn-primary focusable group mt-4 h-11 w-full text-base sm:mt-6 sm:h-12"
+              >
+                {starting === exam.id ? (
+                  "Boshlanmoqda..."
+                ) : (
+                  <>
+                    Boshlash
+                    <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  </>
+                )}
+              </button>
+            ) : (
+              <Link
+                href="/app/premium"
+                aria-label="Pullik test: obuna bo'lish"
+                title="Obuna bo'lish"
+                className="focusable mt-4 flex h-11 w-full items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-500 transition hover:bg-amber-500/20 sm:mt-6 sm:h-12"
+              >
+                <Lock className="h-6 w-6" aria-hidden />
+              </Link>
+            )}
           </article>
         ))}
 

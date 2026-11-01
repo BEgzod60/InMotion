@@ -19,10 +19,16 @@ export function ContinueLearning({
   const isEmpty = !loading && exams.length === 0;
 
   return (
-    <section>
+    <section className="flex flex-col">
       <SectionHeader icon="Flame" title="Davom eting" href="/app/results" />
 
-      <div className="rail grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div
+        className={`rail grid flex-1 gap-4 ${
+          // One card must use the full width on phones, not the 82% rail slot
+          // that leaves an empty strip on the right.
+          exams.length > 1 ? "md:grid-cols-2" : "[&>*]:!flex-[0_0_100%]"
+        }`}
+      >
         {loading &&
           Array.from({ length: 2 }).map((_, i) => (
             <Skeleton key={i} className="h-[132px] w-full rounded-2xl" />
@@ -31,7 +37,7 @@ export function ContinueLearning({
         {exams.map((exam) => {
           const percent = exam.total ? (exam.answered / exam.total) * 100 : 0;
           return (
-            <article key={exam.attempt_id} className="card-interactive flex flex-col p-4 sm:p-5">
+            <article key={exam.attempt_id} className="card-interactive flex flex-col justify-between p-4 sm:p-5">
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card-hover text-primary">
                   <Play className="h-4 w-4" aria-hidden />

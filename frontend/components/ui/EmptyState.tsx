@@ -12,12 +12,14 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="col-span-full flex flex-col items-center gap-2 rounded-2xl border border-dashed border-line bg-card/40 px-4 py-8 sm:gap-3 sm:px-6 sm:py-12 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-card-hover text-primary">
-        <Icon name={icon} className="h-5 w-5" />
+    <div className="col-span-full flex flex-col items-center gap-2 px-4 py-12 text-center sm:gap-3 sm:py-16">
+      {/* Soft halo instead of a frame: the icon floats on the page. */}
+      <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 text-primary sm:h-24 sm:w-24">
+        <span className="absolute inset-[-10px] rounded-full bg-primary/5" aria-hidden />
+        <Icon name={icon} className="relative h-9 w-9 sm:h-11 sm:w-11" />
       </span>
-      <p className="text-base font-semibold text-ink sm:text-lg">{title}</p>
-      {description && <p className="max-w-md text-sm text-muted sm:text-base">{description}</p>}
+      <p className="mt-2 text-lg font-bold text-ink sm:text-2xl">{title}</p>
+      {description && <p className="max-w-md text-sm leading-relaxed text-muted sm:text-base">{description}</p>}
       {action}
     </div>
   );

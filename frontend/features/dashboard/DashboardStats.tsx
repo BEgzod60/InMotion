@@ -13,10 +13,13 @@ export function DashboardStatsStrip({
   stats,
   loading,
   compact = false,
+  stacked = false,
 }: {
   stats: DashboardStats | null;
   loading: boolean;
   compact?: boolean;
+  /** Vertical list that fills a side column next to another block (lg+). */
+  stacked?: boolean;
 }) {
   // "SAT · UPscore Demo Mock #1" — where the best score was earned.
   const bestWhere = [stats?.best_score_category, stats?.best_score_test].filter(Boolean).join(" · ");
@@ -39,7 +42,11 @@ export function DashboardStatsStrip({
   return (
     <dl
       className={`grid gap-2 rounded-2xl bg-primary-tint p-2.5 sm:gap-6 sm:rounded-3xl sm:px-6 sm:py-7 lg:px-8 ${
-        compact ? "grid-cols-3 lg:grid-cols-3" : "grid-cols-2 sm:grid-cols-2 lg:grid-cols-5"
+        stacked
+          ? "h-full grid-cols-3 lg:grid-cols-1 lg:content-between lg:gap-5 lg:p-6"
+          : compact
+            ? "grid-cols-3 lg:grid-cols-3"
+            : "grid-cols-2 sm:grid-cols-2 lg:grid-cols-5"
       }`}
     >
       {items.map(({ icon: IconComponent, label, value, suffix, hint }, index) => (
