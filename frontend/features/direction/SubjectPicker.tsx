@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
@@ -16,11 +17,12 @@ const STYLES = [
 
 /** "Fanni tanlang": one card per subject, listing its topics as chips. */
 export function SubjectPicker({ subjects }: { subjects: Category[] }) {
+  const { tx } = useLanguage();
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {subjects.map((subject, index) => {
         const { tint, accent } = STYLES[index % STYLES.length];
-        const topics = (subject.description ?? "")
+        const topics = tx(subject.description)
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean);
@@ -36,7 +38,7 @@ export function SubjectPicker({ subjects }: { subjects: Category[] }) {
                 </span>
                 <ArrowRight className="h-5 w-5 text-muted transition-transform duration-300 group-hover:translate-x-1 group-hover:text-primary" />
               </div>
-              <h3 className="neon-title mt-4 text-lg font-bold text-ink">{subject.name}</h3>
+              <h3 className="neon-title mt-4 text-lg font-bold text-ink">{tx(subject.name)}</h3>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {topics.map((topic) => (
                   <li

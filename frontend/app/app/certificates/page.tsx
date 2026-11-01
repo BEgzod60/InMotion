@@ -1,12 +1,16 @@
+"use client";
+
 import { ComingSoon } from "@/components/ui/ComingSoon";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export default function Page() {
+  const { t } = useLanguage();
   return (
     <ComingSoon
       icon="Award"
-      title="Sertifikatlar"
-      description="Yakunlangan kurs va imtihonlar sertifikatlari."
-      missing="Sertifikat generatsiyasi uchun backend modeli hali yo'q."
+      title={t("soon.cert.t")}
+      description={t("soon.cert.d")}
+      missing={t("soon.cert.m")}
     />
   );
 }

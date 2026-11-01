@@ -1,4 +1,5 @@
 import type { AttemptListItem } from "@/lib/studentApi";
+import type { MessageKey } from "@/lib/i18n/messages";
 import type { DashboardStats } from "@/types/catalog";
 
 /**
@@ -7,16 +8,17 @@ import type { DashboardStats } from "@/types/catalog";
  * invented — it is only a friendlier way to read the same number.
  */
 const LEVELS = [
-  { name: "Yangi boshlovchi", from: 0 },
-  { name: "Izlanuvchi", from: 100 },
-  { name: "Bilimdon", from: 300 },
-  { name: "Usta", from: 700 },
-  { name: "Chempion", from: 1500 },
-];
+  { name: "lvl.1", from: 0 },
+  { name: "lvl.2", from: 100 },
+  { name: "lvl.3", from: 300 },
+  { name: "lvl.4", from: 700 },
+  { name: "lvl.5", from: 1500 },
+] as const;
 
 export interface LevelInfo {
   number: number;
-  name: string;
+  /** Translation key of the level name. */
+  name: MessageKey;
   points: number;
   /** Points where the next level starts, or null at the top. */
   nextAt: number | null;
@@ -42,12 +44,13 @@ export function levelFor(points: number): LevelInfo {
 }
 
 export interface WeekDay {
-  label: string;
+  /** Translation key of the weekday abbreviation. */
+  label: MessageKey;
   active: boolean;
   today: boolean;
 }
 
-const WEEKDAYS = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"]; // Date#getDay() order
+const WEEKDAYS: MessageKey[] = ["wd.0", "wd.1", "wd.2", "wd.3", "wd.4", "wd.5", "wd.6"]; // Date#getDay() order
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
@@ -63,8 +66,9 @@ export function weekActivity(attempts: AttemptListItem[]): WeekDay[] {
 
 export interface Achievement {
   key: string;
-  title: string;
-  hint: string;
+  /** Translation keys. */
+  title: MessageKey;
+  hint: MessageKey;
   icon: string;
   value: number;
   goal: number;
@@ -74,19 +78,19 @@ export interface Achievement {
 export function achievementsFor(stats: DashboardStats | null): Achievement[] {
   const s = stats;
   return [
-    { key: "first", title: "Birinchi qadam", hint: "Birinchi testni yakunlang", icon: "Flame", value: s?.completed_exams ?? 0, goal: 1 },
-    { key: "five", title: "Mashqchi", hint: "5 ta testni yakunlang", icon: "ClipboardList", value: s?.completed_exams ?? 0, goal: 5 },
-    { key: "streak", title: "Barqaror", hint: "3 kun ketma-ket mashq qiling", icon: "TrendingUp", value: s?.streak_days ?? 0, goal: 3 },
-    { key: "q100", title: "Savol ovchisi", hint: "100 ta savolga javob bering", icon: "Target", value: s?.questions_answered ?? 0, goal: 100 },
+    { key: "first", title: "ach.first.t", hint: "ach.first.h", icon: "Flame", value: s?.completed_exams ?? 0, goal: 1 },
+    { key: "five", title: "ach.five.t", hint: "ach.five.h", icon: "ClipboardList", value: s?.completed_exams ?? 0, goal: 5 },
+    { key: "streak", title: "ach.streak.t", hint: "ach.streak.h", icon: "TrendingUp", value: s?.streak_days ?? 0, goal: 3 },
+    { key: "q100", title: "ach.q100.t", hint: "ach.q100.h", icon: "Target", value: s?.questions_answered ?? 0, goal: 100 },
     {
       key: "sharp",
-      title: "Aniq nishon",
-      hint: "20+ savolda 80% aniqlik",
+      title: "ach.sharp.t",
+      hint: "ach.sharp.h",
       icon: "Brain",
       // Both conditions must hold, so progress is the accuracy only once 20 answers exist.
       value: (s?.questions_answered ?? 0) >= 20 ? (s?.accuracy_percent ?? 0) : 0,
       goal: 80,
     },
-    { key: "points", title: "Ball yig'uvchi", hint: "500 ball to'plang", icon: "Trophy", value: s?.points ?? 0, goal: 500 },
+    { key: "points", title: "ach.points.t", hint: "ach.points.h", icon: "Trophy", value: s?.points ?? 0, goal: 500 },
   ];
 }

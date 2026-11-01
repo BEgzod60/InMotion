@@ -1,11 +1,13 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useEffect, useState } from "react";
 import { Bell, Send } from "lucide-react";
 import { isMiniApp } from "@/lib/telegram";
 
 /** Pointer to the Telegram bot — same handle the footer and FAQ use. */
 export function TelegramCard() {
+  const { t } = useLanguage();
   // Inside the Telegram Mini App the visitor is already in Telegram.
   const [inTelegram, setInTelegram] = useState(false);
   useEffect(() => setInTelegram(isMiniApp()), []);
@@ -19,9 +21,9 @@ export function TelegramCard() {
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 sm:h-12 sm:w-12 sm:rounded-2xl backdrop-blur">
           <Send className="h-6 w-6" aria-hidden />
         </span>
-        <h2 className="mt-3 text-lg font-bold sm:mt-4 sm:text-xl">Telegram botga ulaning</h2>
+        <h2 className="mt-3 text-lg font-bold sm:mt-4 sm:text-xl">{t("tg.title")}</h2>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/85">
-          Natijalar, yangi testlar va eslatmalarni to&apos;g&apos;ridan-to&apos;g&apos;ri Telegramda oling.
+          {t("tg.body")}
         </p>
       </div>
       <a

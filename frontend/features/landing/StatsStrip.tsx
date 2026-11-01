@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Award, CheckCircle2, FileText, HelpCircle, Star, Users } from "lucide-react";
 import { CountUp } from "@/components/ui/CountUp";
 import { Reveal } from "@/components/ui/Reveal";
@@ -7,14 +8,15 @@ import type { PlatformStats } from "@/types/catalog";
 
 /** Headline numbers, counted from the database by GET /catalog/stats. */
 export function StatsStrip({ stats, loading }: { stats: PlatformStats | null; loading: boolean }) {
+  const { t } = useLanguage();
   const items = [
-    { icon: Users, label: "Faol o'quvchilar", value: stats?.active_students ?? 0 },
-    { icon: FileText, label: "Testlar", value: stats?.tests ?? 0 },
-    { icon: HelpCircle, label: "Savollar", value: stats?.questions ?? 0 },
-    { icon: CheckCircle2, label: "Yakunlangan urinishlar", value: stats?.completed_attempts ?? 0 },
+    { icon: Users, label: t("stats.students"), value: stats?.active_students ?? 0 },
+    { icon: FileText, label: t("stats.tests"), value: stats?.tests ?? 0 },
+    { icon: HelpCircle, label: t("stats.questions"), value: stats?.questions ?? 0 },
+    { icon: CheckCircle2, label: t("stats.attempts"), value: stats?.completed_attempts ?? 0 },
     {
       icon: Star,
-      label: "O'quvchilar mamnuniyati",
+      label: t("stats.satisfaction"),
       value: stats?.satisfaction_percent ?? 0,
       suffix: "%",
       // No reviews yet is "unknown", not 0%.

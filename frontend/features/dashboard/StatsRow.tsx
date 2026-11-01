@@ -1,42 +1,44 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { BarChart3, Clock, Target, TrendingUp } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { DashboardStats } from "@/types/catalog";
 
-function formatDuration(seconds: number): string {
+function formatDuration(seconds: number, t: ReturnType<typeof useLanguage>["t"]): string {
   if (seconds <= 0) return "—";
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.round((seconds % 3600) / 60);
-  if (!hours) return `${minutes} daq`;
-  return minutes ? `${hours} soat ${minutes} daq` : `${hours} soat`;
+  if (!hours) return t("dur.min", { n: minutes });
+  return minutes ? t("dur.hm", { h: hours, m: minutes }) : t("dur.h", { h: hours });
 }
 
 export function StatsRow({ stats, loading }: { stats: DashboardStats | null; loading: boolean }) {
+  const { t } = useLanguage();
   const cards = [
     {
       icon: Target,
-      label: "Yakunlangan testlar",
+      label: t("sr.done"),
       value: stats ? String(stats.completed_exams) : "—",
-      hint: stats?.streak_days ? `${stats.streak_days} kunlik streak` : "Birinchi testni boshlang",
+      hint: stats?.streak_days ? t("streak.days", { n: stats.streak_days }) : t("sr.firstHint"),
     },
     {
       icon: BarChart3,
-      label: "O'rtacha ball",
+      label: t("sr.avg"),
       value: stats?.average_score != null ? String(stats.average_score) : "—",
-      hint: stats?.best_score != null ? `Eng yaxshi: ${stats.best_score}` : "Hali ball yo'q",
+      hint: stats?.best_score != null ? t("sr.best", { n: stats.best_score }) : t("sr.noScore"),
     },
     {
       icon: Clock,
-      label: "Test yechish vaqti",
-      value: stats ? formatDuration(stats.total_test_seconds) : "—",
-      hint: stats ? `${stats.questions_answered} ta savol` : "",
+      label: t("sr.time"),
+      value: stats ? formatDuration(stats.total_test_seconds, t) : "—",
+      hint: stats ? t("sr.questionsN", { n: stats.questions_answered }) : "",
     },
     {
       icon: TrendingUp,
-      label: "Aniqlik",
+      label: t("sr.acc"),
       value: stats?.accuracy_percent != null ? `${stats.accuracy_percent}%` : "—",
-      hint: stats ? `${stats.points} ball to'plandi` : "",
+      hint: stats ? t("sr.pointsEarned", { n: stats.points }) : "",
     },
   ];
 

@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, Medal, Sparkles, Star, Trophy } from "lucide-react";
@@ -20,6 +23,7 @@ export function DirectionHero({
   accent?: string | null;
   children?: React.ReactNode;
 }) {
+  const { t } = useLanguage();
   if (accent) {
     return (
       <section
@@ -59,7 +63,7 @@ export function DirectionHero({
                 className="inline-block rounded-full border px-3 py-0.5 text-xs font-bold uppercase tracking-widest"
                 style={{ borderColor: `${accent}88`, color: accent }}
               >
-                Maxsus yo&apos;nalish
+                {t("dir.special")}
               </span>
               <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-5xl">{title}</h1>
               {description && <p className="mt-2 max-w-xl text-sm text-white/80 sm:text-base">{description}</p>}

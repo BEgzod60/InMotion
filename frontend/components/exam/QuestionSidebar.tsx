@@ -1,15 +1,17 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { Bookmark, LayoutGrid, Settings } from "lucide-react";
 import { useState } from "react";
 import { QuestionOut } from "@/lib/studentApi";
 import { LocalAnswer } from "@/lib/useExam";
 
-const LEGEND = [
-  { label: "Javob berilgan", dot: "bg-emerald-500" },
-  { label: "Hozirgi savol", dot: "bg-primary" },
-  { label: "Javob berilmagan", dot: "bg-muted/60" },
-  { label: "Belgilangan", dot: "bg-amber-400", bookmark: true },
+const LEGEND: { label: MessageKey; dot: string; bookmark?: boolean }[] = [
+  { label: "ex.legend.answered", dot: "bg-emerald-500" },
+  { label: "ex.legend.current", dot: "bg-primary" },
+  { label: "ex.legend.unanswered", dot: "bg-muted/60" },
+  { label: "ex.legend.marked", dot: "bg-amber-400", bookmark: true },
 ];
 
 /**
@@ -42,6 +44,7 @@ export function QuestionSidebar({
   lineReaderOn: boolean;
   onToggleLineReader: () => void;
 }) {
+  const { t } = useLanguage();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const action =
@@ -51,7 +54,7 @@ export function QuestionSidebar({
   return (
     <div className="rounded-2xl border border-line bg-surface p-5">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-lg font-bold text-ink">Savollar</h2>
+        <h2 className="text-lg font-bold text-ink">{t("ex.questions")}</h2>
         <span className="font-bold text-ink">
           {currentIndex + 1} / {questions.length}
         </span>
@@ -65,7 +68,7 @@ export function QuestionSidebar({
             ) : (
               <span className={`h-3 w-3 rounded-full ${item.dot}`} aria-hidden />
             )}
-            {item.label}
+            {t(item.label)}
           </li>
         ))}
       </ul>
@@ -107,8 +110,8 @@ export function QuestionSidebar({
             <Bookmark className={`h-5 w-5 ${currentMarked ? "fill-amber-400 text-amber-400" : ""}`} />
           </span>
           <span className="min-w-0">
-            <span className="block font-semibold text-ink">{currentMarked ? "Belgi olib tashlash" : "Savolni belgilash"}</span>
-            <span className="block text-sm text-muted">Keyinroq qaytib kelish uchun</span>
+            <span className="block font-semibold text-ink">{currentMarked ? t("ex.unmark") : t("ex.markQ")}</span>
+            <span className="block text-sm text-muted">{t("ex.markHint")}</span>
           </span>
         </button>
         <button type="button" onClick={onOpenNavigator} className={action}>
@@ -116,8 +119,8 @@ export function QuestionSidebar({
             <LayoutGrid className="h-5 w-5" />
           </span>
           <span className="min-w-0">
-            <span className="block font-semibold text-ink">Savollar ro&apos;yxati</span>
-            <span className="block text-sm text-muted">Barcha savollarni ko&apos;rish</span>
+            <span className="block font-semibold text-ink">{t("ex.qList")}</span>
+            <span className="block text-sm text-muted">{t("ex.qListHint")}</span>
           </span>
         </button>
         <button
@@ -130,14 +133,14 @@ export function QuestionSidebar({
             <Settings className="h-5 w-5" />
           </span>
           <span className="min-w-0">
-            <span className="block font-semibold text-ink">Sozlamalar</span>
-            <span className="block text-sm text-muted">Matn o&apos;lchami, qator o&apos;quvchi</span>
+            <span className="block font-semibold text-ink">{t("ex.settings")}</span>
+            <span className="block text-sm text-muted">{t("ex.settingsHint")}</span>
           </span>
         </button>
 
         {settingsOpen && (
           <div className="mx-2 mb-2 mt-1 rounded-xl border border-line bg-surface p-3">
-            <p className="mb-1.5 text-xs font-medium text-muted">Shrift o&apos;lchami</p>
+            <p className="mb-1.5 text-xs font-medium text-muted">{t("ex.fontSize")}</p>
             <div className="flex gap-1.5">
               {[0, 1, 2].map((step) => (
                 <button

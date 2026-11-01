@@ -1,9 +1,11 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Check } from "lucide-react";
 import { formatPrice, type Plan } from "@/features/premium/plans";
 
 export function PlanCard({ plan, onSelect }: { plan: Plan; onSelect: (plan: Plan) => void }) {
+  const { t } = useLanguage();
   const highlighted = plan.is_recommended;
 
   return (
@@ -16,7 +18,7 @@ export function PlanCard({ plan, onSelect }: { plan: Plan; onSelect: (plan: Plan
     >
       {highlighted && (
         <div className="bg-primary py-2 text-center text-sm font-semibold text-on-primary">
-          ✨ Sizga tavsiya etamiz
+          {t("pm.recommended")}
         </div>
       )}
 
@@ -25,12 +27,12 @@ export function PlanCard({ plan, onSelect }: { plan: Plan; onSelect: (plan: Plan
           <span className={`text-xs font-bold uppercase tracking-widest ${highlighted ? "text-primary" : "text-muted"}`}>
             {plan.name}
           </span>
-          <span className="text-xs text-muted">{formatPrice(plan.price_per_month)} so&apos;m / oy</span>
+          <span className="text-xs text-muted">{t("pm.perMonth", { price: formatPrice(plan.price_per_month) })}</span>
         </div>
 
         <p className="mt-3 text-4xl font-extrabold tracking-tight text-ink">
-          {formatPrice(plan.price_per_day)} so&apos;m
-          <span className="ml-1 text-sm font-medium text-muted">/ kun</span>
+          {t("pm.perDay", { price: formatPrice(plan.price_per_day) })}
+          <span className="ml-1 text-sm font-medium text-muted">{t("pm.perDayUnit")}</span>
         </p>
         {plan.tagline && <p className="mt-2 text-sm text-muted">{plan.tagline}</p>}
 

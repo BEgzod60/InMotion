@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { MessageSquarePlus, Quote, Star } from "lucide-react";
@@ -61,8 +62,9 @@ function initials(name: string): string {
 }
 
 function Stars({ rating }: { rating: number }) {
+  const { t } = useLanguage();
   return (
-    <div className="flex gap-1" role="img" aria-label={`${rating} / 5 baho`}>
+    <div className="flex gap-1" role="img" aria-label={t("rev.stars", { n: rating })}>
       {Array.from({ length: 5 }).map((_, i) => (
         <Star
           key={i}
@@ -132,10 +134,11 @@ function ReviewCard({
 
 /** Shown while loading, and when no student has written a review yet. */
 function PlaceholderCard({ loading, onStart }: { loading: boolean; onStart: () => void }) {
+  const { t } = useLanguage();
   return (
     <div className="flex h-[300px] flex-col items-center justify-center rounded-3xl border border-white/25 bg-[rgba(18,56,140,0.55)] p-8 text-center backdrop-blur-xl">
       {loading ? (
-        <div className="w-full animate-pulse space-y-3" aria-label="Yuklanmoqda">
+        <div className="w-full animate-pulse space-y-3" aria-label={t("load.loading")}>
           <div className="mx-auto h-4 w-1/3 rounded bg-white/20" />
           <div className="h-3 w-full rounded bg-white/15" />
           <div className="h-3 w-5/6 rounded bg-white/15" />
@@ -144,16 +147,16 @@ function PlaceholderCard({ loading, onStart }: { loading: boolean; onStart: () =
       ) : (
         <>
           <MessageSquarePlus className="h-10 w-10 text-sky" aria-hidden />
-          <p className="mt-4 text-lg font-semibold text-white">Birinchi sharhni siz qoldiring</p>
+          <p className="mt-4 text-lg font-semibold text-white">{t("rev.first")}</p>
           <p className="mt-1 max-w-xs text-sm text-white/70">
-            Platformadan foydalangan o&apos;quvchilarning fikrlari shu yerda ko&apos;rinadi.
+            {t("rev.empty")}
           </p>
           <button
             type="button"
             onClick={onStart}
             className="btn-primary focusable mt-5 h-10 px-5 text-sm"
           >
-            Boshlash
+            {t("tests.start")}
           </button>
         </>
       )}
@@ -170,6 +173,7 @@ export function TestimonialCarousel({
   loading: boolean;
   onStart: () => void;
 }) {
+  const { t } = useLanguage();
   const count = reviews.length;
   const [index, setIndex] = useState(0);
   const [leaving, setLeaving] = useState(false);
@@ -264,7 +268,7 @@ export function TestimonialCarousel({
                 key={review.id}
                 type="button"
                 onClick={() => jumpTo(i)}
-                aria-label={`${i + 1}-sharhni ko'rsatish`}
+                aria-label={t("rev.showN", { n: i + 1 })}
                 aria-current={active}
                 className="focusable relative h-1.5 overflow-hidden rounded-full bg-white/25 transition-all duration-300"
                 style={{ width: active ? 36 : 12 }}

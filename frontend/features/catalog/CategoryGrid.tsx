@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
@@ -32,6 +33,8 @@ export function CategoryGrid({
   categories: Category[];
   loading: boolean;
 }) {
+  const { t, tx } = useLanguage();
+
   if (loading) {
     return (
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
@@ -47,8 +50,8 @@ export function CategoryGrid({
       <div className="grid">
         <EmptyState
           icon="Library"
-          title="Kategoriyalar hali qo'shilmagan"
-          description="Admin panelda kategoriya yarating — u shu yerda va yon menyuda avtomatik paydo bo'ladi."
+          title={t("cat.emptyTitle")}
+          description={t("cat.emptyHint")}
         />
       </div>
     );
@@ -86,14 +89,14 @@ export function CategoryGrid({
               <Icon name={category.icon} className="h-7 w-7 sm:h-8 sm:w-8" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="hw-title block break-words text-lg font-bold text-ink sm:text-xl">{category.name}</span>
+              <span className="hw-title block break-words text-lg font-bold text-ink sm:text-xl">{tx(category.name)}</span>
               <span className="hw-sub mt-1 line-clamp-3 break-words text-sm text-muted sm:text-base">
-                {category.description ?? "Imtihonlar"}
+                {tx(category.description) || t("nav.exams")}
               </span>
             </span>
             <span className="flex items-center justify-between">
               <span className="hw-sub text-sm font-semibold text-muted sm:text-base">
-                {category.exam_count ?? 0} test
+                {category.exam_count ?? 0} {t("common.test")}
               </span>
               <ArrowRight className="h-5 w-5 shrink-0 text-muted transition-transform group-hover:translate-x-1 group-hover:text-primary" />
             </span>

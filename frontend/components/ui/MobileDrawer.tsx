@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
@@ -28,6 +29,7 @@ export function MobileDrawer({
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
+  const { t } = useLanguage();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -62,7 +64,7 @@ export function MobileDrawer({
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label="Mobil menyu"
+        aria-label={t("drawer.menu")}
         // @ts-expect-error `inert` is valid HTML but missing from React 18 types
         inert={open ? undefined : ""}
         className={`absolute inset-y-0 left-0 flex w-[min(86vw,22rem)] flex-col border-r border-line bg-bg shadow-[8px_0_40px_-8px_rgb(0_0_0/0.5)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -79,7 +81,7 @@ export function MobileDrawer({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Menyuni yopish"
+            aria-label={t("drawer.close")}
             className="focusable rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink"
           >
             <X className="h-5 w-5" />

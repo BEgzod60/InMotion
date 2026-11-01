@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Icon } from "@/components/ui/Icon";
 
 /**
@@ -19,6 +22,7 @@ export function TestsHeader({
   topics?: string | null;
   backHref: string;
 }) {
+  const { t } = useLanguage();
   const list = (topics ?? "")
     .split(",")
     .map((t) => t.trim())
@@ -31,7 +35,7 @@ export function TestsHeader({
         className="focusable inline-flex w-fit items-center gap-1 rounded-lg text-sm font-semibold text-ink hover:text-primary"
       >
         <ChevronLeft className="h-4 w-4" aria-hidden />
-        Orqaga
+        {t("tests.back")}
       </Link>
 
       <section className="relative isolate overflow-hidden rounded-3xl bg-navy">
@@ -52,7 +56,7 @@ export function TestsHeader({
             <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">{title}</h1>
             {list.length > 0 && (
               <>
-                <p className="mt-4 text-base font-bold text-white sm:mt-5">Mavzular</p>
+                <p className="mt-4 text-base font-bold text-white sm:mt-5">{t("tests.topics")}</p>
                 <p className="mt-2 text-sm text-white/80 sm:text-base">{list.join(" | ")}</p>
               </>
             )}

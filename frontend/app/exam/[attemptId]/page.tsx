@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -35,6 +36,7 @@ const FONT_CLASS = ["text-base", "text-lg", "text-xl"];
 const SECTION_LABEL: Record<string, string> = { rw: "Reading & Writing", math: "Math" };
 
 export default function ExamPage() {
+  const { t } = useLanguage();
   const params = useParams<{ attemptId: string }>();
   const attemptId = params.attemptId;
   const router = useRouter();
@@ -99,7 +101,7 @@ export default function ExamPage() {
   useEffect(() => {
     if (phase !== "exam" && phase !== "review") return;
     return lockForExam(() => {
-      if (window.confirm("Testdan chiqmoqchimisiz? Javoblaringiz saqlanadi.")) {
+      if (window.confirm(t("ex.confirmExit"))) {
         router.push("/app");
       }
     });
@@ -121,7 +123,7 @@ export default function ExamPage() {
       }
       setPhase("break");
     } catch (e) {
-      setFatal(e instanceof ApiError ? e.message : "Xatolik");
+      setFatal(e instanceof ApiError ? e.message : t("ex.error"));
       setPhase("error");
     }
   }, [attemptId, router]);
@@ -232,21 +234,21 @@ export default function ExamPage() {
       await exam.reload();
       setPhase("exam");
     } catch (e) {
-      setFatal(e instanceof ApiError ? e.message : "Boshlab bo'lmadi");
+      setFatal(e instanceof ApiError ? e.message : t("ex.startFail"));
     } finally {
       setSubmitting(false);
     }
   }
 
   if (phase === "loading") {
-    return <LoadingScreen detail="Test yuklanmoqda" />;
+    return <LoadingScreen detail={t("load.test")} />;
   }
 
   if (phase === "error") {
     return (
-      <CenterMessage title="Xatolik" detail={fatal ?? undefined}>
+      <CenterMessage title={t("ex.error")} detail={fatal ?? undefined}>
         <button onClick={() => router.push("/app")} className="rounded bg-brand px-4 py-2 text-white">
-          Kabinetga qaytish
+          {t("rs.toCabinet")}
         </button>
       </CenterMessage>
     );
@@ -263,15 +265,15 @@ export default function ExamPage() {
   if (phase === "switching") {
     return (
       <LoadingScreen
-        title="Keyingi modul tayyorlanmoqda"
-        detail="Birinchi modul natijangizga qarab mos qiyinlikdagi modul tanlanmoqda"
+        title={t("ex.nextModule")}
+        detail={t("ex.nextModuleHint")}
       />
     );
   }
 
   const data = exam.data;
   if (!data || !exam.current) {
-    return <CenterMessage title="Modul topilmadi" />;
+    return <CenterMessage title={t("ex.moduleNotFound")} />;
   }
 
   const sectionLabel = SECTION_LABEL[data.section] ?? data.section;
@@ -285,7 +287,7 @@ export default function ExamPage() {
   );
 
   function confirmExit() {
-    if (window.confirm("Testdan chiqmoqchimisiz? Javoblaringiz saqlanadi.")) router.push("/app");
+    if (window.confirm(t("ex.confirmExit"))) router.push("/app");
   }
 
   return (
@@ -309,7 +311,7 @@ export default function ExamPage() {
 
       {exam.offline && (
         <div className="bg-amber-400/20 px-3 py-1 text-center text-xs text-amber-300">
-          Internet uzilgan — javoblaringiz qurilmada saqlanmoqda va aloqa tiklanganda yuboriladi.
+          {t("ex.offline")}
         </div>
       )}
 
@@ -388,7 +390,7 @@ export default function ExamPage() {
                       splitDragging.current = true;
                     }}
                     className="hidden w-1.5 cursor-col-resize bg-line hover:bg-primary md:block"
-                    aria-label="Kengliklarni o'zgartirish"
+                    aria-label={t("ex.resize")}
                   />
                 </>
               )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Image from "next/image";
 import { useState } from "react";
 import { Medal, Timer, Trophy, Users } from "lucide-react";
@@ -32,6 +33,7 @@ function rankBadge(rank: number): string {
 }
 
 function Row({ entry }: { entry: LeaderboardEntry }) {
+  const { t } = useLanguage();
   return (
     <li
       className={`flex items-center gap-3 rounded-xl px-3 py-2.5 sm:px-4 ${
@@ -45,7 +47,7 @@ function Row({ entry }: { entry: LeaderboardEntry }) {
       </span>
       <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink sm:text-base">
         {entry.name}
-        {entry.is_me && <span className="ml-2 text-xs font-bold text-primary">Siz</span>}
+        {entry.is_me && <span className="ml-2 text-xs font-bold text-primary">{t("olymp.you")}</span>}
       </span>
       <span className="text-sm font-bold text-primary sm:text-base">{entry.score}</span>
       <span className="hidden w-16 text-right text-sm tabular-nums text-muted sm:block">
@@ -62,6 +64,7 @@ function Row({ entry }: { entry: LeaderboardEntry }) {
  * admin panel gets its own tab and its own ranking automatically.
  */
 export function OlympiadView({ detail }: { detail: CategoryDetail }) {
+  const { t, tx } = useLanguage();
   const gold = detail.accent ?? "#F5B731";
   const [section, setSection] = useState<string>(ALL);
 
@@ -96,18 +99,18 @@ export function OlympiadView({ detail }: { detail: CategoryDetail }) {
         <div className="px-5 py-6 pr-28 sm:px-10 sm:py-10 sm:pr-52 lg:pr-72">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-white/90">
             <Trophy className="h-3.5 w-3.5" style={{ color: gold }} aria-hidden />
-            Olimpiada
+            {t("olymp.badge")}
           </span>
           <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-            {detail.name}
+            {tx(detail.name)}
           </h1>
           <p className="mt-2 text-sm font-semibold sm:text-lg" style={{ color: gold }}>
-            {detail.description ?? "Fan olimpiadalariga tayyorgarlik"}
+            {tx(detail.description) || t("olymp.fallback")}
           </p>
           <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-white/85 sm:text-sm">
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5">
               <Users className="h-4 w-4" aria-hidden />
-              {data?.participants ?? 0} ishtirokchi
+              {t("olymp.participants", { n: data?.participants ?? 0 })}
             </span>
             <span className="rounded-lg bg-white/10 px-3 py-1.5">{sections.length} ta bo&apos;lim</span>
           </div>
@@ -131,10 +134,10 @@ export function OlympiadView({ detail }: { detail: CategoryDetail }) {
       {/* section tabs */}
       <div
         role="tablist"
-        aria-label="Bo'limlar"
+        aria-label={t("olymp.sections")}
         className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {[{ slug: ALL, name: "Barchasi", icon: "Trophy" }, ...sections].map((tab) => {
+        {[{ slug: ALL, name: t("olymp.allTab"), icon: "Trophy" }, ...sections].map((tab) => {
           const selected = tab.slug === section;
           return (
             <button
@@ -149,7 +152,7 @@ export function OlympiadView({ detail }: { detail: CategoryDetail }) {
               }`}
             >
               <Icon name={tab.icon} className="h-4 w-4" />
-              {tab.name}
+              {tx(tab.name)}
             </button>
           );
         })}
@@ -188,25 +191,25 @@ export function OlympiadView({ detail }: { detail: CategoryDetail }) {
           ) : (
             <EmptyState
               icon="Medal"
-              title="Hozircha reyting bo'sh"
-              description="Bu bo'limdagi testni yakunlang — birinchi bo'lib reytingga kiring."
+              title={t("olymp.emptyRank")}
+              description={t("olymp.emptyRankHint")}
             />
           )}
 
           {data && !data.me && data.entries.length > 0 && (
-            <p className="mt-3 px-1 text-sm text-muted">Siz bu bo&apos;lim bo&apos;yicha hali reytingda yo&apos;qsiz.</p>
+            <p className="mt-3 px-1 text-sm text-muted">{t("olymp.notRanked")}</p>
           )}
         </div>
       </section>
 
       {/* that section's exams */}
       <section>
-        <SectionHeader icon="ClipboardList" title={`Testlar · ${active?.name ?? "Barchasi"}`} />
+        <SectionHeader icon="ClipboardList" title={t("olymp.testsIn", { name: active ? tx(active.name) : t("olymp.allTab") })} />
         <ExamCardGrid
           exams={exams.data ?? []}
           loading={exams.loading}
-          emptyTitle="Hozircha test yo'q"
-          emptyDescription="Bu bo'limdagi testlar tez orada qo'shiladi."
+          emptyTitle={t("tests.empty")}
+          emptyDescription={t("tests.emptyHint")}
         />
       </section>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { ArrowLeft, ArrowRight, LayoutGrid } from "lucide-react";
 
 /** Previous / question list / next, under the question card. */
@@ -18,6 +19,7 @@ export function BottomBar({
   onNext: () => void;
   nextLabel: string;
 }) {
+  const { t } = useLanguage();
   return (
     <footer className="mt-4 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3">
       <button
@@ -26,12 +28,12 @@ export function BottomBar({
         className="focusable flex h-12 items-center justify-center gap-2 justify-self-start rounded-xl border border-line bg-card px-5 text-base font-semibold text-ink transition hover:bg-card-hover disabled:cursor-not-allowed disabled:opacity-40 xl:h-14 xl:min-w-[180px]"
       >
         <ArrowLeft className="h-5 w-5" aria-hidden />
-        Oldingi
+        {t("ex.prev")}
       </button>
 
       <button
         onClick={onOpenNavigator}
-        aria-label={`Savollar ro'yxati: ${index + 1} / ${total}`}
+        aria-label={t("ex.questionList", { a: index + 1, b: total })}
         className="focusable flex h-12 items-center gap-2 rounded-xl px-3 text-primary hover:bg-card-hover xl:h-14"
       >
         <LayoutGrid className="h-6 w-6" aria-hidden />

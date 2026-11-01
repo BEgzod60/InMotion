@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Clock } from "lucide-react";
@@ -21,6 +22,7 @@ export function CourseCardGrid({
   courses: CourseCard[];
   loading: boolean;
 }) {
+  const { t } = useLanguage();
   if (loading) {
     return (
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -90,10 +92,10 @@ export function CourseCardGrid({
             {course.progress_percent != null && (
               <div className="mt-auto pt-4">
                 <div className="mb-1.5 flex justify-between text-xs text-muted">
-                  <span>Progress</span>
+                  <span>{t("course.progress")}</span>
                   <span className="font-semibold text-primary">{course.progress_percent}%</span>
                 </div>
-                <ProgressBar value={course.progress_percent} label={`${course.title} progress`} />
+                <ProgressBar value={course.progress_percent} label={t("cont.progress", { name: course.title })} />
               </div>
             )}
           </div>
@@ -103,8 +105,8 @@ export function CourseCardGrid({
       {courses.length === 0 && (
         <EmptyState
           icon="GraduationCap"
-          title="Kurslar hali qo'shilmagan"
-          description="Admin panelda kurs yarating va uni nashr qiling."
+          title={t("course.emptyTitle")}
+          description={t("course.emptyHint")}
         />
       )}
     </div>
