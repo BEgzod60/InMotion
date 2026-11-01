@@ -11,7 +11,6 @@ import { useTheme } from "@/lib/hooks/useTheme";
 const NAV = [
   { href: "/", label: "Bosh sahifa" },
   { href: "/app/tests", label: "Imtihonlar", hasMenu: true },
-  { href: "/app/courses", label: "Kurslar" },
   { href: "/about", label: "Biz haqimizda" },
   { href: "/#narxlar", label: "Narxlar" },
   { href: "/#blog", label: "Blog" },

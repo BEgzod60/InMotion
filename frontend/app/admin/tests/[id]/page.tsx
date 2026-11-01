@@ -314,16 +314,8 @@ function MetadataForm({
           ))}
         </select>
       </Field>
-      <Field label="Til">
-        <select value={form.language_id} onChange={(e) => setForm({ ...form, language_id: e.target.value })} className={inputClass}>
-          <option value="">— yo&apos;q —</option>
-          {languages.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name}
-            </option>
-          ))}
-        </select>
-      </Field>
+      {/* "Til" is hidden: only language exams need it. The saved value is still
+          kept in `form.language_id`, so existing tests are not changed on save. */}
       <Field label="Daraja">
         <select value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} className={inputClass}>
           <option value="easy">Oson</option>

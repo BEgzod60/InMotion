@@ -1,9 +1,9 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FilePlus2, Search } from "lucide-react";
+import { FilePlus2, FolderPlus, Plus, Search } from "lucide-react";
 import { AdminPage, Field, inputClass, StatusBadge, tdClass, thClass } from "@/components/admin/AdminPage";
 import { useToast } from "@/components/admin/AdminProviders";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -32,6 +32,8 @@ export default function AdminTestsPage() {
   const [creating, setCreating] = useState(false);
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
+  const [sectionFilter, setSectionFilter] = useState("");
+  const nameInput = useRef<HTMLInputElement>(null);
 
   const rows = useMemo(() => tests.data ?? [], [tests.data]);
   const categoryName = (id: string | null) => (categories.data ?? []).find((c) => c.id === id)?.name ?? "—";
@@ -42,8 +44,21 @@ export default function AdminTestsPage() {
     return result;
   }, [rows]);
 
+  const sections = (categories.data ?? []).filter((c) => !c.parent_id);
+  const testsIn = (id: string) => rows.filter((t) => t.category_id === id).length;
+
+  // "+ Test" on a section card: preselect that section and jump to the form.
+  function startIn(id: string) {
+    setCategoryId(id);
+    nameInput.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    nameInput.current?.focus({ preventScroll: true });
+  }
+
   const visible = rows.filter(
-    (t) => (!status || t.status === status) && t.name.toLowerCase().includes(search.trim().toLowerCase()),
+    (t) =>
+      (!status || t.status === status) &&
+      (!sectionFilter || t.category_id === sectionFilter) &&
+      t.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
 
   async function createTest(e: FormEvent) {
@@ -70,9 +85,59 @@ export default function AdminTestsPage() {
       description="Testlarni yarating, savollar qo'shing va talabalarga nashr qiling."
       error={tests.error}
     >
+      <ol className="mb-6 grid gap-3 text-sm text-muted sm:grid-cols-3" aria-label="Qadamlar">
+        {[
+          "Bo'limni tanlang va test nomini yozing",
+          "Modul va savollarni qo'shing (qo'lda yoki AI import)",
+          "Holatni «Nashr qilingan» ga o'tkazing",
+        ].map((text, i) => (
+          <li key={text} className="card flex items-center gap-3 p-4">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary">
+              {i + 1}
+            </span>
+            {text}
+          </li>
+        ))}
+      </ol>
+
+      <section className="mb-8" aria-label="Bo'limlar">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-ink">Bo&apos;limlar</h2>
+          <Link href="/admin/categories" className="focusable flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+            <FolderPlus className="h-4 w-4" aria-hidden /> Yangi bo&apos;lim qo&apos;shish
+          </Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {sections.map((c) => (
+            <div key={c.id} className="card flex items-center justify-between gap-3 p-4">
+              <button
+                type="button"
+                onClick={() => setSectionFilter(sectionFilter === c.id ? "" : c.id)}
+                aria-pressed={sectionFilter === c.id}
+                className="focusable min-w-0 rounded text-left"
+              >
+                <span className={`block truncate font-semibold ${sectionFilter === c.id ? "text-primary" : "text-ink"}`}>
+                  {c.name}
+                </span>
+                <span className="text-sm text-muted">{testsIn(c.id)} ta test</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => startIn(c.id)}
+                className="btn-ghost focusable h-9 shrink-0 gap-1 px-3 text-sm"
+                aria-label={`${c.name} bo'limiga test qo'shish`}
+              >
+                <Plus className="h-4 w-4" aria-hidden /> Test
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <form onSubmit={createTest} className="card mb-8 grid gap-5 p-6 md:grid-cols-[1fr_260px_auto] md:items-end">
         <Field label="Yangi imtihon nomi">
           <input
+            ref={nameInput}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Masalan: SAT Mock #2"

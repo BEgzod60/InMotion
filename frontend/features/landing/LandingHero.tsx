@@ -32,7 +32,7 @@ const SUBJECTS = [
 
 const HIGHLIGHTS = [
   { icon: ClipboardCheck, title: "Sifatli testlar", body: "Haqiqiy formatda" },
-  { icon: GraduationCap, title: "Professional kurslar", body: "Tajribali ustozlar" },
+  { icon: GraduationCap, title: "Batafsil tahlil", body: "Har bir savol izohi bilan" },
   { icon: TrendingUp, title: "Shaxsiy progress", body: "Natijalaringizni kuzating" },
   { icon: BadgeCheck, title: "Sertifikat", body: "Yutuqlaringizni tasdiqlang" },
 ];

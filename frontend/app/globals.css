@@ -257,3 +257,82 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Native form controls follow the theme: without color-scheme the browser
+   paints dropdown lists and file buttons white, so light text vanishes on
+   them in dark mode. */
+:root, :root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  padding-right: 2.5rem;
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 1rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235E708F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A3B1D2' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+select option {
+  background-color: rgb(var(--card));
+  color: rgb(var(--ink));
+}
+select:disabled { cursor: not-allowed; }
+input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  cursor: pointer;
+  border: 0;
+  border-radius: 0.65rem;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  background: rgb(var(--primary-tint));
+  color: rgb(var(--primary));
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+input[type="file"]::file-selector-button:hover {
+  background: rgb(var(--primary));
+  color: rgb(var(--on-primary));
+  box-shadow: 0 0 16px rgb(var(--primary) / 0.5);
+}
+
+/* Review cards: a neon rim whose colour comes from .acc-*, a slow breathing
+   halo on the front card, twinkling stars and a drifting quote mark. */
+@property --neon-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes neon-spin { to { --neon-angle: 360deg; } }
+@keyframes neon-breathe {
+  0%, 100% { box-shadow: 0 0 14px rgb(var(--accent) / 0.35), 0 14px 40px -16px rgb(var(--accent) / 0.55); }
+  50% { box-shadow: 0 0 30px rgb(var(--accent) / 0.65), 0 18px 48px -14px rgb(var(--accent) / 0.8); }
+}
+@keyframes star-twinkle {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px rgb(251 191 36 / 0.5)); }
+  50% { transform: scale(1.18); filter: drop-shadow(0 0 7px rgb(251 191 36 / 0.95)); }
+}
+@keyframes quote-drift {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-6deg); }
+}
+.neon-review { position: relative; isolation: isolate; }
+.neon-review::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--neon-angle), rgb(var(--accent)), transparent 30%, rgb(var(--accent) / 0.2) 55%, transparent 75%, rgb(var(--accent)));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.neon-review-live { animation: neon-breathe 3.6s ease-in-out infinite; }
+.neon-review-live::before { animation: neon-spin 5s linear infinite; }
+.star-twinkle { animation: star-twinkle 2.4s ease-in-out infinite; }
+.quote-drift { animation: quote-drift 4s ease-in-out infinite; }
+@media (max-width: 1023px) {
+  .neon-review-live, .neon-review-live::before, .star-twinkle, .quote-drift { animation: none !important; }
+}
+
