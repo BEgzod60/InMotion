@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Self-contained server bundle for the Docker image (frontend/Dockerfile).
+  output: "standalone",
   // The courses section was removed; keep old links and bookmarks working.
   async redirects() {
     return [
