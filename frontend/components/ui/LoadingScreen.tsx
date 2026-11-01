@@ -1,3 +1,7 @@
+"use client";
+
+import { useLanguage } from "@/components/providers/LanguageProvider";
+
 /**
  * Branded loading state: the running "U" mascot with a ground shadow, a
  * sweeping progress bar and a pulsing "Yuklanmoqda" label.
@@ -7,7 +11,7 @@
  * mascot via the global prefers-reduced-motion rule.
  */
 export function LoadingScreen({
-  title = "Yuklanmoqda",
+  title,
   detail,
   fullscreen = true,
 }: {
@@ -15,6 +19,8 @@ export function LoadingScreen({
   detail?: string;
   fullscreen?: boolean;
 }) {
+  const { t } = useLanguage();
+  const heading = title ?? t("load.loading");
   return (
     <div
       role="status"
@@ -47,7 +53,7 @@ export function LoadingScreen({
 
       <div>
         <p className="text-lg font-bold text-ink sm:text-xl">
-          {title}
+          {heading}
           <span aria-hidden className="ml-0.5 inline-flex">
             {[0, 1, 2].map((i) => (
               <span key={i} className="animate-dot-blink" style={{ animationDelay: `${i * 0.2}s` }}>

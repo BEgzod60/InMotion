@@ -1,20 +1,23 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Flame } from "lucide-react";
 import { CountUp } from "@/components/ui/CountUp";
 import { levelFor, type WeekDay } from "@/lib/progress";
+import type { MessageKey } from "@/lib/i18n/messages";
 import type { ContinueOut, DashboardStats } from "@/types/catalog";
 
-const GREETINGS = ["Salom!", "Xush kelibsiz!", "Boshladikmi?", "Siz uddalaysiz!"];
+const GREETINGS: MessageKey[] = ["mascot.1", "mascot.2", "mascot.3", "mascot.4"];
 
 /**
  * The "U" mascot hovering at the edge of the hero, "saying" a short line in a
  * speech bubble that changes every few seconds. Decorative only (aria-hidden).
  */
 function GreetingMascot() {
+  const { t } = useLanguage();
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -39,7 +42,7 @@ function GreetingMascot() {
           <div key={index} className="origin-bottom-right animate-bubble-pop" style={{ animationDelay: index === 0 ? "700ms" : "0ms" }}>
             <div className="animate-bubble-bob">
               <div className="animate-neon-gold relative whitespace-nowrap rounded-full border-2 border-[#ffd23f] bg-[#1a1204] px-4 py-1.5 text-sm font-black uppercase tracking-wider text-[#ffd23f] sm:px-7 sm:py-2.5 sm:text-2xl">
-                {GREETINGS[index].split("").map((ch, i) => (
+                {t(GREETINGS[index]).split("").map((ch, i) => (
                   <span
                     key={i}
                     className="inline-block animate-letter-in"
@@ -91,7 +94,8 @@ export function DashboardHero({
   resume: ContinueOut | null;
   week: WeekDay[];
 }) {
-  const firstName = userName?.trim().split(/\s+/)[0] ?? "o'quvchi";
+  const { t } = useLanguage();
+  const firstName = userName?.trim().split(/\s+/)[0] ?? t("hero.fallbackName");
   const unfinished = resume?.exams[0];
   const level = levelFor(stats?.points ?? 0);
 
@@ -119,7 +123,7 @@ export function DashboardHero({
 
       <div className="relative z-10 max-w-3xl px-5 lg:max-w-[660px] pb-6 pt-6 sm:px-10 sm:pt-14 sm:pb-0">
         <h1 className="animate-rise-in text-2xl font-extrabold tracking-tight text-white sm:text-5xl">
-          Salom, {firstName}! 👋
+          {t("hero.hello", { name: firstName })} 👋
         </h1>
 
         <p
@@ -127,12 +131,14 @@ export function DashboardHero({
           style={{ animationDelay: "80ms" }}
         >
           {unfinished ? (
-            <>
-              <strong className="font-bold text-white">{unfinished.test_name}</strong> testida{" "}
-              {unfinished.answered} ta savolga javob berdingiz. Davom eting.
-            </>
+            // The test name is bold; the sentence around it is translated.
+            t("hero.resume", { test: "\u0000", n: unfinished.answered })
+              .split("\u0000")
+              .flatMap((part, i) =>
+                i === 0 ? [part] : [<strong key="t" className="font-bold text-white">{unfinished.test_name}</strong>, part],
+              )
           ) : (
-            "Yangi test boshlang va ballingizni oshiring."
+            t("hero.new")
           )}
         </p>
 
@@ -141,7 +147,7 @@ export function DashboardHero({
           className="btn-gold focusable group mt-4 h-11 w-full animate-rise-in px-6 text-base sm:mt-8 sm:h-14 sm:w-auto sm:px-8 sm:text-lg hover:-translate-y-0.5"
           style={{ animationDelay: "160ms" }}
         >
-          {unfinished ? "Testni davom ettirish" : "Yangi test boshlash"}
+          {unfinished ? t("hero.continue") : t("hero.start")}
           <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
         </Link>
 
@@ -153,7 +159,7 @@ export function DashboardHero({
           <div>
             <p className="flex items-baseline justify-between gap-3 text-white">
               <span className="text-base font-bold sm:text-lg">
-                {level.number}-daraja · {level.name}
+                {t("lvl.label", { n: level.number, name: t(level.name) })}
               </span>
             </p>
             <div className="mt-2 h-2 overflow-hidden sm:mt-3 sm:h-2.5 rounded-full bg-white/20">
@@ -164,16 +170,16 @@ export function DashboardHero({
             </div>
             <p className="mt-1.5 text-xs text-white/80 sm:mt-2 sm:text-sm">
               <CountUp value={level.points} ready={!statsLoading} className="font-bold text-white" />
-              {level.nextAt ? ` / ${level.nextAt} ball` : " ball · eng yuqori daraja!"}
+              {level.nextAt ? t("lvl.pointsOf", { n: level.nextAt }) : t("lvl.max")}
             </p>
           </div>
 
           <div>
             <p className="flex items-center gap-2 text-base font-bold text-white sm:text-lg">
               <Flame className="h-5 w-5 text-gold" aria-hidden />
-              <CountUp value={stats?.streak_days ?? 0} ready={!statsLoading} /> kunlik streak
+              <CountUp value={stats?.streak_days ?? 0} ready={!statsLoading} /> {t("hero.streak")}
             </p>
-            <ul className="mt-2 flex justify-between gap-1 sm:mt-3 sm:justify-start sm:gap-2" aria-label="Oxirgi 7 kun">
+            <ul className="mt-2 flex justify-between gap-1 sm:mt-3 sm:justify-start sm:gap-2" aria-label={t("week.last7")}>
               {week.map((day, i) => (
                 <li key={i} className="flex flex-col items-center gap-1">
                   <span
@@ -182,11 +188,11 @@ export function DashboardHero({
                         ? "bg-gold text-[#2b2200]"
                         : "border border-white/25 text-white/60"
                     } ${day.today ? "ring-2 ring-white/70 ring-offset-2 ring-offset-transparent" : ""}`}
-                    aria-label={`${day.label}: ${day.active ? "mashq qilindi" : "mashq yo'q"}`}
+                    aria-label={`${t(day.label)}: ${day.active ? t("week.done") : t("week.none")}`}
                   >
                     {day.active ? "✓" : ""}
                   </span>
-                  <span className="text-[10px] text-white/70 sm:text-[11px]">{day.label}</span>
+                  <span className="text-[10px] text-white/70 sm:text-[11px]">{t(day.label)}</span>
                 </li>
               ))}
             </ul>

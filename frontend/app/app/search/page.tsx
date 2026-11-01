@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -13,6 +14,7 @@ function SearchResults() {
 
   // The catalog is small enough to filter client-side; a dedicated search
   // endpoint is the next step once the question bank is public.
+  const { t } = useLanguage();
   const exams = useAsync(() => catalogApi.exams({ limit: 100 }), []);
 
   const matchedExams = (exams.data ?? []).filter((exam) =>
@@ -23,17 +25,17 @@ function SearchResults() {
     <div className="flex flex-col gap-8">
       <PageHeader
         icon="Library"
-        title="Qidiruv"
-        description={term ? `"${term}" bo'yicha natijalar` : "Qidiruv so'zini kiriting."}
+        title={t("srch.title")}
+        description={term ? t("srch.resultsFor", { q: term }) : t("srch2.enter")}
       />
 
       <section>
-        <SectionHeader icon="ClipboardList" title={`Imtihonlar (${matchedExams.length})`} />
+        <SectionHeader icon="ClipboardList" title={t("srch.exams", { n: matchedExams.length })} />
         <ExamCardGrid
           exams={matchedExams}
           loading={exams.loading}
-          emptyTitle="Mos test topilmadi"
-          emptyDescription="Boshqa so'z bilan qidirib ko'ring."
+          emptyTitle={t("srch.none")}
+          emptyDescription={t("srch.noneHint")}
         />
       </section>
     </div>

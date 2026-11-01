@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useState } from "react";
 import { Info, X } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
@@ -17,12 +18,13 @@ import { plansApi } from "@/lib/planApi";
  * there is no billing or balance data to read.
  */
 export default function PremiumPage() {
+  const { t } = useLanguage();
   const [notice, setNotice] = useState<string | null>(null);
   const plans = useAsync(() => plansApi.list(), []);
   const list = plans.data ?? [];
 
   const announce = (what: string) =>
-    setNotice(`${what} uchun to'lov tizimi hozircha ulanmagan. Ishga tushganda sizga xabar beramiz.`);
+    setNotice(t("pm.notice", { what }));
 
   return (
     <div className="mx-auto flex max-w-[1320px] flex-col gap-6 sm:gap-10">
@@ -46,7 +48,7 @@ export default function PremiumPage() {
           <button
             type="button"
             onClick={() => setNotice(null)}
-            aria-label="Yopish"
+            aria-label={t("pm.close")}
             className="focusable rounded-lg p-1 text-muted hover:text-ink"
           >
             <X className="h-4 w-4" />
@@ -58,15 +60,15 @@ export default function PremiumPage() {
         <section className="card p-4 sm:p-7">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-ink">Bepul</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("plan.free")}</h1>
               <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">
-                Birinchi testlar bepul, natija birozdan keyin chiqadi.
+                {t("pm.firstFree")}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-xs text-muted">Balans</p>
+              <p className="text-xs text-muted">{t("pm.balance")}</p>
               <p className="text-3xl font-extrabold text-ink">
-                0 <span className="text-sm font-medium text-muted">so&apos;m</span>
+                0 <span className="text-sm font-medium text-muted">{t("pm.currency")}</span>
               </p>
             </div>
           </div>
@@ -75,14 +77,14 @@ export default function PremiumPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <a href="#tariflar" className="btn-primary focusable h-11 text-base sm:h-12">
-              Obuna olish
+              {t("pm.getPlan")}
             </a>
             <button
               type="button"
-              onClick={() => announce("Balansni to'ldirish")}
+              onClick={() => announce(t("pm.topUp"))}
               className="btn-ghost focusable h-11 text-base sm:h-12"
             >
-              Balansni to&apos;ldirish
+              {t("pm.topUp")}
             </button>
           </div>
         </section>
@@ -97,8 +99,8 @@ export default function PremiumPage() {
         ) : list.length === 0 ? (
           <EmptyState
             icon="Crown"
-            title="Tariflar tez orada"
-            description="Obuna tariflari hali e'lon qilinmagan."
+            title={t("pm.soon")}
+            description={t("pm.soonHint")}
           />
         ) : (
           // One plan sits centred at card width; more fan out into columns.
@@ -113,7 +115,7 @@ export default function PremiumPage() {
           >
             {list.map((plan, index) => (
               <Reveal key={plan.id} delay={index * 100}>
-                <PlanCard plan={plan} onSelect={(p: Plan) => announce(`${p.name} obuna`)} />
+                <PlanCard plan={plan} onSelect={(p: Plan) => announce(`${p.name}`)} />
               </Reveal>
             ))}
           </div>

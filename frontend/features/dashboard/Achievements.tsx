@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Check, Lock, Sparkles } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
@@ -47,17 +48,14 @@ function ProgressRing({ earned, total }: { earned: number; total: number }) {
   );
 }
 
-function headline(earned: number, total: number): { title: string; text: string } {
-  if (earned === 0) {
-    return { title: "Yutuqlar sizni kutmoqda!", text: "Birinchi testni yakunlang va birinchi nishonni oching." };
-  }
-  if (earned === total) {
-    return { title: "Siz hammasini ochdingiz! 🏆", text: "Haqiqiy chempionsiz — shunday davom eting!" };
-  }
-  return {
-    title: `Ajoyib, ${earned} ta yutuq ochdingiz! 🎉`,
-    text: `Yana ${total - earned} ta nishon qoldi — oldinga!`,
-  };
+function headline(
+  earned: number,
+  total: number,
+  t: ReturnType<typeof useLanguage>["t"],
+): { title: string; text: string } {
+  if (earned === 0) return { title: t("ach.wait.t"), text: t("ach.wait.b") };
+  if (earned === total) return { title: t("ach.all.t"), text: t("ach.all.b") };
+  return { title: t("ach.some.t", { n: earned }), text: t("ach.some.b", { n: total - earned }) };
 }
 
 /**
@@ -66,13 +64,14 @@ function headline(earned: number, total: number): { title: string; text: string 
  * Used on both the dashboard and the profile.
  */
 export function Achievements({ stats, loading }: { stats: DashboardStats | null; loading: boolean }) {
+  const { t } = useLanguage();
   if (loading) {
     return <Skeleton className="h-[340px] w-full rounded-3xl" />;
   }
 
   const items = achievementsFor(stats);
   const earned = items.filter((a) => a.value >= a.goal).length;
-  const { title, text } = headline(earned, items.length);
+  const { title, text } = headline(earned, items.length, t);
 
   return (
     <div className="relative isolate overflow-hidden rounded-3xl border border-[#ffd23f]/30 bg-gradient-to-br from-[#12245a] via-[#0b1736] to-[#2a1c05] p-4 sm:p-7">
@@ -122,13 +121,13 @@ export function Achievements({ stats, loading }: { stats: DashboardStats | null;
                 </span>
 
                 <div className="min-w-0">
-                  <p className={`text-sm font-bold sm:text-lg ${done ? "text-white" : "text-white/60"}`}>{item.title}</p>
-                  <p className="mt-0.5 text-xs text-white/60 sm:text-sm">{item.hint}</p>
+                  <p className={`text-sm font-bold sm:text-lg ${done ? "text-white" : "text-white/60"}`}>{t(item.title)}</p>
+                  <p className="mt-0.5 text-xs text-white/60 sm:text-sm">{t(item.hint)}</p>
                 </div>
 
                 {done ? (
                   <span className="mt-auto rounded-full bg-[#ffd23f]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#ffd23f] sm:text-xs">
-                    Ochildi ✓
+                    {t("ach.unlocked")}
                   </span>
                 ) : (
                   <div className="mt-auto flex w-full items-center gap-2">

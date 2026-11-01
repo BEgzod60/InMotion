@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Trophy } from "lucide-react";
@@ -13,6 +14,7 @@ import type { Category } from "@/types/catalog";
  * the banner.
  */
 export function OlympiadBanner({ category }: { category: Category }) {
+  const { t, tx } = useLanguage();
   const gold = category.accent ?? "#F5B731";
 
   return (
@@ -39,19 +41,19 @@ export function OlympiadBanner({ category }: { category: Category }) {
         <div className="relative px-5 py-6 pr-28 sm:px-10 sm:py-9 sm:pr-48 lg:pr-64">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-white/90">
             <Trophy className="h-3.5 w-3.5" style={{ color: gold }} aria-hidden />
-            Olimpiada
+            {t("olymp.badge")}
           </span>
           <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-            {category.name}
+            {tx(category.name)}
           </h3>
           <p className="mt-2 flex items-center gap-2 text-sm font-semibold sm:text-lg" style={{ color: gold }}>
-            {category.description ?? "Fan olimpiadalariga tayyorgarlik"}
+            {tx(category.description) || t("olymp.fallback")}
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold text-white/85 sm:mt-5 sm:text-sm">
-            <span className="rounded-lg bg-white/10 px-3 py-1.5">{category.exam_count ?? 0} ta test</span>
+            <span className="rounded-lg bg-white/10 px-3 py-1.5">{t("olymp.tests", { n: category.exam_count ?? 0 })}</span>
             <span className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-bold text-[#2a1c05]" style={{ backgroundColor: gold }}>
-              Ko&apos;rish
+              {t("olymp.view")}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </span>
           </div>

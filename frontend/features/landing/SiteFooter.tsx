@@ -3,21 +3,23 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Mail, Phone, Send } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 
-const COLUMNS = [
+const COLUMNS: { heading: MessageKey; links: { href: string; label: MessageKey }[] }[] = [
   {
-    heading: "Platforma",
+    heading: "footer.platform",
     links: [
-      { href: "/", label: "Bosh sahifa" },
-      { href: "/app/tests", label: "Imtihonlar" },
+      { href: "/", label: "nav.home" },
+      { href: "/app/tests", label: "nav.exams" },
     ],
   },
   {
-    heading: "Kompaniya",
+    heading: "footer.company",
     links: [
-      { href: "/app/about", label: "Biz haqimizda" },
-      { href: "/#narxlar", label: "Narxlar" },
-      { href: "/#blog", label: "Blog" },
+      { href: "/app/about", label: "nav.about" },
+      { href: "/#narxlar", label: "nav.pricing" },
+      { href: "/#blog", label: "nav.blog" },
     ],
   },
 ];
@@ -34,6 +36,7 @@ const CONTACTS = [
  * and a single hairline to separate the legal strip.
  */
 export function SiteFooter({ onSignIn }: { onSignIn?: () => void }) {
+  const { t } = useLanguage();
   return (
     <footer className="mt-auto bg-[#07070B] text-white">
       <div className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6">
@@ -57,8 +60,7 @@ export function SiteFooter({ onSignIn }: { onSignIn?: () => void }) {
             </Link>
 
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/55">
-              SAT, IELTS, Milliy sertifikat va boshqa imtihonlarga bitta
-              platformada tayyorlaning.
+              {t("footer.tagline")}
             </p>
 
             {/* Signed-in pages pass no handler, so there is nothing to sign in to. */}
@@ -68,24 +70,24 @@ export function SiteFooter({ onSignIn }: { onSignIn?: () => void }) {
                 onClick={onSignIn}
                 className="focusable mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-[#07070B] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/90"
               >
-                Kirish
+                {t("auth.signIn")}
               </button>
             )}
           </div>
 
           {COLUMNS.map((column) => (
-            <nav key={column.heading} aria-label={column.heading}>
+            <nav key={column.heading} aria-label={t(column.heading)}>
               <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
-                {column.heading}
+                {t(column.heading)}
               </h2>
               <ul className="mt-4 space-y-3">
                 {column.links.map((link) => (
-                  <li key={link.label}>
+                  <li key={link.href}>
                     <Link
                       href={link.href}
                       className="focusable text-sm text-white/55 transition-colors hover:text-white"
                     >
-                      {link.label}
+                      {t(link.label)}
                     </Link>
                   </li>
                 ))}
@@ -95,7 +97,7 @@ export function SiteFooter({ onSignIn }: { onSignIn?: () => void }) {
 
           <div>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
-              Bog&apos;lanish
+              {t("footer.contact")}
             </h2>
             <ul className="mt-4 space-y-3">
               {CONTACTS.map(({ icon: IconComponent, label, href }) => (
@@ -120,7 +122,7 @@ export function SiteFooter({ onSignIn }: { onSignIn?: () => void }) {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-[1320px] flex-col gap-3 px-4 py-6 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} UPscore. Barcha huquqlar himoyalangan.</p>
+          <p>© {new Date().getFullYear()} UPscore. {t("footer.rights")}</p>
           <p className="max-w-xl sm:text-right">
             SAT is a registered trademark of College Board, which is not affiliated
             with, and does not endorse, this platform.

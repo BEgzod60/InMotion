@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { QuestionOut } from "@/lib/studentApi";
 import { LocalAnswer } from "@/lib/useExam";
 
@@ -23,14 +24,15 @@ export function QuestionNavigator({
   onClose: () => void;
   onReview?: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center md:items-center">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
       <div className="relative w-full max-w-lg rounded-t-2xl border border-line bg-surface p-4 text-ink shadow-xl md:rounded-2xl">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-medium">Savollar</h2>
+          <h2 className="font-medium">{t("ex.questions")}</h2>
           <button onClick={onClose} className="focusable rounded-lg px-2 py-1 text-sm text-muted hover:bg-card-hover">
-            Yopish
+            {t("ex.close")}
           </button>
         </div>
 

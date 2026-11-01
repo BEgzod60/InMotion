@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -12,12 +14,12 @@ import {
   type AuthProviders,
 } from "@/lib/authClient";
 
-const ERROR_MESSAGES: Record<string, string> = {
-  google_not_configured: "Google kirish hali sozlanmagan. Administrator bilan bog'laning.",
-  google_denied: "Google orqali kirish bekor qilindi.",
-  google_failed: "Google orqali kirishda xatolik yuz berdi. Qayta urinib ko'ring.",
-  invalid_state: "Kirish so'rovi eskirgan. Qayta urinib ko'ring.",
-  telegram_failed: "Telegram ma'lumotlari tasdiqlanmadi. Qayta urinib ko'ring.",
+const ERROR_KEYS: Record<string, MessageKey> = {
+  google_not_configured: "auth.err.googleNotConfigured",
+  google_denied: "auth.err.googleDenied",
+  google_failed: "auth.err.googleFailed",
+  invalid_state: "auth.err.invalidState",
+  telegram_failed: "auth.err.telegramFailed",
 };
 
 const POLL_INTERVAL_MS = 2000;
@@ -45,6 +47,7 @@ export function AuthModal({
   next?: string;
   initialError?: string | null;
 }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const [available, setAvailable] = useState<AuthProviders | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -57,8 +60,8 @@ export function AuthModal({
   const [mounted, setMounted] = useState(open);
 
   useEffect(() => {
-    if (initialError) setError(ERROR_MESSAGES[initialError] ?? "Kirishda xatolik yuz berdi.");
-  }, [initialError]);
+    if (initialError) setError(t(ERROR_KEYS[initialError] ?? "auth.err.generic"));
+  }, [initialError, t]);
 
   useEffect(() => {
     if (!open) return;
@@ -136,7 +139,7 @@ export function AuthModal({
           window.clearInterval(timer);
           setTelegram({
             phase: "error",
-            message: "Kirish so'rovi muddati tugadi. Qayta urinib ko'ring.",
+            message: t("auth.err.expired"),
           });
           return;
         }
@@ -150,7 +153,7 @@ export function AuthModal({
             window.clearInterval(timer);
             setTelegram({
               phase: "error",
-              message: "Kirish so'rovi muddati tugadi. Qayta urinib ko'ring.",
+              message: t("auth.err.expired"),
             });
           }
         } catch {
@@ -161,10 +164,10 @@ export function AuthModal({
     } catch {
       setTelegram({
         phase: "error",
-        message: "Telegram kirishni boshlab bo'lmadi. Bot sozlanganini tekshiring.",
+        message: t("auth.err.telegramStart"),
       });
     }
-  }, [next, router]);
+  }, [next, router, t]);
 
   // --- Telegram: Login Widget (only when a domain is registered) ---
 
@@ -233,7 +236,7 @@ export function AuthModal({
           ref={closeRef}
           type="button"
           onClick={onClose}
-          aria-label="Yopish"
+          aria-label={t("auth.close")}
           className="focusable absolute right-4 top-4 rounded-xl p-2 text-muted transition-colors hover:bg-card-hover hover:text-ink"
         >
           <X className="h-5 w-5" />
@@ -249,11 +252,10 @@ export function AuthModal({
         />
 
         <h2 id="auth-modal-title" className="mt-4 text-center text-2xl font-bold tracking-tight text-ink">
-          UPscore&apos;ga xush kelibsiz!
+          {t("auth.welcome")}
         </h2>
         <p className="mt-2 text-center text-sm leading-relaxed text-muted">
-          Google yoki Telegram orqali davom eting. Birinchi kirishda hisobingiz
-          avtomatik yaratiladi — alohida ro&apos;yxatdan o&apos;tish shart emas.
+          {t("auth.intro")}
         </p>
 
         {error && (
@@ -273,7 +275,7 @@ export function AuthModal({
             className="focusable flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-line bg-card text-sm font-semibold text-ink transition-colors hover:bg-card-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             <GoogleMark />
-            Google orqali davom etish
+            {t("auth.google")}
           </button>
 
           {useWidget ? (
@@ -282,11 +284,12 @@ export function AuthModal({
             <div className="rounded-xl border border-[#229ED9]/30 bg-[#229ED9]/5 p-4 text-center">
               <Loader2 className="mx-auto h-5 w-5 animate-spin text-[#229ED9]" aria-hidden />
               <p className="mt-2 text-sm font-semibold text-ink">
-                Telegram&apos;da tasdiqlang
+                {t("auth.tgConfirm")}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted">
-                Ochilgan chatda <strong>Start</strong> tugmasini bosing — bu sahifa
-                avtomatik davom etadi.
+                {t("auth.tgPress", { start: "\u0000" })
+                  .split("\u0000")
+                  .flatMap((part, i) => (i === 0 ? [part] : [<strong key="s">Start</strong>, part]))}
               </p>
               <a
                 href={telegram.link}
@@ -294,7 +297,7 @@ export function AuthModal({
                 rel="noreferrer"
                 className="focusable mt-3 inline-flex items-center gap-1.5 rounded-lg text-xs font-semibold text-[#229ED9] hover:underline"
               >
-                Telegram ochilmadimi? Shu yerni bosing
+                {t("auth.tgNotOpened")}
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
@@ -313,7 +316,7 @@ export function AuthModal({
                 ) : (
                   <TelegramMark />
                 )}
-                Telegram orqali davom etish
+                {t("auth.telegram")}
               </button>
               {telegram.phase === "error" && (
                 <p role="alert" className="text-sm text-rose-700">
@@ -326,15 +329,12 @@ export function AuthModal({
 
         {available !== null && !available.google && !available.telegram && (
           <p className="mt-4 text-xs leading-relaxed text-muted">
-            Hech bir kirish usuli sozlanmagan. Backend <code>.env</code> faylida
-            <code> GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code> yoki
-            <code> TELEGRAM_BOT_TOKEN</code> va <code>TELEGRAM_BOT_USERNAME</code> ni
-            to&apos;ldiring.
+{t("auth.none")}
           </p>
         )}
 
         <p className="mt-6 text-center text-xs leading-relaxed text-muted">
-          Davom etish orqali siz foydalanish shartlariga rozilik bildirasiz.
+          {t("auth.terms")}
         </p>
       </div>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, Lock, Play } from "lucide-react";
@@ -11,16 +12,16 @@ import type { ExamCard } from "@/types/catalog";
 
 /**
  * Tests as one collapsible card of numbered rows: "1.1 [play] Name · 45 daqiqa
- * · 30 savol [Boshlash]". The first test is always a free sample; the
- * rest follow the free/paid switch the admin sets on each test. A paid test
- * shows a lock and a "Pro baza" button that leads to /app/premium.
+ * · 30 savol [Boshlash]". Every test follows the free/paid switch the admin
+ * sets on it. A paid test
+ * shows a lock and a "Obuna" button that leads to /app/premium.
  */
 export function ExamList({
   exams,
   loading,
   title,
-  emptyTitle = "Hozircha test yo'q",
-  emptyDescription = "Bu bo'limdagi testlar tez orada qo'shiladi.",
+  emptyTitle,
+  emptyDescription,
 }: {
   exams: ExamCard[];
   loading: boolean;
@@ -30,13 +31,20 @@ export function ExamList({
   emptyDescription?: string;
 }) {
   const user = useCurrentUser();
+  const { t } = useLanguage();
   const { start, starting, error } = useStartExam();
   const [open, setOpen] = useState(true);
 
   if (loading) return <Skeleton className="h-[360px] w-full rounded-3xl" />;
 
   if (exams.length === 0) {
-    return <EmptyState icon="ClipboardList" title={emptyTitle} description={emptyDescription} />;
+    return (
+      <EmptyState
+        icon="ClipboardList"
+        title={emptyTitle ?? t("tests.empty")}
+        description={emptyDescription ?? t("tests.emptyHint")}
+      />
+    );
   }
 
   return (
@@ -60,8 +68,8 @@ export function ExamList({
       {open && (
         <ul>
           {exams.map((exam, index) => {
-            // The first test of every list is a free sample.
-            const unlocked = index === 0 || canStartExam(exam, user);
+            // The admin's free/paid switch decides, first test included.
+            const unlocked = canStartExam(exam, user);
             return (
               <li key={exam.id} className="flex items-center gap-3 border-t border-line px-5 py-3.5 sm:gap-4 sm:px-6">
                 <span className="w-8 shrink-0 text-xs text-muted">1.{index + 1}</span>
@@ -71,8 +79,8 @@ export function ExamList({
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-sm font-bold text-ink sm:text-base">{exam.name}</h3>
                   <p className="mt-0.5 flex gap-4 text-xs text-muted sm:text-sm">
-                    <span>{exam.duration_minutes} daqiqa</span>
-                    <span>{exam.question_count} savol</span>
+                    <span>{t("tests.minutes", { n: exam.duration_minutes })}</span>
+                    <span>{t("tests.questions", { n: exam.question_count })}</span>
                   </p>
                 </div>
                 {unlocked ? (
@@ -83,15 +91,15 @@ export function ExamList({
                     className="btn-primary focusable h-10 shrink-0 gap-1.5 px-4 text-sm"
                   >
                     <Play className="h-4 w-4" aria-hidden />
-                    {starting === exam.id ? "Boshlanmoqda..." : "Boshlash"}
+                    {starting === exam.id ? t("tests.starting") : t("tests.start")}
                   </button>
                 ) : (
                   <Link
                     href="/app/premium"
-                    className="focusable inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line px-4 text-sm font-semibold text-ink transition hover:border-primary hover:text-primary"
+                    className="btn-gold focusable h-10 shrink-0 gap-1.5 px-4 text-sm"
                   >
                     <Lock className="h-4 w-4" aria-hidden />
-                    Pro baza
+                    {t("tests.subscribe")}
                   </Link>
                 )}
               </li>

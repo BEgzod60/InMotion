@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Image from "next/image";
 import Link from "next/link";
 import { Award, Crown, Flame, LineChart, Settings } from "lucide-react";
@@ -25,7 +26,8 @@ export function ProfileHero({
   stats: DashboardStats | null;
   statsLoading: boolean;
 }) {
-  const name = user?.name?.trim() || "Foydalanuvchi";
+  const { t } = useLanguage();
+  const name = user?.name?.trim() || t("user.default");
 
   return (
     <section className="relative isolate overflow-hidden rounded-3xl bg-navy">
@@ -67,11 +69,11 @@ export function ProfileHero({
                 className="btn focusable h-11 border border-white/30 bg-white/10 px-5 text-white backdrop-blur hover:bg-white/20"
               >
                 <Settings className="h-4 w-4" />
-                Sozlamalar
+                {t("user.settings")}
               </Link>
               <Link href="/app/results" className="btn-gold focusable h-11 px-5">
                 <LineChart className="h-4 w-4" />
-                Natijalarim
+                {t("prof.myResults")}
               </Link>
             </div>
           </div>
@@ -89,7 +91,7 @@ export function ProfileHero({
               <span className="block text-xl font-bold leading-tight text-white sm:text-2xl">
                 <CountUp value={stats?.points ?? user?.points ?? 0} ready={!statsLoading} />
               </span>
-              <span className="block text-xs text-white/70">to&apos;plangan ball</span>
+              <span className="block text-xs text-white/70">{t("prof.points")}</span>
             </span>
           </div>
           <div className="flex items-center gap-3">
@@ -100,7 +102,7 @@ export function ProfileHero({
               <span className="block text-xl font-bold leading-tight text-white sm:text-2xl">
                 <CountUp value={stats?.streak_days ?? 0} ready={!statsLoading} />
               </span>
-              <span className="block text-xs text-white/70">kunlik streak</span>
+              <span className="block text-xs text-white/70">{t("hero.streak")}</span>
             </span>
           </div>
         </div>
@@ -108,11 +110,11 @@ export function ProfileHero({
         <div className="grid grid-cols-2 gap-2 sm:hidden">
           <Link href="/app/settings" className="btn focusable h-10 border border-white/30 bg-white/10 text-white">
             <Settings className="h-4 w-4" />
-            Sozlamalar
+            {t("user.settings")}
           </Link>
           <Link href="/app/results" className="btn-gold focusable h-10">
             <LineChart className="h-4 w-4" />
-            Natijalarim
+            {t("prof.myResults")}
           </Link>
         </div>
       </div>

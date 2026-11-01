@@ -4,21 +4,25 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, Menu, Moon, Search, Sun } from "lucide-react";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { MobileDrawer } from "@/components/ui/MobileDrawer";
 import { useTheme } from "@/lib/hooks/useTheme";
 
-const NAV = [
-  { href: "/", label: "Bosh sahifa" },
-  { href: "/app/tests", label: "Imtihonlar", hasMenu: true },
-  { href: "/app/about", label: "Biz haqimizda" },
-  { href: "/#narxlar", label: "Narxlar" },
-  { href: "/#faq", label: "Savol-javob" },
-  { href: "/#blog", label: "Blog" },
+const NAV: { href: string; label: MessageKey; hasMenu?: boolean }[] = [
+  { href: "/", label: "nav.home" },
+  { href: "/app/tests", label: "nav.exams", hasMenu: true },
+  { href: "/app/about", label: "nav.about" },
+  { href: "/#narxlar", label: "nav.pricing" },
+  { href: "/#faq", label: "nav.faq" },
+  { href: "/#blog", label: "nav.blog" },
 ];
 
 export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, toggleTheme] = useTheme();
+  const { t } = useLanguage();
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-xl">
@@ -39,7 +43,7 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
           </Link>
         </div>
 
-        <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label="Asosiy menyu">
+        <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label={t("nav.mainMenu")}>
           {NAV.map((item) => (
             <Link
               key={item.label}
@@ -55,7 +59,7 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
                     : "text-muted after:scale-x-0 hover:text-ink hover:after:scale-x-100"
                 }`}
             >
-              {item.label}
+              {t(item.label)}
               {item.hasMenu && <ChevronDown className="h-3.5 w-3.5" aria-hidden />}
             </Link>
           ))}
@@ -64,7 +68,7 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
         <div className="flex flex-1 items-center justify-end gap-2">
           <Link
             href="/search"
-            aria-label="Qidirish"
+            aria-label={t("search.label")}
             className="focusable hidden rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink sm:block"
           >
             <Search className="h-[18px] w-[18px]" />
@@ -73,25 +77,23 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Yorug' rejimga o'tish" : "Qorong'i rejimga o'tish"}
+            aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
             className="focusable rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink"
           >
             {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
           </button>
 
-          <span className="hidden items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-sm font-medium text-ink sm:flex">
-            <span aria-hidden>🇺🇿</span> UZ
-          </span>
+          <LanguageSwitcher />
 
           <button type="button" onClick={onSignIn} className="btn-primary focusable h-10 px-4">
-            Kirish
+            {t("auth.signIn")}
           </button>
 
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-expanded={mobileOpen}
-            aria-label="Menyu"
+            aria-label={t("nav.menu")}
             className="focusable rounded-xl p-2.5 text-muted hover:bg-card-hover hover:text-ink lg:hidden"
           >
             <Menu className="h-5 w-5" />
@@ -112,11 +114,11 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
             }}
             className="btn-primary focusable h-12 w-full"
           >
-            Kirish
+            {t("auth.signIn")}
           </button>
         }
       >
-        <nav aria-label="Mobil menyu">
+        <nav aria-label={t("nav.menu")}>
           <ul className="flex flex-col gap-1">
             {NAV.map((item, i) => (
               <li key={item.label} className="animate-fade-up" style={{ animationDelay: `${80 + i * 35}ms` }}>
@@ -127,7 +129,7 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
                     item.href === "/" ? "bg-primary-tint text-primary" : "text-ink hover:bg-card-hover"
                   }`}
                 >
-                  {item.label}
+                  {t(item.label)}
                 </Link>
               </li>
             ))}

@@ -16,6 +16,8 @@ import {
   Sun,
   User,
 } from "lucide-react";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { MobileDrawer } from "@/components/ui/MobileDrawer";
@@ -89,6 +91,7 @@ function Dropdown({
   hasMenu?: boolean;
   children: (close: () => void) => React.ReactNode;
 }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const close = () => setOpen(false);
@@ -143,7 +146,7 @@ function Dropdown({
         {hasMenu && (
         <button
           type="button"
-          aria-label={`${label} menyusini ${open ? "yopish" : "ochish"}`}
+          aria-label={t(open ? "nav.closeMenu" : "nav.openMenu", { label })}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
           className="focusable -mr-1 rounded-md p-0.5"
@@ -174,6 +177,7 @@ function MenuLink({
   depth?: number;
 }) {
   const pathname = usePathname();
+  const { tx } = useLanguage();
   const href = hrefFor(item);
   return (
     <Link
@@ -186,7 +190,7 @@ function MenuLink({
       style={depth ? { paddingLeft: `${16 + depth * 18}px` } : undefined}
     >
       <Icon name={item.icon} className="h-5 w-5 shrink-0 text-muted" />
-      <span className="truncate">{item.label}</span>
+      <span className="truncate">{tx(item.label)}</span>
       {item.badge && (
         <span className="ml-auto shrink-0 rounded-md bg-card-hover px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
           {item.badge}
@@ -219,6 +223,7 @@ function MenuTree({ items, onNavigate }: { items: NavItem[]; onNavigate: () => v
  */
 function MobileMenu({ items, onNavigate }: { items: NavItem[]; onNavigate: () => void }) {
   const pathname = usePathname();
+  const { tx } = useLanguage();
   const [openKey, setOpenKey] = useState<string | null>(null);
 
   return (
@@ -239,7 +244,7 @@ function MobileMenu({ items, onNavigate }: { items: NavItem[]; onNavigate: () =>
                     className="focusable flex w-full items-center gap-3.5 rounded-xl px-4 py-3 text-left text-base text-ink transition-colors hover:bg-card-hover"
                   >
                     <Icon name={item.icon} className="h-5 w-5 shrink-0 text-muted" />
-                    <span className="truncate">{item.label}</span>
+                    <span className="truncate">{tx(item.label)}</span>
                   </button>
                 ) : (
                   <MenuLink item={item} onNavigate={onNavigate} />
@@ -248,7 +253,7 @@ function MobileMenu({ items, onNavigate }: { items: NavItem[]; onNavigate: () =>
               {expandable && (
                 <button
                   type="button"
-                  aria-label={`${item.label} bo'limlari`}
+                  aria-label={tx(item.label)}
                   aria-expanded={open}
                   onClick={() => setOpenKey(open ? null : item.key)}
                   className="focusable mr-1 shrink-0 rounded-xl p-3 text-muted hover:bg-card-hover"
@@ -283,6 +288,7 @@ export function AppHeader({
   const router = useRouter();
   const pathname = usePathname();
   const [theme, toggleTheme] = useTheme();
+  const { t, tx } = useLanguage();
   const inMiniApp = useIsMiniApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -342,7 +348,7 @@ export function AppHeader({
 
         <nav
           className="hidden shrink-0 items-center justify-center gap-1 lg:flex xl:gap-3"
-          aria-label="Asosiy menyu"
+          aria-label={t("nav.mainMenu")}
         >
           {loading ? (
             <div className="flex gap-2">
@@ -359,7 +365,7 @@ export function AppHeader({
                   return (
                     <Dropdown
                       key={category.key}
-                      label={category.label}
+                      label={tx(category.label)}
                       href={category.children.length > 0 ? undefined : href}
                       active={isActive(pathname, href)}
                       hasMenu={category.children.length > 0}
@@ -380,7 +386,7 @@ export function AppHeader({
                   return (
                     <Dropdown
                       key={category.key}
-                      label={category.label}
+                      label={tx(category.label)}
                       href={category.children.length > 0 ? undefined : href}
                       active={isActive(pathname, href)}
                       accent={category.accent}
@@ -402,8 +408,8 @@ export function AppHeader({
               ref={searchRef}
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
-              placeholder="Qidirish…"
-              aria-label="Qidiruv"
+              placeholder={t("search.placeholder")}
+              aria-label={t("search.label")}
               className="focusable h-10 w-44 rounded-xl border border-line bg-card pl-9 pr-16 text-sm text-ink transition-all duration-200 placeholder:text-muted focus:w-64"
             />
             <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-line px-1.5 py-0.5 text-[10px] text-muted">
@@ -412,7 +418,7 @@ export function AppHeader({
           </form>
           <Link
             href="/app/search"
-            aria-label="Qidirish"
+            aria-label={t("search.label")}
             className="focusable hidden rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink sm:block xl:hidden"
           >
             <Search className="h-[18px] w-[18px]" />
@@ -420,13 +426,15 @@ export function AppHeader({
 
           <Link href="/app/premium" className="btn-gold hidden h-10 shrink-0 xl:inline-flex">
             <Crown className="h-4 w-4" />
-            Premium
+            {t("premium")}
           </Link>
+
+          <LanguageSwitcher />
 
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Yorug' rejimga o'tish" : "Qorong'i rejimga o'tish"}
+            aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
             className="focusable rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink"
           >
             {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
@@ -446,7 +454,7 @@ export function AppHeader({
               onClick={() => setUserMenuOpen((v) => !v)}
               aria-haspopup="menu"
               aria-expanded={userMenuOpen}
-              aria-label={user?.name ? `Profil: ${user.name}` : "Profil"}
+              aria-label={user?.name ? `${t("user.profile")}: ${user.name}` : t("user.profile")}
               className="focusable flex items-center rounded-full ring-2 ring-line transition hover:ring-primary"
             >
               <Avatar
@@ -463,19 +471,19 @@ export function AppHeader({
                 className="absolute right-0 top-full mt-2 w-56 animate-fade-up overflow-hidden rounded-2xl border border-line bg-card shadow-lift"
               >
                 <div className="border-b border-line px-4 py-3">
-                  <p className="truncate text-sm font-semibold text-ink">{user?.name ?? "Foydalanuvchi"}</p>
+                  <p className="truncate text-sm font-semibold text-ink">{user?.name ?? t("user.default")}</p>
                   <p className="mt-0.5 flex items-center gap-2 text-xs text-muted">
-                    {user?.points ?? 0} ball
+                    {t("user.points", { n: user?.points ?? 0 })}
                     <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${subscriptionOf(user).badge}`}>
-                      {subscriptionOf(user).label}
+                      {t(`plan.${subscriptionOf(user).key}`)}
                     </span>
                   </p>
                 </div>
                 {[
-                  { href: "/app/profile", icon: User, label: "Profil" },
-                  { href: "/app/settings", icon: Settings, label: "Sozlamalar" },
+                  { href: "/app/profile", icon: User, label: t("user.profile") },
+                  { href: "/app/settings", icon: Settings, label: t("user.settings") },
                   ...(user?.role === "admin" || user?.role === "content_editor"
-                    ? [{ href: "/admin", icon: Crown, label: "Admin panel" }]
+                    ? [{ href: "/admin", icon: Crown, label: t("user.admin") }]
                     : []),
                 ].map(({ href, icon: IconComponent, label }) => (
                   <Link
@@ -533,7 +541,7 @@ export function AppHeader({
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
               placeholder="Testlarni qidiring…"
-              aria-label="Qidiruv"
+              aria-label={t("search.label")}
               className="focusable h-11 w-full rounded-xl border border-line bg-card pl-9 pr-3 text-sm text-ink placeholder:text-muted"
             />
           </form>

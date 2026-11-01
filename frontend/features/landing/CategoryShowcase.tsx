@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
@@ -24,21 +25,22 @@ export function CategoryShowcase({
   categories: Category[];
   loading: boolean;
 }) {
+  const { t, tx } = useLanguage();
   return (
     <section className="relative z-10 mx-auto -mt-10 max-w-[1320px] px-4 sm:px-6 lg:-mt-16">
       <Reveal className="rounded-3xl border border-line bg-card p-6 shadow-[0_18px_60px_-30px_rgba(3,27,83,0.45)] sm:p-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold text-primary">Imtihon yo&apos;nalishlari</p>
+            <p className="text-sm font-semibold text-primary">{t("land.showcase.kicker")}</p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-[1.75rem]">
-              O&apos;z maqsadingizga mos yo&apos;nalishni tanlang
+              {t("land.showcase.title")}
             </h2>
           </div>
           <Link
             href="/app/tests"
             className="focusable flex items-center gap-1.5 rounded-lg px-1 text-sm font-semibold text-primary hover:text-primary-soft"
           >
-            Barchasini ko&apos;rish
+            {t("dash.viewAll")}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -68,12 +70,12 @@ export function CategoryShowcase({
                     <Icon name={category.icon} className="h-5 w-5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="hw-title block truncate font-semibold text-ink">{category.name}</span>
+                    <span className="hw-title block truncate font-semibold text-ink">{tx(category.name)}</span>
                     <span className="hw-sub line-clamp-2 break-words text-xs text-muted">
-                      {category.description ?? "Imtihonlar"}
+                      {tx(category.description) || t("nav.exams")}
                     </span>
                     <span className="hw-sub mt-0.5 block text-xs font-medium text-muted">
-                      {category.exam_count ?? 0} test
+                      {category.exam_count ?? 0} {t("common.test")}
                     </span>
                   </span>
                   <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform xl:hidden group-hover:translate-x-0.5 group-hover:text-primary" />
@@ -83,7 +85,7 @@ export function CategoryShowcase({
 
           {!loading && categories.length === 0 && (
             <p className="col-span-full rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">
-              Kategoriyalar hali qo&apos;shilmagan.
+              {t("land.showcase.empty")}
             </p>
           )}
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Achievements } from "@/features/dashboard/Achievements";
 import { ContinueLearning } from "@/features/dashboard/ContinueLearning";
 import { DashboardHero } from "@/features/dashboard/DashboardHero";
@@ -22,6 +23,7 @@ import { api, type AttemptListItem } from "@/lib/studentApi";
  */
 export default function DashboardPage() {
   const user = useCurrentUser();
+  const { t } = useLanguage();
 
   const stats = useAsync(() => meApi.stats(), []);
   const continuing = useAsync(() => meApi.continueLearning(), []);
@@ -41,7 +43,7 @@ export default function DashboardPage() {
 
       {/* Pulled up so the card overlaps the bottom of the hero image. */}
       <section className="relative z-10 -mt-14 rounded-3xl border border-line bg-bg p-4 shadow-lift sm:-mt-24 sm:p-6 lg:-mt-40">
-        <SectionHeader icon="Library" title="Imtihon yo'nalishlari" />
+        <SectionHeader icon="Library" title={t("dash.directions")} />
         <CategoryGrid
           categories={(categories.data ?? []).filter((c) => !c.accent)}
           loading={categories.loading}
@@ -59,7 +61,7 @@ export default function DashboardPage() {
       {/* Scores on the left, unfinished tests on the right: no empty half. */}
       <div className="grid gap-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch lg:gap-8">
         <div className="flex flex-col">
-          <SectionHeader icon="BarChart3" title="Natijalaringiz" />
+          <SectionHeader icon="BarChart3" title={t("dash.results")} />
           <div className="flex-1">
             <DashboardStatsStrip stats={stats.data} loading={stats.loading} compact stacked />
           </div>
@@ -68,12 +70,12 @@ export default function DashboardPage() {
       </div>
 
       <section>
-        <SectionHeader icon="Trophy" title="Yutuqlaringiz" />
+        <SectionHeader icon="Trophy" title={t("dash.achievements")} />
         <Achievements stats={stats.data} loading={stats.loading} />
       </section>
 
       <section>
-        <SectionHeader icon="ClipboardList" title="Mashhur imtihonlar" href="/app/tests" />
+        <SectionHeader icon="ClipboardList" title={t("dash.popular")} href="/app/tests" linkLabel={t("dash.viewAll")} />
         <ExamCardGrid rail exams={exams.data ?? []} loading={exams.loading} />
       </section>
     </div>

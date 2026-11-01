@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { BarChart3, CheckCircle2, HelpCircle, Target, Trophy } from "lucide-react";
 import { CountUp } from "@/components/ui/CountUp";
 import { Reveal } from "@/components/ui/Reveal";
@@ -21,21 +22,22 @@ export function DashboardStatsStrip({
   /** Vertical list that fills a side column next to another block (lg+). */
   stacked?: boolean;
 }) {
+  const { t, tx } = useLanguage();
   // "SAT · UPscore Demo Mock #1" — where the best score was earned.
-  const bestWhere = [stats?.best_score_category, stats?.best_score_test].filter(Boolean).join(" · ");
+  const bestWhere = [tx(stats?.best_score_category), stats?.best_score_test].filter(Boolean).join(" · ");
 
   const all = [
-    { key: "done", icon: CheckCircle2, label: "Yakunlangan testlar", value: stats?.completed_exams ?? null },
-    { key: "avg", icon: BarChart3, label: "O'rtacha ball", value: stats?.average_score ?? null },
+    { key: "done", icon: CheckCircle2, label: t("st.done"), value: stats?.completed_exams ?? null },
+    { key: "avg", icon: BarChart3, label: t("st.avg"), value: stats?.average_score ?? null },
     {
       key: "best",
       icon: Trophy,
-      label: "Eng yaxshi ball",
+      label: t("st.best"),
       value: stats?.best_score ?? null,
       hint: bestWhere || undefined,
     },
-    { key: "acc", icon: Target, label: "Aniqlik", value: stats?.accuracy_percent ?? null, suffix: "%" },
-    { key: "q", icon: HelpCircle, label: "Yechilgan savollar", value: stats?.questions_answered ?? null },
+    { key: "acc", icon: Target, label: t("st.acc"), value: stats?.accuracy_percent ?? null, suffix: "%" },
+    { key: "q", icon: HelpCircle, label: t("st.q"), value: stats?.questions_answered ?? null },
   ];
   const items = compact ? all.filter((i) => ["done", "avg", "best"].includes(i.key)) : all;
 

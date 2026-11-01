@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useParams } from "next/navigation";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { ExamList } from "@/features/catalog/ExamList";
@@ -21,6 +22,7 @@ import { useAsync } from "@/lib/hooks/useAsync";
  * The hero image stays; there are no exam-format blocks and no courses.
  */
 export default function CategoryPage() {
+  const { t, tx } = useLanguage();
   const slug = String(useParams().slug ?? "");
   const category = useAsync(() => catalogApi.category(slug), [slug]);
   const exams = useAsync(() => catalogApi.exams({ category: slug, limit: 60 }), [slug]);
@@ -32,8 +34,8 @@ export default function CategoryPage() {
     return (
       <EmptyState
         icon="Library"
-        title="Yo'nalish topilmadi"
-        description="Bu yo'nalish mavjud emas yoki o'chirilgan."
+        title={t("cat.notFound")}
+        description={t("cat.notFoundHint")}
       />
     );
   }
@@ -50,11 +52,11 @@ export default function CategoryPage() {
       <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-6">
         <TestsHeader
           icon={detail.icon}
-          title={detail.name}
-          topics={detail.description}
+          title={tx(detail.name)}
+          topics={tx(detail.description)}
           backHref={detail.parent_slug ? `/app/category/${detail.parent_slug}` : "/app"}
         />
-        <ExamList title={detail.name} exams={exams.data ?? []} loading={exams.loading} />
+        <ExamList title={tx(detail.name)} exams={exams.data ?? []} loading={exams.loading} />
       </div>
     );
   }
@@ -63,21 +65,21 @@ export default function CategoryPage() {
     <div className="flex flex-col gap-6 lg:gap-10">
       <DirectionHero
         icon={detail.icon}
-        title={detail.name}
-        description={detail.description}
-        parent={detail.parent_slug ? { slug: detail.parent_slug, name: detail.parent_name ?? "" } : null}
+        title={tx(detail.name)}
+        description={tx(detail.description)}
+        parent={detail.parent_slug ? { slug: detail.parent_slug, name: tx(detail.parent_name) } : null}
       />
 
       {hasSubjects && (
         <section>
-          <SectionHeader icon="Library" title="Fanni tanlang" />
+          <SectionHeader icon="Library" title={t("pick.subject")} />
           <SubjectPicker subjects={detail.children} />
         </section>
       )}
 
       {hasLanguages && (
         <section>
-          <SectionHeader icon="Languages" title="Tilni tanlang" />
+          <SectionHeader icon="Languages" title={t("pick.language")} />
           <LanguagePicker languages={detail.languages} />
         </section>
       )}

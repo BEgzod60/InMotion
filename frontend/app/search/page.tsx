@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Suspense, useCallback, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
@@ -18,6 +19,7 @@ import { useAsync } from "@/lib/hooks/useAsync";
  * public, so there is no reason to make anyone log in just to look around.
  */
 function SearchResults() {
+  const { t } = useLanguage();
   const router = useRouter();
   const urlTerm = (useSearchParams().get("q") ?? "").trim();
   const [draft, setDraft] = useState(urlTerm);
@@ -45,7 +47,7 @@ function SearchResults() {
           type="search"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Imtihon qidiring…"
+          placeholder={t("srch.placeholder")}
           autoFocus
           className="focusable h-14 w-full rounded-2xl border border-line bg-card pl-12 pr-4 text-base text-ink shadow-card placeholder:text-muted"
         />
@@ -53,17 +55,17 @@ function SearchResults() {
 
       <PageHeader
         icon="Library"
-        title="Qidiruv"
-        description={term ? `"${urlTerm}" bo'yicha natijalar` : "Barcha imtihonlar."}
+        title={t("srch.title")}
+        description={term ? t("srch.resultsFor", { q: urlTerm }) : t("srch.all")}
       />
 
       <section>
-        <SectionHeader icon="ClipboardList" title={`Imtihonlar (${matchedExams.length})`} />
+        <SectionHeader icon="ClipboardList" title={t("srch.exams", { n: matchedExams.length })} />
         <ExamCardGrid
           exams={matchedExams}
           loading={exams.loading}
-          emptyTitle="Mos test topilmadi"
-          emptyDescription="Boshqa so'z bilan qidirib ko'ring."
+          emptyTitle={t("srch.none")}
+          emptyDescription={t("srch.noneHint")}
         />
       </section>
     </div>

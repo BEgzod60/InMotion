@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -30,11 +32,11 @@ const SUBJECTS = [
   "Milliy sertifikat",
 ];
 
-const HIGHLIGHTS = [
-  { icon: ClipboardCheck, title: "Sifatli testlar", body: "Haqiqiy formatda" },
-  { icon: GraduationCap, title: "Batafsil tahlil", body: "Har bir savol izohi bilan" },
-  { icon: TrendingUp, title: "Shaxsiy progress", body: "Natijalaringizni kuzating" },
-  { icon: BadgeCheck, title: "Sertifikat", body: "Yutuqlaringizni tasdiqlang" },
+const HIGHLIGHTS: { icon: typeof BadgeCheck; title: MessageKey; body: MessageKey }[] = [
+  { icon: ClipboardCheck, title: "land.hl1.t", body: "land.hl1.b" },
+  { icon: GraduationCap, title: "land.hl2.t", body: "land.hl2.b" },
+  { icon: TrendingUp, title: "land.hl3.t", body: "land.hl3.b" },
+  { icon: BadgeCheck, title: "land.hl4.t", body: "land.hl4.b" },
 ];
 
 export function LandingHero({
@@ -46,6 +48,7 @@ export function LandingHero({
   reviews: PublicReview[];
   reviewsLoading: boolean;
 }) {
+  const { t, tx } = useLanguage();
   return (
     <section className="relative isolate overflow-hidden bg-navy">
       {/* Same photograph as the dashboard hero, so the landing and the
@@ -71,29 +74,28 @@ export function LandingHero({
         <div className="relative z-10 max-w-xl">
           <span className="inline-flex animate-rise-in items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-sm font-medium text-white backdrop-blur">
             <GraduationCap className="h-4 w-4" aria-hidden />
-            Kelajagingiz biz bilan boshlanadi
+            {t("land.badge")}
           </span>
 
           <h1
             className="mt-5 animate-rise-in text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]"
             style={{ animationDelay: "90ms" }}
           >
-            Biz bilan birga
+            {t("land.h1a")}
             <br />
             <RotatingWord
-              words={SUBJECTS}
+              words={SUBJECTS.map(tx)}
               className="my-1.5 -rotate-1 rounded-2xl bg-gradient-to-r from-[#0165FE] to-[#6D4AEC] px-4 py-0.5 text-white shadow-[0_10px_34px_-8px_rgba(1,101,254,0.9)] ring-1 ring-white/30"
             />
             <br />
-            bo&apos;yicha bilimingizni tekshirib ko&apos;ring!
+            {t("land.h1b")}
           </h1>
 
           <p
             className="mt-5 max-w-md animate-rise-in text-base leading-relaxed text-white/80"
             style={{ animationDelay: "180ms" }}
           >
-            SAT, IELTS, Milliy sertifikat va boshqa imtihonlarga bitta platformada
-            tayyorlaning.
+            {t("land.sub")}
           </p>
 
           <div
@@ -105,7 +107,7 @@ export function LandingHero({
               onClick={onStart}
               className="btn-primary focusable group h-12 px-6 text-base hover:-translate-y-0.5 hover:shadow-lift"
             >
-              Tayyorgarlikni boshlash
+              {t("land.cta")}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </button>
             <Link
@@ -113,7 +115,7 @@ export function LandingHero({
               className="btn focusable h-12 border border-white/30 bg-white/10 px-6 text-base text-white backdrop-blur hover:bg-white/20"
             >
               <PlayCircle className="h-4 w-4" />
-              Platforma haqida
+              {t("land.about")}
             </Link>
           </div>
 
@@ -128,8 +130,8 @@ export function LandingHero({
                   <IconComponent className="h-[18px] w-[18px]" aria-hidden />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-white">{title}</span>
-                  <span className="block text-xs text-white/70">{body}</span>
+                  <span className="block text-sm font-semibold text-white">{t(title)}</span>
+                  <span className="block text-xs text-white/70">{t(body)}</span>
                 </span>
               </li>
             ))}
