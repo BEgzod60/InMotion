@@ -8,7 +8,7 @@ import { ArrowRight, Clock, RotateCcw, Target, Trophy, Zap } from "lucide-react"
 import { MathText } from "@/components/MathText";
 import { CountUp } from "@/components/ui/CountUp";
 import { Reveal } from "@/components/ui/Reveal";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { meApi } from "@/lib/catalogApi";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { levelFor } from "@/lib/progress";
@@ -146,12 +146,7 @@ export default function ResultPage() {
   }
 
   if (!data) {
-    return (
-      <main className="mx-auto max-w-[1000px] space-y-6 p-6">
-        <Skeleton className="h-[320px] w-full rounded-3xl" />
-        <Skeleton className="h-[140px] w-full rounded-2xl" />
-      </main>
-    );
+    return <LoadingScreen detail="Natija yuklanmoqda" />;
   }
 
   const correctCount = data.questions.filter((q) => q.correct).length;

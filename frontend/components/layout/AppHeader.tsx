@@ -16,11 +16,13 @@ import {
   Sun,
   User,
 } from "lucide-react";
+import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { MobileDrawer } from "@/components/ui/MobileDrawer";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useIsMiniApp } from "@/lib/hooks/useIsMiniApp";
 import { useTheme } from "@/lib/hooks/useTheme";
+import { subscriptionOf } from "@/lib/subscription";
 import { logout, type UserOut } from "@/lib/studentApi";
 import type { NavItem } from "@/types/catalog";
 
@@ -52,7 +54,7 @@ function isActive(pathname: string, href: string): boolean {
 /** Same look as the landing header: plain label, with a blue rule under it
     that is full width when current and grows from the centre on hover. */
 function pillClass(active: boolean): string {
-  return `focusable relative flex items-center gap-1.5 rounded-lg px-3 py-3 text-[15px] font-medium transition-colors xl:px-4
+  return `focusable relative flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-3 text-[15px] font-medium transition-colors xl:px-4
     after:absolute after:inset-x-3 after:bottom-1 xl:after:inset-x-4 after:h-0.5 after:origin-center after:rounded-full
     after:bg-primary after:transition-transform after:duration-200 after:content-[''] ${
       active
@@ -64,7 +66,7 @@ function pillClass(active: boolean): string {
 /** Highlighted entry for a category with an accent colour: a bordered, tinted
     pill with a soft glow on hover, so it reads as separate from the plain links. */
 function accentPillClass(): string {
-  return "focusable flex items-center gap-2 rounded-full border px-4 py-2 text-[15px] font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_22px_var(--glow)]";
+  return "focusable flex items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-[15px] font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_22px_var(--glow)]";
 }
 
 /** Hover-or-click dropdown pill used for each direction in the top bar. */
@@ -229,7 +231,19 @@ function MobileMenu({ items, onNavigate }: { items: NavItem[]; onNavigate: () =>
           <div key={item.key}>
             <div className="flex items-center">
               <div className="min-w-0 flex-1">
-                <MenuLink item={item} onNavigate={onNavigate} />
+                {expandable ? (
+                  // A direction with sub-items only opens its list; it never navigates.
+                  <button
+                    type="button"
+                    onClick={() => setOpenKey(open ? null : item.key)}
+                    className="focusable flex w-full items-center gap-3.5 rounded-xl px-4 py-3 text-left text-base text-ink transition-colors hover:bg-card-hover"
+                  >
+                    <Icon name={item.icon} className="h-5 w-5 shrink-0 text-muted" />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                ) : (
+                  <MenuLink item={item} onNavigate={onNavigate} />
+                )}
               </div>
               {expandable && (
                 <button
@@ -313,12 +327,11 @@ export function AppHeader({
     }
   };
 
-  const initial = (user?.name ?? "U").charAt(0).toUpperCase();
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-4 px-4 sm:px-6 lg:h-20 xl:gap-6">
-        <div className="flex flex-1 items-center">
+      <div className="mx-auto flex h-14 max-w-[1500px] items-center gap-4 px-4 sm:px-6  lg:h-[88px] lg:gap-4 xl:gap-10">
+        <div className="flex shrink-0 items-center lg:mr-4 xl:mr-8 lg:flex-1 lg:basis-0">
           <Link href="/app" className="focusable flex shrink-0 items-center gap-2 rounded-xl" aria-label="UPscore">
             <Image src="/images/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" priority />
             <span className="text-xl font-extrabold tracking-tight text-ink">
@@ -328,7 +341,7 @@ export function AppHeader({
         </div>
 
         <nav
-          className="hidden items-center justify-center gap-1 lg:flex xl:gap-3"
+          className="hidden shrink-0 items-center justify-center gap-1 lg:flex xl:gap-3"
           aria-label="Asosiy menyu"
         >
           {loading ? (
@@ -347,7 +360,7 @@ export function AppHeader({
                     <Dropdown
                       key={category.key}
                       label={category.label}
-                      href={href}
+                      href={category.children.length > 0 ? undefined : href}
                       active={isActive(pathname, href)}
                       hasMenu={category.children.length > 0}
                     >
@@ -368,7 +381,7 @@ export function AppHeader({
                     <Dropdown
                       key={category.key}
                       label={category.label}
-                      href={href}
+                      href={category.children.length > 0 ? undefined : href}
                       active={isActive(pathname, href)}
                       accent={category.accent}
                       icon={category.icon}
@@ -433,14 +446,15 @@ export function AppHeader({
               onClick={() => setUserMenuOpen((v) => !v)}
               aria-haspopup="menu"
               aria-expanded={userMenuOpen}
-              className="focusable flex items-center gap-2 rounded-xl border border-line bg-card p-1.5 hover:bg-card-hover xl:pr-2.5"
+              aria-label={user?.name ? `Profil: ${user.name}` : "Profil"}
+              className="focusable flex items-center rounded-full ring-2 ring-line transition hover:ring-primary"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-on-primary">
-                {initial}
-              </span>
-              <span className="hidden max-w-[110px] truncate text-sm font-medium text-ink xl:block">
-                {user?.name ?? "Profil"}
-              </span>
+              <Avatar
+                name={user?.name}
+                src={user?.avatar_url}
+                className="h-9 w-9 rounded-full lg:h-11 lg:w-11"
+                textClassName="text-sm lg:text-base"
+              />
             </button>
 
             {userMenuOpen && (
@@ -450,7 +464,12 @@ export function AppHeader({
               >
                 <div className="border-b border-line px-4 py-3">
                   <p className="truncate text-sm font-semibold text-ink">{user?.name ?? "Foydalanuvchi"}</p>
-                  <p className="text-xs text-muted">{user?.points ?? 0} ball</p>
+                  <p className="mt-0.5 flex items-center gap-2 text-xs text-muted">
+                    {user?.points ?? 0} ball
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${subscriptionOf(user).badge}`}>
+                      {subscriptionOf(user).label}
+                    </span>
+                  </p>
                 </div>
                 {[
                   { href: "/app/profile", icon: User, label: "Profil" },

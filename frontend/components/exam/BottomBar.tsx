@@ -1,7 +1,9 @@
 "use client";
 
+import { ArrowLeft, ArrowRight, LayoutGrid } from "lucide-react";
+
+/** Previous / question list / next, under the question card. */
 export function BottomBar({
-  studentName,
   index,
   total,
   onOpenNavigator,
@@ -9,7 +11,6 @@ export function BottomBar({
   onNext,
   nextLabel,
 }: {
-  studentName: string;
   index: number;
   total: number;
   onOpenNavigator: () => void;
@@ -18,33 +19,34 @@ export function BottomBar({
   nextLabel: string;
 }) {
   return (
-    <footer className="z-20 flex h-14 shrink-0 items-center justify-between border-t border-gray-200 bg-white px-3 md:px-4">
-      <span className="hidden min-w-0 flex-1 truncate text-sm text-gray-600 lg:block">
-        {studentName}
-      </span>
+    <footer className="mt-4 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3">
+      <button
+        onClick={onBack}
+        disabled={index === 0}
+        className="focusable flex h-12 items-center justify-center gap-2 justify-self-start rounded-xl border border-line bg-card px-5 text-base font-semibold text-ink transition hover:bg-card-hover disabled:cursor-not-allowed disabled:opacity-40 xl:h-14 xl:min-w-[180px]"
+      >
+        <ArrowLeft className="h-5 w-5" aria-hidden />
+        Oldingi
+      </button>
 
       <button
         onClick={onOpenNavigator}
-        className="shrink-0 whitespace-nowrap rounded border border-gray-300 px-3 py-1.5 text-sm font-medium hover:bg-gray-50"
+        aria-label={`Savollar ro'yxati: ${index + 1} / ${total}`}
+        className="focusable flex h-12 items-center gap-2 rounded-xl px-3 text-primary hover:bg-card-hover xl:h-14"
       >
-        Question {index + 1} of {total} ▴
+        <LayoutGrid className="h-6 w-6" aria-hidden />
+        <span className="text-sm font-semibold text-muted xl:hidden">
+          {index + 1}/{total}
+        </span>
       </button>
 
-      <div className="flex min-w-0 flex-1 shrink-0 justify-end gap-2">
-        <button
-          onClick={onBack}
-          disabled={index === 0}
-          className="rounded border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-40"
-        >
-          Back
-        </button>
-        <button
-          onClick={onNext}
-          className="whitespace-nowrap rounded bg-brand px-4 py-1.5 text-sm font-medium text-white"
-        >
-          {nextLabel}
-        </button>
-      </div>
+      <button
+        onClick={onNext}
+        className="focusable flex h-12 items-center justify-center gap-2 justify-self-end whitespace-nowrap rounded-xl bg-primary px-5 text-base font-bold text-on-primary shadow-[0_8px_24px_-8px_rgb(var(--primary))] transition hover:brightness-110 xl:h-14 xl:min-w-[180px]"
+      >
+        {nextLabel}
+        <ArrowRight className="h-5 w-5" aria-hidden />
+      </button>
     </footer>
   );
 }

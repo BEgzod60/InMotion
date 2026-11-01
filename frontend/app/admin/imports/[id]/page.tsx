@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Wand2 } from "lucide-react";
@@ -97,7 +98,7 @@ export default function ImportReviewPage() {
   }
 
   if (loadError) return <p className="text-rose-500">{loadError}</p>;
-  if (!data) return <p className="text-muted">Yuklanmoqda...</p>;
+  if (!data) return <LoadingScreen fullscreen={false} />;
 
   const pending = data.drafts.filter((d) => d.status === "draft");
   const canConfirm = data.status !== "confirmed" && pending.length > 0;

@@ -25,25 +25,25 @@ export function QuestionNavigator({
 }) {
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center md:items-center">
-      <div className="absolute inset-0 bg-black/30" onClick={onClose} />
-      <div className="relative w-full max-w-lg rounded-t-2xl border border-gray-200 bg-white p-4 shadow-xl md:rounded-2xl">
+      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
+      <div className="relative w-full max-w-lg rounded-t-2xl border border-line bg-surface p-4 text-ink shadow-xl md:rounded-2xl">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-medium">Savollar</h2>
-          <button onClick={onClose} className="text-sm text-gray-500">
+          <button onClick={onClose} className="focusable rounded-lg px-2 py-1 text-sm text-muted hover:bg-card-hover">
             Yopish
           </button>
         </div>
 
-        <div className="mb-3 flex flex-wrap gap-3 text-xs text-gray-600">
+        <div className="mb-3 flex flex-wrap gap-3 text-xs text-muted">
           <span className="flex items-center gap-1">
-            <span className="inline-block h-3 w-3 rounded border-2 border-brand" /> joriy
+            <span className="inline-block h-3 w-3 rounded bg-primary" /> joriy
           </span>
           <span className="flex items-center gap-1">
-            <span className="inline-block h-3 w-3 rounded border border-dashed border-gray-400" />{" "}
+            <span className="inline-block h-3 w-3 rounded bg-muted/60" />{" "}
             javob berilmagan
           </span>
           <span className="flex items-center gap-1">
-            <span className="inline-block h-3 w-3 rounded bg-gray-900" /> javob berilgan
+            <span className="inline-block h-3 w-3 rounded bg-emerald-500" /> javob berilgan
           </span>
           <span className="flex items-center gap-1">
             <span aria-hidden>🔖</span> belgilangan
@@ -62,11 +62,11 @@ export function QuestionNavigator({
                   onJump(i);
                   onClose();
                 }}
-                className={`relative flex h-10 items-center justify-center rounded text-sm font-medium ${
+                className={`relative flex h-10 items-center justify-center rounded-lg text-sm font-semibold ${
                   answered
-                    ? "bg-gray-900 text-white"
-                    : "border border-dashed border-gray-400 text-gray-700"
-                } ${isCurrent ? "ring-2 ring-brand ring-offset-1" : ""}`}
+                    ? "border border-emerald-500/60 bg-emerald-500/15 text-emerald-400"
+                    : "bg-card-hover text-ink"
+                } ${isCurrent ? "ring-2 ring-primary" : ""}`}
               >
                 {i + 1}
                 {a?.marked && (
@@ -85,7 +85,7 @@ export function QuestionNavigator({
               onClose();
               onReview();
             }}
-            className="mt-4 w-full rounded-lg bg-brand px-4 py-2 text-white"
+            className="mt-4 w-full rounded-lg bg-primary px-4 py-2 font-semibold text-on-primary"
           >
             Check your work
           </button>

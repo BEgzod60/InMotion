@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Crown, LogOut } from "lucide-react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Achievements } from "@/features/dashboard/Achievements";
 import { ActivityPanels } from "@/features/dashboard/ActivityPanels";
 import { DashboardStatsStrip } from "@/features/dashboard/DashboardStats";
 import { ReviewForm } from "@/features/dashboard/ReviewForm";
@@ -14,6 +15,7 @@ import { meApi } from "@/lib/catalogApi";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
 import { useIsMiniApp } from "@/lib/hooks/useIsMiniApp";
+import { subscriptionOf } from "@/lib/subscription";
 import { api, logout, type AttemptListItem } from "@/lib/studentApi";
 
 const LANGUAGE_LABEL: Record<string, string> = { uz: "O'zbekcha", ru: "Русский", en: "English" };
@@ -21,6 +23,7 @@ const LANGUAGE_LABEL: Record<string, string> = { uz: "O'zbekcha", ru: "Русс�
 export default function ProfilePage() {
   const router = useRouter();
   const me = useCurrentUser();
+  const plan = subscriptionOf(me);
   const inMiniApp = useIsMiniApp();
   const stats = useAsync(() => meApi.stats(), []);
   const attempts = useAsync(() => api<AttemptListItem[]>("/attempts"), []);
@@ -37,6 +40,11 @@ export default function ProfilePage() {
       <ProfileHero user={me} stats={stats.data} statsLoading={stats.loading} />
 
       <DashboardStatsStrip stats={stats.data} loading={stats.loading} />
+
+      <section>
+        <SectionHeader icon="Trophy" title="Yutuqlaringiz" />
+        <Achievements stats={stats.data} loading={stats.loading} />
+      </section>
 
       <section>
         <SectionHeader icon="TrendingUp" title="Faollik va natijalar" href="/app/results" />
@@ -64,16 +72,26 @@ export default function ProfilePage() {
           <div className="flex flex-col gap-3 sm:gap-4">
             <Link
               href="/app/premium"
-              className="card neon-card acc-amber focusable group flex items-center gap-3 p-3.5 sm:gap-4 sm:p-5"
+              className="card neon-card acc-amber focusable group flex items-center gap-4 p-5 sm:gap-6 sm:p-8"
             >
-              <span className="neon-chip tint-amber flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl">
-                <Crown className="h-6 w-6" aria-hidden />
+              <span className="neon-chip tint-amber flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl sm:h-20 sm:w-20 sm:rounded-3xl">
+                <Crown className="h-8 w-8 sm:h-10 sm:w-10" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="neon-title block font-semibold text-ink">Obuna: Bepul</span>
-                <span className="block text-sm text-muted">Tariflarni ko&apos;rish</span>
+                <span className="block text-sm font-medium text-muted sm:text-base">Sizning obunangiz</span>
+                <span className="mt-1 flex flex-wrap items-center gap-3">
+                  <span className="neon-title text-2xl font-extrabold text-ink sm:text-4xl">{plan.label}</span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide sm:text-sm ${plan.badge}`}>
+                    {plan.key === "free" ? "Cheklangan" : "Faol"}
+                  </span>
+                </span>
+                <span className="mt-2 block text-sm text-muted sm:text-base">
+                  {plan.key === "free"
+                    ? "Barcha testlarni ochish uchun tarifni tanlang"
+                    : "Tariflar va to'lovlarni ko'rish"}
+                </span>
               </span>
-              <ArrowRight className="h-5 w-5 text-muted transition-transform group-hover:translate-x-1" />
+              <ArrowRight className="h-6 w-6 shrink-0 text-muted transition-transform group-hover:translate-x-1" />
             </Link>
 
             {!inMiniApp && <button

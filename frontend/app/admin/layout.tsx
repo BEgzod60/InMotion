@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -98,11 +99,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => setDrawerOpen(false), [pathname]);
 
   if (!ready) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-bg text-lg text-muted">
-        Yuklanmoqda…
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
   const groups = NAV_GROUPS.map((group) => ({

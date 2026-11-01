@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { findSpecialPoints } from "@/lib/graphing/analysis";
 import { evaluateAt, GraphItem } from "@/lib/graphing/engine";
-import { drawGrid, drawItems, drawTrace } from "@/lib/graphing/render";
+import { drawGrid, drawItems, drawSpecialPoints, drawTrace } from "@/lib/graphing/render";
 import {
   DEFAULT_VIEWPORT,
   pan,
@@ -39,6 +40,13 @@ export function GraphPanel({
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const dragging = useRef<{ x: number; y: number } | null>(null);
   const pinch = useRef<number | null>(null);
+  const [showPoints, setShowPoints] = useState(true);
+
+  // Roots and intersections inside the visible window; recomputed on pan/zoom.
+  const special = useMemo(
+    () => (showPoints ? findSpecialPoints(items, params, viewport) : []),
+    [items, params, showPoints, viewport]
+  );
 
   // Track the container size so the canvas stays crisp when the panel resizes.
   useEffect(() => {
@@ -70,6 +78,7 @@ export function GraphPanel({
 
     drawGrid(ctx, viewport, size.width, size.height);
     drawItems(ctx, items, params, viewport, size.width, size.height);
+    drawSpecialPoints(ctx, special, cursor, viewport, size.width, size.height);
 
     // Trace the topmost visible curve under the cursor.
     if (cursor) {
@@ -86,7 +95,7 @@ export function GraphPanel({
         }
       }
     }
-  }, [cursor, items, params, size.height, size.width, viewport]);
+  }, [cursor, items, params, size.height, size.width, special, viewport]);
 
   useEffect(() => {
     redraw();
@@ -186,6 +195,19 @@ export function GraphPanel({
           aria-label="Kichiklashtirish"
         >
           −
+        </button>
+        <button
+          onClick={() => setShowPoints((v) => !v)}
+          aria-pressed={showPoints}
+          className={`h-8 w-8 rounded border text-sm shadow-sm ${
+            showPoints
+              ? "border-[#0165FE] bg-[#0165FE] text-white"
+              : "border-gray-300 bg-white hover:bg-gray-50"
+          }`}
+          aria-label="Ildiz va kesishish nuqtalari"
+          title="Ildiz va kesishish nuqtalari"
+        >
+          ∩
         </button>
         <button
           onClick={() => setViewport(DEFAULT_VIEWPORT)}
