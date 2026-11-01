@@ -16,7 +16,7 @@ const GREETINGS: MessageKey[] = ["mascot.1", "mascot.2", "mascot.3", "mascot.4"]
  * The "U" mascot hovering at the edge of the hero, "saying" a short line in a
  * speech bubble that changes every few seconds. Decorative only (aria-hidden).
  */
-function GreetingMascot() {
+function GreetingMascot({ inline = false }: { inline?: boolean }) {
   const { t } = useLanguage();
   const [index, setIndex] = useState(0);
 
@@ -31,12 +31,18 @@ function GreetingMascot() {
     // dance animation lives on an inner wrapper so it does not fight the
     // centring transform.
     <div
-      className="pointer-events-none relative z-0 ml-auto mr-4 mt-10 w-[84px] sm:absolute sm:right-4 sm:top-1/2 sm:m-0 sm:w-[130px] sm:-translate-y-1/2 md:right-8 md:w-[180px] lg:right-14 lg:w-[220px]"
+      className={
+        inline
+          ? "pointer-events-none relative z-0 w-[76px] shrink-0 sm:hidden"
+          : "pointer-events-none absolute right-4 top-1/2 z-0 hidden w-[130px] -translate-y-1/2 sm:block md:right-8 md:w-[180px] lg:right-14 lg:w-[220px]"
+      }
       aria-hidden
     >
       {/* The bubble sits OUTSIDE the dancing wrapper: that one squashes and
           rotates, which would resample the text and make it blurry. */}
       <div className="relative">
+        {!inline && (
+          <>
         {/* yellow neon speech bubble; re-keyed so each new line re-animates */}
         <div className="absolute -top-9 -left-12 z-10 sm:-top-14 sm:-left-16 lg:-left-24">
           <div key={index} className="origin-bottom-right animate-bubble-pop" style={{ animationDelay: index === 0 ? "700ms" : "0ms" }}>
@@ -60,6 +66,9 @@ function GreetingMascot() {
             </div>
           </div>
         </div>
+
+          </>
+        )}
 
         <div className="relative animate-mascot-dance origin-bottom">
           <div className="absolute inset-x-4 bottom-2 h-1/2 rounded-full bg-sky/30 blur-3xl" />
@@ -121,10 +130,14 @@ export function DashboardHero({
       <div className="relative mx-auto max-w-[1500px] pb-14 sm:pb-24 lg:pb-40">
       <GreetingMascot />
 
-      <div className="relative z-10 max-w-3xl px-5 lg:max-w-[660px] pb-6 pt-6 sm:px-10 sm:pt-14 sm:pb-0">
-        <h1 className="animate-rise-in text-2xl font-extrabold tracking-tight text-white sm:text-5xl">
-          {t("hero.hello", { name: firstName })} 👋
-        </h1>
+      <div className="relative z-10 max-w-3xl px-5 lg:max-w-[660px] pb-6 pt-4 sm:px-10 sm:pt-14 sm:pb-0">
+        {/* Phone: greeting at the very top with the mascot right beside it. */}
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="animate-rise-in text-2xl font-extrabold tracking-tight text-white sm:text-5xl">
+            {t("hero.hello", { name: firstName })} 👋
+          </h1>
+          <GreetingMascot inline />
+        </div>
 
         <p
           className="mt-2 animate-rise-in text-sm leading-relaxed sm:mt-4 sm:text-lg text-white/85"
@@ -132,7 +145,7 @@ export function DashboardHero({
         >
           {unfinished ? (
             // The test name is bold; the sentence around it is translated.
-            t("hero.resume", { test: "\u0000", n: unfinished.answered })
+            t("hero.resume", { test: "\u0000", n: unfinished.answered, total: unfinished.total })
               .split("\u0000")
               .flatMap((part, i) =>
                 i === 0 ? [part] : [<strong key="t" className="font-bold text-white">{unfinished.test_name}</strong>, part],

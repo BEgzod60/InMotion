@@ -41,7 +41,7 @@ const T = {
   "dash.viewAll": ["Barchasini ko'rish", "View all", "Смотреть все"],
   "hero.hello": ["Salom, {name}!", "Hello, {name}!", "Привет, {name}!"],
   "hero.fallbackName": ["o'quvchi", "student", "ученик"],
-  "hero.resume": ["{test} testida {n} ta savolga javob berdingiz. Davom eting.", "You answered {n} questions in {test}. Keep going.", "В тесте {test} вы ответили на {n} вопросов. Продолжайте."],
+  "hero.resume": ["{test} testida {total} ta savoldan {n} tasiga javob berdingiz. Davom eting.", "You answered {n} of {total} questions in {test}. Keep going.", "В тесте {test} вы ответили на {n} из {total} вопросов. Продолжайте."],
   "hero.new": ["Yangi test boshlang va ballingizni oshiring.", "Start a new test and raise your score.", "Начните новый тест и повысьте свой балл."],
   "hero.continue": ["Testni davom ettirish", "Continue the test", "Продолжить тест"],
   "hero.start": ["Yangi test boshlash", "Start a new test", "Начать новый тест"],
@@ -464,6 +464,9 @@ const T = {
   "mascot.2": ["Xush kelibsiz!", "Welcome!", "Добро пожаловать!"],
   "mascot.3": ["Boshladikmi?", "Shall we start?", "Начнём?"],
   "mascot.4": ["Siz uddalaysiz!", "You can do it!", "У вас получится!"],
+  "theme.label": ["Ko'rinish", "Appearance", "Оформление"],
+  "theme.light": ["Yorug'", "Light", "Светлая"],
+  "theme.dark": ["Qorong'i", "Dark", "Тёмная"],
 } as const satisfies Record<string, readonly [string, string, string]>;
 
 export type MessageKey = keyof typeof T;

@@ -37,6 +37,23 @@ class Registration(StatesGroup):
     phone = State()
 
 
+WELCOME_NEW = (
+    "👋 <b>UPscore'ga xush kelibsiz!</b>\n\n"
+    "SAT, IELTS, Milliy sertifikat va boshqa imtihonlarga <b>bitta joyda</b> tayyorlaning:\n\n"
+    "🎯 Haqiqiy imtihon formatidagi mock testlar\n"
+    "📊 Har bir savol bo'yicha batafsil tahlil\n"
+    "🏆 Ball, daraja va yutuqlar\n"
+    "🔔 Natijalar va eslatmalar shu yerda\n\n"
+    "Boshlashdan oldin tanishib olaylik 🙂"
+)
+
+WELCOME_BACK = (
+    "🎉 <b>Qaytganingizdan xursandmiz, {name}!</b>\n\n"
+    "Bugun yana bir qadam oldinga: yangi test yeching yoki oldingi natijalaringizni ko'rib chiqing.\n\n"
+    "👇 Ilovani ochish uchun pastdagi tugmani bosing"
+)
+
+
 async def _ask_name(message: Message, state: FSMContext, start_token: str | None) -> None:
     await state.set_state(Registration.name)
     await state.update_data(start_token=start_token)
@@ -51,8 +68,11 @@ async def _ask_name(message: Message, state: FSMContext, start_token: str | None
         if suggestion
         else remove_kb
     )
+    if start_token is None:
+        # Plain /start (not a website sign-in): greet properly before asking anything.
+        await message.answer(WELCOME_NEW)
     await message.answer(
-        "UPscore'ga xush kelibsiz! 👋\nRo'yxatdan o'tish uchun <b>ism va familiyangizni</b> yozing "
+        "✍️ Ro'yxatdan o'tish uchun <b>ism va familiyangizni</b> yozing "
         "(yoki pastdagi tugmani bosing).",
         reply_markup=keyboard,
     )
@@ -81,12 +101,13 @@ async def _finish_sign_in(message: Message, state: FSMContext, user_name: str | 
         return
 
     await message.answer(
-        "Rahmat! Ma'lumotlaringiz saqlandi. Endi UPscore ilovasida birinchi mock testingizni boshlashingiz mumkin.",
+        "✅ <b>Tayyor!</b> Ma'lumotlaringiz saqlandi.\n\n"
+        "Endi UPscore ilovasida birinchi mock testingizni boshlashingiz mumkin. Omad! 🍀",
         reply_markup=remove_kb,
     )
     app_kb = open_app_kb(get_settings().telegram_webapp_url)
     if app_kb:
-        await message.answer("Ilovani ochish uchun tugmani bosing 👇", reply_markup=app_kb)
+        await message.answer("🚀 Ilovani ochish uchun tugmani bosing 👇", reply_markup=app_kb)
 
 
 async def _consume_link_token(db, raw_token: str, telegram_identity_profile: dict) -> bool:
@@ -190,8 +211,7 @@ async def start_handler(message: Message, command: CommandObject, state: FSMCont
 
         if user.phone_verified:
             await message.answer(
-                f"Xush kelibsiz, {user.name or 'do‘stim'}! UPscore'da SAT mock testlarini "
-                "yechishga tayyormisiz? Ilovani oching va mashqni boshlang.",
+                WELCOME_BACK.format(name=user.name or "do‘stim"),
                 reply_markup=open_app_kb(get_settings().telegram_webapp_url) or remove_kb,
             )
         else:
@@ -212,7 +232,7 @@ async def name_handler(message: Message, state: FSMContext) -> None:
 
     await state.set_state(Registration.phone)
     await message.answer(
-        f"Rahmat, {name}! Endi pastdagi tugma orqali <b>telefon raqamingizni</b> ulashing.",
+        f"Rahmat, <b>{name}</b>! 🙌\nEndi pastdagi tugma orqali <b>telefon raqamingizni</b> ulashing.",
         reply_markup=share_contact_kb,
     )
 

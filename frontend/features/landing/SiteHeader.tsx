@@ -78,12 +78,15 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
             type="button"
             onClick={toggleTheme}
             aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
-            className="focusable rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink"
+            className="focusable hidden rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink lg:block"
           >
             {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
           </button>
 
-          <LanguageSwitcher />
+          {/* On phones the theme and language controls live in the menu drawer. */}
+          <div className="hidden lg:block">
+            <LanguageSwitcher />
+          </div>
 
           <button type="button" onClick={onSignIn} className="btn-primary focusable h-10 px-4">
             {t("auth.signIn")}
@@ -119,6 +122,18 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
         }
       >
         <nav aria-label={t("nav.menu")}>
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-card px-3 py-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
+              className="focusable flex items-center gap-2.5 rounded-lg py-1 text-sm font-semibold text-ink"
+            >
+              {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+              {theme === "dark" ? t("theme.light") : t("theme.dark")}
+            </button>
+            <LanguageSwitcher />
+          </div>
           <ul className="flex flex-col gap-1">
             {NAV.map((item, i) => (
               <li key={item.label} className="animate-fade-up" style={{ animationDelay: `${80 + i * 35}ms` }}>
