@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AppHeader } from "@/components/layout/AppHeader";
@@ -23,6 +24,7 @@ import type { NavItem } from "@/types/catalog";
  * where they were headed.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState<UserOut | null>(null);
@@ -98,7 +100,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   if (!ready) {
-    return <LoadingScreen detail="Sahifa tayyorlanmoqda" />;
+    return <LoadingScreen detail={t("load.page")} />;
   }
 
   return (

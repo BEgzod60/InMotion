@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Link from "next/link";
 import { Play } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -15,12 +16,13 @@ export function ContinueLearning({
   data: ContinueOut | null;
   loading: boolean;
 }) {
+  const { t, locale } = useLanguage();
   const exams = data?.exams ?? [];
   const isEmpty = !loading && exams.length === 0;
 
   return (
     <section className="flex flex-col">
-      <SectionHeader icon="Flame" title="Davom eting" href="/app/results" />
+      <SectionHeader icon="Flame" title={t("cont.title")} href="/app/results" />
 
       <div
         className={`rail grid flex-1 gap-4 ${
@@ -45,8 +47,8 @@ export function ContinueLearning({
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-base font-semibold text-ink sm:text-lg">{exam.test_name}</h3>
                   <p className="text-sm text-muted">
-                    {exam.awaiting_break ? "Tanaffusda" : "Sessiya saqlangan"} ·{" "}
-                    {new Date(exam.started_at).toLocaleDateString("uz-UZ", {
+                    {exam.awaiting_break ? t("cont.break") : t("cont.saved")} ·{" "}
+                    {new Date(exam.started_at).toLocaleDateString(locale, {
                       day: "numeric",
                       month: "short",
                     })}
@@ -57,18 +59,18 @@ export function ContinueLearning({
               <div className="mt-4">
                 <div className="mb-1.5 flex justify-between text-sm text-muted">
                   <span>
-                    {exam.answered} / {exam.total} savol
+                    {t("cont.answered", { a: exam.answered, n: exam.total })}
                   </span>
                   <span className="font-semibold text-primary">{Math.round(percent)}%</span>
                 </div>
-                <ProgressBar value={percent} label={`${exam.test_name} progress`} />
+                <ProgressBar value={percent} label={t("cont.progress", { name: exam.test_name })} />
               </div>
 
               <Link
                 href={`/exam/${exam.attempt_id}`}
                 className="btn-primary focusable mt-3 w-full sm:mt-4"
               >
-                Davom ettirish
+                {t("cont.resume")}
               </Link>
             </article>
           );
@@ -78,11 +80,11 @@ export function ContinueLearning({
         {isEmpty && (
           <EmptyState
             icon="Flame"
-            title="Hali boshlangan test yo'q"
-            description="Birinchi testni boshlang. Tugatmasangiz, u shu yerda saqlanadi."
+            title={t("cont.emptyTitle")}
+            description={t("cont.emptyHint")}
             action={
               <Link href="/app/tests" className="btn-primary focusable mt-2 h-12 px-6 text-base">
-                Testni boshlash
+                {t("cont.startTest")}
               </Link>
             }
           />

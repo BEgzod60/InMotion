@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -22,34 +24,35 @@ import { reviewApi } from "@/lib/reviewApi";
 import { api } from "@/lib/studentApi";
 import { getWebApp } from "@/lib/telegram";
 
-const FEATURES = [
+const FEATURES: { icon: typeof Target; tint: string; accent: string; title: MessageKey; body: MessageKey }[] = [
   {
     icon: Target,
     tint: "tint-blue", accent: "acc-blue",
-    title: "Haqiqiy imtihon formatida",
-    body: "Rasmiy imtihonlarga mos testlar va yangilangan savollar — taymer, asboblar va vaqt bosimi bilan.",
+    title: "why.1.t",
+    body: "why.1.b",
   },
   {
     icon: Users,
     tint: "tint-green", accent: "acc-green",
-    title: "Professional ustozlar",
-    body: "Tajribali o'qituvchilar va sifatli video darslar bilan bosqichma-bosqich tayyorgarlik.",
+    title: "why.2.t",
+    body: "why.2.b",
   },
   {
     icon: BarChart3,
     tint: "tint-violet", accent: "acc-violet",
-    title: "Shaxsiy progress",
-    body: "Natijalaringizni tahlil qiling va kuchsiz tomonlaringizni aniq ko'ring.",
+    title: "why.3.t",
+    body: "why.3.b",
   },
   {
     icon: GraduationCap,
     tint: "tint-amber", accent: "acc-amber",
-    title: "Sertifikatlar",
-    body: "Imtihonlarni muvaffaqiyatli tugatsangiz, yutug'ingizni tasdiqlovchi sertifikat olasiz.",
+    title: "why.4.t",
+    body: "why.4.b",
   },
 ];
 
 function LandingContent() {
+  const { t } = useLanguage();
   const router = useRouter();
   const params = useSearchParams();
   const categories = useAsync(() => catalogApi.categories(), []);
@@ -121,9 +124,9 @@ function LandingContent() {
         <section className="mx-auto mt-16 max-w-[1320px] px-4 sm:px-6">
           <Reveal className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-primary">Nega UPscore?</p>
+              <p className="text-sm font-semibold text-primary">{t("why.kicker")}</p>
               <h2 className="mt-1 max-w-lg text-2xl font-bold leading-snug tracking-tight text-ink sm:text-[1.75rem]">
-                Sizning muvaffaqiyatingiz uchun barcha imkoniyatlar
+                {t("why.title")}
               </h2>
             </div>
           </Reveal>
@@ -140,8 +143,8 @@ function LandingContent() {
                   >
                     <IconComponent className="h-5 w-5" aria-hidden />
                   </span>
-                  <h3 className="neon-title mt-4 font-semibold text-ink">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
+                  <h3 className="neon-title mt-4 font-semibold text-ink">{t(title)}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{t(body)}</p>
                 </article>
               </Reveal>
             ))}
@@ -162,18 +165,17 @@ function LandingContent() {
               aria-hidden
             />
             <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Birinchi testni bugun yeching
+              {t("cta.title")}
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-white/85">
-              Qancha erta boshlasangiz, imtihon kunigacha shuncha ko&apos;p mashq
-              qilasiz. Birinchi mock bepul.
+              {t("cta.body")}
             </p>
             <button
               type="button"
               onClick={openAuth}
               className="btn focusable mt-7 h-12 bg-white px-7 text-base text-[#3B4FD8] shadow-lift hover:-translate-y-0.5 hover:bg-white/95"
             >
-              Bepul boshlash
+              {t("cta.button")}
             </button>
           </Reveal>
         </section>

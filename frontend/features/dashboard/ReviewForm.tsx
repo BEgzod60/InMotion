@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Star } from "lucide-react";
 import { ApiError } from "@/lib/studentApi";
@@ -14,6 +15,7 @@ const MAX_LENGTH = 600;
  * landing page under their first name and last initial.
  */
 export function ReviewForm() {
+  const { t } = useLanguage();
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [text, setText] = useState("");
@@ -54,7 +56,7 @@ export function ReviewForm() {
       setSaved(true);
       setHasReview(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Saqlab bo'lmadi. Qayta urinib ko'ring.");
+      setError(err instanceof ApiError ? err.message : t("rev.saveFail"));
     } finally {
       setBusy(false);
     }
@@ -65,17 +67,17 @@ export function ReviewForm() {
   return (
     <section className="card p-4 sm:p-6">
       <h2 className="text-lg font-bold text-ink">
-        {hasReview ? "Sharhingizni tahrirlang" : "Fikringizni qoldiring"}
+        {hasReview ? t("rev.editTitle") : t("rev.newTitle")}
       </h2>
       <p className="mt-1 text-sm text-muted">
-        Sharhingiz bosh sahifada ismingiz va familiyangizning bosh harfi bilan ko&apos;rinadi.
+        {t("rev.hint")}
       </p>
 
       <form onSubmit={submit} className="mt-4 flex flex-col gap-4">
         <div
           className="flex gap-1"
           role="radiogroup"
-          aria-label="Baho"
+          aria-label={t("rev.rating")}
           onMouseLeave={() => setHover(0)}
         >
           {[1, 2, 3, 4, 5].map((value) => (
@@ -108,7 +110,7 @@ export function ReviewForm() {
             setSaved(false);
           }}
           maxLength={64}
-          placeholder="Qaysi imtihonga tayyorlandingiz? (masalan: SAT Digital)"
+          placeholder={t("rev.examPlaceholder")}
           className="focusable h-11 rounded-xl border border-line bg-card px-3 text-sm text-ink placeholder:text-muted"
         />
 
@@ -121,7 +123,7 @@ export function ReviewForm() {
             }}
             maxLength={MAX_LENGTH}
             rows={4}
-            placeholder="Platforma haqida fikringiz…"
+            placeholder={t("rev.textPlaceholder")}
             className="focusable w-full resize-none rounded-xl border border-line bg-card px-3 py-2.5 text-sm text-ink placeholder:text-muted"
           />
           <p className="mt-1 text-right text-xs text-muted">
@@ -137,11 +139,11 @@ export function ReviewForm() {
 
         <div className="flex items-center gap-3">
           <button type="submit" disabled={!valid || busy} className="btn-primary focusable h-11 px-6 disabled:opacity-50">
-            {busy ? "Saqlanmoqda…" : hasReview ? "Yangilash" : "Yuborish"}
+            {busy ? t("rev.saving") : hasReview ? t("rev.update") : t("rev.submit")}
           </button>
           {saved && (
             <span className="flex items-center gap-1.5 text-sm font-medium text-[#0E9F6E]">
-              <CheckCircle2 className="h-4 w-4" aria-hidden /> Saqlandi, rahmat!
+              <CheckCircle2 className="h-4 w-4" aria-hidden /> {t("rev.saved")}
             </span>
           )}
         </div>

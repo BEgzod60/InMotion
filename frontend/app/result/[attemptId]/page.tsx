@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -22,26 +23,27 @@ function plainSummary(text: string): string {
     .trim();
 }
 
-function seconds(ms: number): string {
+function seconds(ms: number, t: ReturnType<typeof useLanguage>["t"]): string {
   if (ms < 60_000) return `${Math.round(ms / 1000)} s`;
   const m = Math.floor(ms / 60_000);
   const s = Math.round((ms % 60_000) / 1000);
-  return `${m} daq ${s} s`;
+  return t("rs.min", { m, s });
 }
 
 const RING_RADIUS = 70;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
 /** A friendly headline picked from how many questions were answered correctly. */
-function headline(percent: number): string {
-  if (percent >= 85) return "Ajoyib natija! 🏆";
-  if (percent >= 65) return "Yaxshi natija! 👏";
-  if (percent >= 40) return "Yaxshi boshlanish! 💪";
-  return "Hammasi oldinda, mashq davom etsin!";
+function headline(percent: number, t: ReturnType<typeof useLanguage>["t"]): string {
+  if (percent >= 85) return t("rs.h1");
+  if (percent >= 65) return t("rs.h2");
+  if (percent >= 40) return t("rs.h3");
+  return t("rs.h4");
 }
 
 /** Total score on a ring: 400 is empty, 1600 is full. */
 function ScoreRing({ score }: { score: number | null }) {
+  const { t } = useLanguage();
   const [shown, setShown] = useState(0);
   useEffect(() => {
     const frame = requestAnimationFrame(() => setShown(score == null ? 0 : (score - 400) / 1200));
@@ -72,7 +74,7 @@ function ScoreRing({ score }: { score: number | null }) {
         </defs>
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
-        <span className="text-sm font-medium text-white/75">Umumiy ball</span>
+        <span className="text-sm font-medium text-white/75">{t("rs.total")}</span>
         <span className="text-6xl font-extrabold tabular-nums sm:text-7xl">
           {score == null ? "—" : <CountUp value={score} duration={1800} />}
         </span>
@@ -113,6 +115,7 @@ function SectionScore({
 }
 
 export default function ResultPage() {
+  const { t } = useLanguage();
   const params = useParams<{ attemptId: string }>();
   const router = useRouter();
   const [data, setData] = useState<ResultOut | null>(null);
@@ -139,14 +142,14 @@ export default function ResultPage() {
       <main className="mx-auto max-w-2xl p-10 text-center">
         <p className="mb-5 text-lg text-rose-400">{error}</p>
         <button onClick={() => router.push("/app")} className="btn-primary focusable h-12 px-6 text-base">
-          Kabinetga qaytish
+          {t("rs.toCabinet")}
         </button>
       </main>
     );
   }
 
   if (!data) {
-    return <LoadingScreen detail="Natija yuklanmoqda" />;
+    return <LoadingScreen detail={t("load.result")} />;
   }
 
   const correctCount = data.questions.filter((q) => q.correct).length;
@@ -176,7 +179,7 @@ export default function ResultPage() {
             </span>
           </Link>
           <Link href="/app" className="focusable rounded-lg px-3 py-2 text-base font-medium text-muted hover:text-ink">
-            ← Kabinet
+            {t("rs.cabinet")}
           </Link>
         </div>
       </header>
@@ -199,14 +202,13 @@ export default function ResultPage() {
                 className="mt-2 animate-rise-in text-4xl font-extrabold tracking-tight text-white sm:text-5xl"
                 style={{ animationDelay: "80ms" }}
               >
-                {headline(percent)}
+                {headline(percent, t)}
               </h1>
               <p
                 className="mt-3 animate-rise-in text-lg text-white/85"
                 style={{ animationDelay: "160ms" }}
               >
-                {data.questions.length} ta savolning <strong className="text-white">{correctCount} tasiga</strong>{" "}
-                to&apos;g&apos;ri javob berdingiz ({percent}%).
+                {t("rs.summary", { n: data.questions.length, c: correctCount, p: percent })}
               </p>
               {isBest && (
                 <p
@@ -214,7 +216,7 @@ export default function ResultPage() {
                   style={{ animationDelay: "240ms" }}
                 >
                   <Trophy className="h-4 w-4" aria-hidden />
-                  Bu sizning eng yaxshi natijangiz!
+                  {t("rs.best")}
                 </p>
               )}
             </div>
@@ -229,21 +231,21 @@ export default function ResultPage() {
             className="btn-primary focusable h-14 gap-2 text-base sm:col-span-1"
           >
             <Target className="h-5 w-5" aria-hidden />
-            {wrongCount > 0 ? `Xatolarni ko'rish (${wrongCount})` : "Savollarni ko'rish"}
+            {wrongCount > 0 ? t("rs.reviewMistakes", { n: wrongCount }) : t("rs.reviewQuestions")}
           </button>
           <Link href="/app/tests" className="btn-ghost focusable h-14 gap-2 text-base">
             <RotateCcw className="h-5 w-5" aria-hidden />
-            Yana test yechish
+            {t("rs.again")}
           </Link>
           <Link href="/app" className="btn-ghost focusable h-14 gap-2 text-base">
-            Kabinetga qaytish
+            {t("rs.toCabinet")}
             <ArrowRight className="h-5 w-5" aria-hidden />
           </Link>
         </section>
 
         {/* Per-section scores */}
         <section>
-          <h2 className="mb-6 text-xl font-bold text-ink">Bo&apos;limlar bo&apos;yicha</h2>
+          <h2 className="mb-6 text-xl font-bold text-ink">{t("rs.bySection")}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <Reveal>
               <SectionScore
@@ -265,7 +267,7 @@ export default function ResultPage() {
             </Reveal>
           </div>
           <p className="mt-4 text-sm text-muted">
-            Taxminiy ball. Pilotdan keyin ball jadvali haqiqiy SAT natijalari asosida tuzatiladi.
+            {t("rs.estimate")}
           </p>
         </section>
 
@@ -277,7 +279,7 @@ export default function ResultPage() {
             </span>
             <div className="min-w-[220px] flex-1">
               <p className="text-lg font-bold text-ink">
-                {level.number}-daraja · {level.name}
+                {t("lvl.label", { n: level.number, name: t(level.name) })}
               </p>
               <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-line">
                 <div
@@ -287,7 +289,7 @@ export default function ResultPage() {
               </div>
               <p className="mt-2 text-sm text-muted">
                 {level.points}
-                {level.nextAt ? ` / ${level.nextAt} ball` : " ball · eng yuqori daraja!"}
+                {level.nextAt ? t("lvl.pointsOf", { n: level.nextAt }) : t("lvl.max")}
               </p>
             </div>
           </section>
@@ -297,31 +299,31 @@ export default function ResultPage() {
         <section>
           <h2 className="mb-6 flex items-center gap-2.5 text-xl font-bold text-ink">
             <Clock className="h-5 w-5 text-primary" aria-hidden />
-            Vaqt bo&apos;yicha tahlil
+            {t("rs.pacing")}
           </h2>
 
           {data.pacing.advice && (
             <div className="mb-5 rounded-2xl border border-primary/30 bg-primary-tint p-5">
-              <p className="text-sm font-bold uppercase tracking-wide text-primary">Maslahat</p>
+              <p className="text-sm font-bold uppercase tracking-wide text-primary">{t("rs.advice")}</p>
               <p className="mt-1.5 text-base leading-relaxed text-ink">{data.pacing.advice}</p>
             </div>
           )}
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="card p-6">
-              <h3 className="mb-3 text-lg font-bold text-ink">Vaqt yo&apos;qotgan savollar</h3>
+              <h3 className="mb-3 text-lg font-bold text-ink">{t("rs.slow")}</h3>
               {data.pacing.slow_questions.length === 0 ? (
-                <p className="text-base text-muted">Yo&apos;q. Tempingiz yaxshi.</p>
+                <p className="text-base text-muted">{t("rs.slowNone")}</p>
               ) : (
                 <ul className="flex flex-col gap-2.5 text-base">
                   {data.pacing.slow_questions.map((q) => (
                     <li key={q.question_id} className="flex justify-between gap-3">
                       <span className="text-muted">
-                        {q.section === "rw" ? "R&W" : "Math"} {q.order}-savol
+                        {q.section === "rw" ? "R&W" : "Math"} {t("rs.qLabel", { n: q.order })}
                       </span>
                       <span className="font-semibold text-ink">
-                        {seconds(q.time_spent_ms)}
-                        <span className="font-normal text-muted"> (o&apos;rtacha {seconds(q.median_time_ms ?? 0)})</span>
+                        {seconds(q.time_spent_ms, t)}
+                        <span className="font-normal text-muted">{t("rs.avg", { v: seconds(q.median_time_ms ?? 0, t) })}</span>
                       </span>
                     </li>
                   ))}
@@ -330,17 +332,17 @@ export default function ResultPage() {
             </div>
 
             <div className="card p-6">
-              <h3 className="mb-3 text-lg font-bold text-ink">Shoshilgan savollar</h3>
+              <h3 className="mb-3 text-lg font-bold text-ink">{t("rs.rushed")}</h3>
               {data.pacing.rushed_questions.length === 0 ? (
-                <p className="text-base text-muted">Yo&apos;q.</p>
+                <p className="text-base text-muted">{t("rs.none")}</p>
               ) : (
                 <ul className="flex flex-col gap-2.5 text-base">
                   {data.pacing.rushed_questions.map((q) => (
                     <li key={q.question_id} className="flex justify-between gap-3">
                       <span className="text-muted">
-                        {q.section === "rw" ? "R&W" : "Math"} {q.order}-savol
+                        {q.section === "rw" ? "R&W" : "Math"} {t("rs.qLabel", { n: q.order })}
                       </span>
-                      <span className="font-semibold text-rose-400">{seconds(q.time_spent_ms)}</span>
+                      <span className="font-semibold text-rose-400">{seconds(q.time_spent_ms, t)}</span>
                     </li>
                   ))}
                 </ul>
@@ -352,13 +354,13 @@ export default function ResultPage() {
         {/* Question review */}
         <section id="tahlil" className="scroll-mt-6">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-xl font-bold text-ink">Savollar tahlili</h2>
+            <h2 className="text-xl font-bold text-ink">{t("rs.review")}</h2>
             <div className="flex flex-wrap gap-2">
               {(
                 [
-                  ["all", "Hammasi", data.questions.length],
-                  ["wrong", "Xatolar", wrongCount],
-                  ["marked", "Belgilangan", markedCount],
+                  ["all", t("rs.fAll"), data.questions.length],
+                  ["wrong", t("rs.fWrong"), wrongCount],
+                  ["marked", t("rs.fMarked"), markedCount],
                 ] as const
               ).map(([key, label, count]) => (
                 <button
@@ -386,7 +388,7 @@ export default function ResultPage() {
             ))}
             {filtered.length === 0 && (
               <li className="rounded-2xl border border-dashed border-line p-8 text-center text-base text-muted">
-                Bu filtrda savol yo&apos;q.
+                {t("rs.noneFilter")}
               </li>
             )}
           </ul>
@@ -405,6 +407,7 @@ function QuestionReview({
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <li className={`rounded-2xl border bg-card ${question.correct ? "border-line" : "border-rose-500/40"}`}>
       <button onClick={onToggle} className="focusable flex w-full items-center gap-4 rounded-2xl p-4 text-left">
@@ -419,8 +422,8 @@ function QuestionReview({
           {/* Plain text here: KaTeX spans don't truncate cleanly on one line. */}
           <span className="block truncate text-base font-medium text-ink">{plainSummary(question.prompt)}</span>
           <span className="text-sm text-muted">
-            {question.section === "rw" ? "R&W" : "Math"} · {question.order}-savol ·{" "}
-            {seconds(question.time_spent_ms)}
+            {question.section === "rw" ? "R&W" : "Math"} · {t("rs.qLabel", { n: question.order })} ·{" "}
+            {seconds(question.time_spent_ms, t)}
             {question.marked ? " · 🔖" : ""}
           </span>
         </span>
@@ -450,9 +453,9 @@ function QuestionReview({
                   >
                     <b>{letter}.</b>{" "}
                     <MathText images={question.images}>{text}</MathText>
-                    {isCorrect && <span className="ml-2 text-xs">to&apos;g&apos;ri javob</span>}
+                    {isCorrect && <span className="ml-2 text-xs">{t("rs.correctTag")}</span>}
                     {isStudent && !isCorrect && (
-                      <span className="ml-2 text-xs">sizning javobingiz</span>
+                      <span className="ml-2 text-xs">{t("rs.yourTag")}</span>
                     )}
                   </li>
                 );
@@ -460,21 +463,21 @@ function QuestionReview({
             </ul>
           ) : (
             <p className="mb-3">
-              Sizning javobingiz:{" "}
+              {t("rs.yourAnswer")}{" "}
               <code className={question.correct ? "text-primary" : "text-rose-300"}>
                 {question.student_answer || "—"}
               </code>
-              {" · "}To&apos;g&apos;ri javob: <code>{question.correct_answer}</code>
+              {" · "}{t("rs.correctAnswer")} <code>{question.correct_answer}</code>
             </p>
           )}
 
           {question.explanation_uz ? (
             <div className="rounded bg-card-hover p-3">
-              <div className="mb-1 text-xs font-medium text-muted">Tushuntirish</div>
+              <div className="mb-1 text-xs font-medium text-muted">{t("rs.explanation")}</div>
               <p className="text-ink">{question.explanation_uz}</p>
             </div>
           ) : (
-            <p className="text-muted">Tushuntirish hali tayyorlanmagan.</p>
+            <p className="text-muted">{t("rs.noExplanation")}</p>
           )}
         </div>
       )}

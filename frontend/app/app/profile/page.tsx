@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Crown, LogOut } from "lucide-react";
@@ -24,15 +25,16 @@ export default function ProfilePage() {
   const router = useRouter();
   const me = useCurrentUser();
   const plan = subscriptionOf(me);
+  const { t } = useLanguage();
   const inMiniApp = useIsMiniApp();
   const stats = useAsync(() => meApi.stats(), []);
   const attempts = useAsync(() => api<AttemptListItem[]>("/attempts"), []);
 
   const details = [
-    { label: "Ism", value: me?.name },
+    { label: t("prof.name"), value: me?.name },
     { label: "Email", value: me?.email },
-    { label: "Telefon", value: me?.phone },
-    { label: "Til", value: me ? (LANGUAGE_LABEL[me.language] ?? me.language) : null },
+    { label: t("prof.phone"), value: me?.phone },
+    { label: t("prof.language"), value: me ? (LANGUAGE_LABEL[me.language] ?? me.language) : null },
   ];
 
   return (
@@ -42,17 +44,17 @@ export default function ProfilePage() {
       <DashboardStatsStrip stats={stats.data} loading={stats.loading} />
 
       <section>
-        <SectionHeader icon="Trophy" title="Yutuqlaringiz" />
+        <SectionHeader icon="Trophy" title={t("dash.achievements")} />
         <Achievements stats={stats.data} loading={stats.loading} />
       </section>
 
       <section>
-        <SectionHeader icon="TrendingUp" title="Faollik va natijalar" href="/app/results" />
+        <SectionHeader icon="TrendingUp" title={t("prof.activity")} href="/app/results" />
         <ActivityPanels attempts={attempts.data} loading={attempts.loading} />
       </section>
 
       <section>
-        <SectionHeader icon="Target" title="Hisob ma'lumotlari" />
+        <SectionHeader icon="Target" title={t("prof.account")} />
         <div className="grid gap-3 sm:gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="card p-4 sm:p-6">
             {!me ? (
@@ -78,17 +80,15 @@ export default function ProfilePage() {
                 <Crown className="h-8 w-8 sm:h-10 sm:w-10" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium text-muted sm:text-base">Sizning obunangiz</span>
+                <span className="block text-sm font-medium text-muted sm:text-base">{t("sub.yours")}</span>
                 <span className="mt-1 flex flex-wrap items-center gap-3">
-                  <span className="neon-title text-2xl font-extrabold text-ink sm:text-4xl">{plan.label}</span>
+                  <span className="neon-title text-2xl font-extrabold text-ink sm:text-4xl">{t(`plan.${plan.key}`)}</span>
                   <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide sm:text-sm ${plan.badge}`}>
-                    {plan.key === "free" ? "Cheklangan" : "Faol"}
+                    {plan.key === "free" ? t("sub.limited") : t("sub.active")}
                   </span>
                 </span>
                 <span className="mt-2 block text-sm text-muted sm:text-base">
-                  {plan.key === "free"
-                    ? "Barcha testlarni ochish uchun tarifni tanlang"
-                    : "Tariflar va to'lovlarni ko'rish"}
+                  {plan.key === "free" ? t("sub.chooseHint") : t("sub.manageHint")}
                 </span>
               </span>
               <ArrowRight className="h-6 w-6 shrink-0 text-muted transition-transform group-hover:translate-x-1" />
@@ -103,7 +103,7 @@ export default function ProfilePage() {
               className="btn-ghost focusable h-11 justify-start gap-3 px-4 text-sm sm:h-12 sm:px-5 sm:text-base"
             >
               <LogOut className="h-5 w-5 text-muted" aria-hidden />
-              Hisobdan chiqish
+              {t("prof.signOut")}
             </button>}
           </div>
         </div>

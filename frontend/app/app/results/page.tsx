@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -11,6 +12,7 @@ import { api, type AttemptListItem } from "@/lib/studentApi";
 
 export default function ResultsPage() {
   const stats = useAsync(() => meApi.stats(), []);
+  const { t, locale } = useLanguage();
   const attempts = useAsync(() => api<AttemptListItem[]>("/attempts"), []);
 
   const finished = (attempts.data ?? []).filter((a) => a.status === "completed");
@@ -20,15 +22,15 @@ export default function ResultsPage() {
     <div className="flex flex-col gap-5 lg:gap-16">
       <PageHeader
         icon="TrendingUp"
-        title="Mening natijalarim"
-        description="Yakunlangan va davom etayotgan imtihonlaringiz."
+        title={t("res.title")}
+        description={t("res.desc")}
       />
 
       <StatsRow stats={stats.data} loading={stats.loading} />
 
       {unfinished.length > 0 && (
         <section>
-          <h2 className="mb-2 text-base font-bold text-ink sm:mb-3 sm:text-lg">Tugallanmagan</h2>
+          <h2 className="mb-2 text-base font-bold text-ink sm:mb-3 sm:text-lg">{t("res.unfinished")}</h2>
           <ul className="flex flex-col gap-3">
             {unfinished.map((attempt) => (
               <li
@@ -38,12 +40,12 @@ export default function ResultsPage() {
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-ink">{attempt.test_name}</p>
                   <p className="text-xs text-muted">
-                    {attempt.awaiting_break ? "Tanaffusda" : "Davom etmoqda"} ·{" "}
-                    {new Date(attempt.started_at).toLocaleString("uz-UZ")}
+                    {attempt.awaiting_break ? t("cont.break") : t("res.ongoing")} ·{" "}
+                    {new Date(attempt.started_at).toLocaleString(locale)}
                   </p>
                 </div>
                 <Link href={`/exam/${attempt.id}`} className="btn-primary focusable shrink-0 px-3 py-2">
-                  Davom
+                  {t("res.resume")}
                 </Link>
               </li>
             ))}
@@ -52,7 +54,7 @@ export default function ResultsPage() {
       )}
 
       <section>
-        <h2 className="mb-2 text-base font-bold text-ink sm:mb-3 sm:text-lg">Yakunlangan</h2>
+        <h2 className="mb-2 text-base font-bold text-ink sm:mb-3 sm:text-lg">{t("res.finished")}</h2>
         {attempts.loading ? (
           <div className="flex flex-col gap-3">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -63,11 +65,11 @@ export default function ResultsPage() {
           <div className="grid">
             <EmptyState
               icon="Trophy"
-              title="Hali yakunlangan test yo'q"
-              description="Birinchi mockni yeching — natijangiz shu yerda saqlanadi."
+              title={t("res.emptyTitle")}
+              description={t("res.emptyHint")}
               action={
                 <Link href="/app/tests" className="btn-primary focusable mt-2">
-                  Testlarni ko&apos;rish
+                  {t("res.browse")}
                 </Link>
               }
             />
@@ -84,7 +86,7 @@ export default function ResultsPage() {
                     <p className="truncate font-semibold text-ink">{attempt.test_name}</p>
                     <p className="text-xs text-muted">
                       {attempt.finished_at
-                        ? new Date(attempt.finished_at).toLocaleDateString("uz-UZ")
+                        ? new Date(attempt.finished_at).toLocaleDateString(locale)
                         : ""}
                     </p>
                   </div>

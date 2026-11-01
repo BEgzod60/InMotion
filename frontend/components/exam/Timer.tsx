@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, Clock } from "lucide-react";
 import { formatClock } from "@/lib/useServerTimer";
@@ -40,6 +41,7 @@ export function TimerCard({
   totalMs: number;
   vis: TimerVisibility;
 }) {
+  const { t } = useLanguage();
   const radius = 30;
   const circumference = 2 * Math.PI * radius;
   const fraction = remainingMs !== null && totalMs > 0 ? Math.min(1, remainingMs / totalMs) : 1;
@@ -48,7 +50,7 @@ export function TimerCard({
     <div className="rounded-2xl border border-line bg-surface p-5">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-base font-medium text-primary">Qolgan vaqt</p>
+          <p className="text-base font-medium text-primary">{t("ex.timeLeft")}</p>
           <div className="mt-2 flex items-center gap-3">
             <Clock className={`h-7 w-7 ${vis.isWarning ? "text-red-400" : "text-primary"}`} aria-hidden />
             <span

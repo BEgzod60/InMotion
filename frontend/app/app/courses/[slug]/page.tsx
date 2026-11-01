@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { Check, Clock, Lock, PlayCircle } from "lucide-react";
@@ -11,6 +12,7 @@ import { useAsync } from "@/lib/hooks/useAsync";
 import { ApiError } from "@/lib/studentApi";
 
 export default function CourseDetailPage() {
+  const { t } = useLanguage();
   const slug = String(useParams().slug ?? "");
   const course = useAsync(() => catalogApi.course(slug), [slug]);
   const [done, setDone] = useState<string[] | null>(null);
@@ -73,14 +75,14 @@ export default function CourseDetailPage() {
           enrolled ? (
             <div className="min-w-[180px]">
               <div className="mb-1.5 flex justify-between text-xs text-muted">
-                <span>Progress</span>
+                <span>{t("course.progress")}</span>
                 <span className="font-semibold text-primary">{percent}%</span>
               </div>
-              <ProgressBar value={percent} label="Kurs progressi" />
+              <ProgressBar value={percent} label={t("course.progressLabel")} />
             </div>
           ) : (
             <button type="button" onClick={enroll} disabled={busy} className="btn-primary focusable">
-              {busy ? "Yozilmoqda..." : "Kursga yozilish"}
+              {busy ? t("course.enrolling") : t("course.enroll")}
             </button>
           )
         }
@@ -101,7 +103,7 @@ export default function CourseDetailPage() {
 
       {data.modules.length === 0 ? (
         <div className="card p-6 text-sm text-muted">
-          Bu kursda hali dars yo&apos;q. Admin panelda modul va dars qo&apos;shing.
+          {t("course.noContent")}
         </div>
       ) : (
         <div className="flex flex-col gap-4">
@@ -121,7 +123,7 @@ export default function CourseDetailPage() {
                         onClick={() => toggle(lesson.id)}
                         disabled={!enrolled}
                         aria-pressed={isDone}
-                        aria-label={`${lesson.title} — ${isDone ? "bajarildi" : "bajarilmagan"}`}
+                        aria-label={t(isDone ? "course.lessonDone" : "course.lessonNotDone", { title: lesson.title })}
                         className={`focusable flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                           isDone
                             ? "border-primary bg-primary text-on-primary"
@@ -138,16 +140,16 @@ export default function CourseDetailPage() {
                       {lesson.duration_minutes > 0 && (
                         <span className="flex shrink-0 items-center gap-1 text-xs text-muted">
                           <Clock className="h-3.5 w-3.5" aria-hidden />
-                          {lesson.duration_minutes} daq
+                          {t("course.minShort", { n: lesson.duration_minutes })}
                         </span>
                       )}
-                      {locked && <Lock className="h-4 w-4 shrink-0 text-muted" aria-label="Yopiq" />}
-                      {lesson.is_free && !enrolled && <span className="chip shrink-0 text-primary">Bepul</span>}
+                      {locked && <Lock className="h-4 w-4 shrink-0 text-muted" aria-label={t("course.locked")} />}
+                      {lesson.is_free && !enrolled && <span className="chip shrink-0 text-primary">{t("common.free")}</span>}
                     </li>
                   );
                 })}
                 {module.lessons.length === 0 && (
-                  <li className="px-5 py-3 text-sm text-muted">Darslar hali qo&apos;shilmagan.</li>
+                  <li className="px-5 py-3 text-sm text-muted">{t("course.noLessons")}</li>
                 )}
               </ul>
             </section>

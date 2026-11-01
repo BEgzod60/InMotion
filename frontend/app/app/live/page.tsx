@@ -1,12 +1,16 @@
+"use client";
+
 import { ComingSoon } from "@/components/ui/ComingSoon";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export default function Page() {
+  const { t } = useLanguage();
   return (
     <ComingSoon
       icon="Video"
-      title="Jonli darslar"
-      description="Ustozlar bilan jonli mashg'ulotlar jadvali."
-      missing="Jonli darslar uchun backend endpoint hali mavjud emas — jadval va video ulanishi qo'shilgandan so'ng shu sahifa real ma'lumot bilan to'ladi."
+      title={t("soon.live.t")}
+      description={t("soon.live.d")}
+      missing={t("soon.live.m")}
     />
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useEffect, useState } from "react";
 import { formatClock } from "@/lib/useServerTimer";
 
@@ -19,6 +20,7 @@ export function BreakScreen({
   onContinue: () => void;
   starting: boolean;
 }) {
+  const { t } = useLanguage();
   const [remaining, setRemaining] = useState(BREAK_MS);
 
   useEffect(() => {
@@ -34,9 +36,9 @@ export function BreakScreen({
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 p-6 text-center">
       <div>
-        <h1 className="text-2xl font-bold text-ink">Tanaffus</h1>
+        <h1 className="text-2xl font-bold text-ink">{t("ex.break")}</h1>
         <p className="mt-1 text-sm text-muted">
-          Bu vaqt test vaqtiga kirmaydi. Dam oling va tayyor bo&apos;lganda davom eting.
+          {t("ex.breakHint")}
         </p>
       </div>
 
@@ -46,7 +48,7 @@ export function BreakScreen({
 
       {over && (
         <p className="text-sm text-muted">
-          Tanaffus tugadi — Math bo&apos;limi siz tugmani bosganda boshlanadi.
+          {t("ex.breakOver")}
         </p>
       )}
 
@@ -55,12 +57,12 @@ export function BreakScreen({
         disabled={starting}
         className="rounded-xl bg-primary px-6 py-3 font-bold text-on-primary disabled:opacity-50"
       >
-        {starting ? "Boshlanmoqda..." : over ? "Math bo'limini boshlash" : "Darhol davom etish"}
+        {starting ? t("tests.starting") : over ? t("ex.startMath") : t("ex.continueNow")}
       </button>
 
       <ul className="max-w-sm text-left text-sm text-muted">
-        <li>• Math bo&apos;limida kalkulyator butun davomida ruxsat etiladi.</li>
-        <li>• Taymer siz boshlagandan keyin ishga tushadi.</li>
+        <li>{t("ex.calcAllowed")}</li>
+        <li>{t("ex.timerStarts")}</li>
       </ul>
     </div>
   );

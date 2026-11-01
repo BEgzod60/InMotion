@@ -1,5 +1,8 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
+
+
 /**
  * Student-produced response input — tech spec: "javob maydoni 5 belgigacha
  * (manfiy son uchun 6); kasr va o'nli kasr qabul qilinadi; maydon ostida
@@ -12,11 +15,11 @@ function maxLength(value: string): number {
   return value.startsWith("-") ? 6 : 5;
 }
 
-function preview(value: string): { text: string; valid: boolean } {
+function preview(value: string, t: ReturnType<typeof useLanguage>["t"]): { text: string; valid: boolean } {
   if (!value) return { text: "—", valid: true };
   if (/^-?\d+\/\d+$/.test(value)) {
     const [num, den] = value.replace("-", "").split("/").map(Number);
-    if (den === 0) return { text: "Maxrajda 0 bo'lishi mumkin emas", valid: false };
+    if (den === 0) return { text: t("ex.sprDenZero"), valid: false };
     const sign = value.startsWith("-") ? -1 : 1;
     const decimal = (sign * num) / den;
     return { text: `${value} = ${Number(decimal.toFixed(4))}`, valid: true };
@@ -24,7 +27,7 @@ function preview(value: string): { text: string; valid: boolean } {
   if (/^-?\d*\.?\d*$/.test(value) && value !== "-" && value !== ".") {
     return { text: value, valid: true };
   }
-  return { text: "Format noto'g'ri — son yoki kasr (masalan 3/4) kiriting", valid: false };
+  return { text: t("ex.sprFormat"), valid: false };
 }
 
 export function SprAnswer({
@@ -34,13 +37,14 @@ export function SprAnswer({
   value: string | null;
   onChange: (value: string) => void;
 }) {
+  const { t } = useLanguage();
   const current = value ?? "";
-  const { text, valid } = preview(current);
+  const { text, valid } = preview(current, t);
 
   return (
     <div className="max-w-sm">
       <label className="mb-1 block text-sm font-medium text-ink" htmlFor="spr">
-        Javobingiz
+        {t("ex.yourAnswer")}
       </label>
       <input
         id="spr"
@@ -54,7 +58,7 @@ export function SprAnswer({
           onChange(next);
         }}
         className="w-full rounded-xl border border-line bg-card px-4 py-3 font-mono text-xl text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none"
-        placeholder="masalan 3.5 yoki 7/2"
+        placeholder={t("ex.sprHint")}
       />
       <div className="mt-2 text-sm">
         <span className="text-muted">Answer preview: </span>

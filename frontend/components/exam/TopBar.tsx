@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { ArrowLeft, BookOpen, Calculator, Flag, PenLine } from "lucide-react";
 import { useState } from "react";
 import Image from "next/image";
@@ -46,12 +47,13 @@ export function TopBar({
   fontStep: number;
   onFontStep: (step: number) => void;
 }) {
+  const { t } = useLanguage();
   const [moreOpen, setMoreOpen] = useState(false);
   const isMath = section === "math";
 
   const toolButtons: { name: ToolName; label: string; show: boolean; icon: React.ReactNode }[] = [
     { name: "highlights", label: "Highlights & Notes", show: !isMath, icon: <PenLine className="h-4 w-4" aria-hidden /> },
-    { name: "calculator", label: "Kalkulyator", show: calculator !== "none", icon: <Calculator className="h-4 w-4" aria-hidden /> },
+    { name: "calculator", label: t("ex.calculator"), show: calculator !== "none", icon: <Calculator className="h-4 w-4" aria-hidden /> },
     { name: "reference", label: "Reference", show: isMath, icon: <BookOpen className="h-4 w-4" aria-hidden /> },
   ];
 
@@ -78,7 +80,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onExit}
-          aria-label="Testdan chiqish"
+          aria-label={t("ex.exit")}
           className="focusable flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-card text-primary hover:bg-card-hover xl:h-12 xl:w-12"
         >
           <ArrowLeft className="h-5 w-5" />
@@ -118,7 +120,7 @@ export function TopBar({
           <div className="relative">
             <button
               onClick={() => setMoreOpen((o) => !o)}
-              aria-label="Ko'proq"
+              aria-label={t("ex.more")}
               className="focusable flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-card text-lg leading-none text-ink hover:bg-card-hover xl:h-12 xl:w-12"
             >
               ⋯
@@ -157,11 +159,11 @@ export function TopBar({
                     }}
                     className={menuItem}
                   >
-                    Line Reader {activeTools.lineReader ? "(yoqilgan)" : ""}
+                    Line Reader {activeTools.lineReader ? t("ex.lineReaderOn") : ""}
                   </button>
                   <div className="my-1 border-t border-line" />
                   <div className="px-3 py-2">
-                    <div className="mb-1 text-xs text-muted">Shrift o&apos;lchami</div>
+                    <div className="mb-1 text-xs text-muted">{t("ex.fontSize")}</div>
                     <div className="flex gap-1">
                       {[0, 1, 2].map((step) => (
                         <button
@@ -189,8 +191,8 @@ export function TopBar({
             className="focusable flex h-10 items-center gap-2 whitespace-nowrap rounded-xl border border-rose-400/60 bg-rose-500/10 px-3 text-sm font-semibold text-rose-400 hover:bg-rose-500/20 xl:h-12 xl:px-5 xl:text-base"
           >
             <Flag className="h-4 w-4" aria-hidden />
-            <span className="hidden sm:inline">Testni yakunlash</span>
-            <span className="sm:hidden">Yakunlash</span>
+            <span className="hidden sm:inline">{t("ex.finishLong")}</span>
+            <span className="sm:hidden">{t("ex.finishShort")}</span>
           </button>
         </div>
       </div>

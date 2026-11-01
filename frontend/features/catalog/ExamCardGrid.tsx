@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import Link from "next/link";
 import { ArrowRight, ClipboardList, Clock, FileQuestion, Lock, Users } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -7,12 +8,6 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
 import { canStartExam, useStartExam } from "@/lib/hooks/useStartExam";
 import type { ExamCard } from "@/types/catalog";
-
-const LEVEL_LABEL: Record<string, string> = {
-  easy: "Oson",
-  medium: "O'rta",
-  hard: "Qiyin",
-};
 
 const LEVEL_DOT: Record<string, string> = {
   easy: "bg-[#0E9F6E]",
@@ -49,8 +44,8 @@ export function ExamCardGrid({
   exams,
   loading,
   rail = false,
-  emptyTitle = "Nashr qilingan test yo'q",
-  emptyDescription = "Admin panelda testni 'published' holatiga o'tkazing.",
+  emptyTitle,
+  emptyDescription,
 }: {
   exams: ExamCard[];
   loading: boolean;
@@ -59,6 +54,7 @@ export function ExamCardGrid({
   /** On phones, lay the cards out as a swipeable strip instead of a column. */
   rail?: boolean;
 }) {
+  const { t, tx } = useLanguage();
   const user = useCurrentUser();
   const { start, starting, error } = useStartExam();
   const colsMd = fitColumns(exams.length, 2);
@@ -108,8 +104,8 @@ export function ExamCardGrid({
               <div className="min-w-0 flex-1">
                 <h3 className="text-base font-bold leading-snug text-ink sm:text-lg">{exam.name}</h3>
                 <p className="mt-0.5 text-sm text-muted">
-                  {exam.category_name ?? "Umumiy"}
-                  {exam.language_name ? ` · ${exam.language_name}` : ""}
+                  {tx(exam.category_name) || t("common.general")}
+                  {exam.language_name ? ` · ${tx(exam.language_name)}` : ""}
                 </p>
               </div>
               <span
@@ -117,7 +113,7 @@ export function ExamCardGrid({
                   exam.price_type === "free" ? "tint-green" : "tint-amber"
                 }`}
               >
-                {exam.price_type === "free" ? "Bepul" : "Pullik"}
+                {exam.price_type === "free" ? t("common.free") : t("common.paid")}
               </span>
             </div>
 
@@ -128,25 +124,25 @@ export function ExamCardGrid({
             <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-ink sm:mt-5 sm:gap-x-5 sm:gap-y-2.5 sm:text-base">
               <div className="flex items-center gap-2">
                 <Clock className="h-[18px] w-[18px] text-muted" aria-hidden />
-                <dt className="sr-only">Davomiyligi</dt>
-                <dd>{exam.duration_minutes} daqiqa</dd>
+                <dt className="sr-only">{t("common.duration")}</dt>
+                <dd>{t("tests.minutes", { n: exam.duration_minutes })}</dd>
               </div>
               <div className="flex items-center gap-2">
                 <FileQuestion className="h-[18px] w-[18px] text-muted" aria-hidden />
-                <dt className="sr-only">Savollar soni</dt>
-                <dd>{exam.question_count} savol</dd>
+                <dt className="sr-only">{t("common.questionCount")}</dt>
+                <dd>{t("tests.questions", { n: exam.question_count })}</dd>
               </div>
               <div className="flex items-center gap-2">
                 <span className={`h-3 w-3 rounded-full ${LEVEL_DOT[exam.level] ?? "bg-line"}`} aria-hidden />
-                <dt className="sr-only">Daraja</dt>
-                <dd>{LEVEL_LABEL[exam.level] ?? exam.level}</dd>
+                <dt className="sr-only">{t("common.level")}</dt>
+                <dd>{exam.level === "easy" || exam.level === "medium" || exam.level === "hard" ? t(`level.${exam.level}`) : exam.level}</dd>
               </div>
             </dl>
 
             {exam.attempts_count > 0 && (
               <p className="mt-2 flex items-center gap-2 text-xs text-muted sm:mt-4 sm:text-sm">
                 <Users className="h-4 w-4" aria-hidden />
-                {exam.attempts_count} marta ishlangan
+                {t("exam.attempts", { n: exam.attempts_count })}
               </p>
             )}
 
@@ -158,10 +154,10 @@ export function ExamCardGrid({
                 className="btn-primary focusable group mt-4 h-11 w-full text-base sm:mt-6 sm:h-12"
               >
                 {starting === exam.id ? (
-                  "Boshlanmoqda..."
+                  t("tests.starting")
                 ) : (
                   <>
-                    Boshlash
+                    {t("tests.start")}
                     <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
                   </>
                 )}
@@ -169,8 +165,8 @@ export function ExamCardGrid({
             ) : (
               <Link
                 href="/app/premium"
-                aria-label="Pullik test: obuna bo'lish"
-                title="Obuna bo'lish"
+                aria-label={t("tests.paidLock")}
+                title={t("tests.subscribe")}
                 className="focusable mt-4 flex h-11 w-full items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-500 transition hover:bg-amber-500/20 sm:mt-6 sm:h-12"
               >
                 <Lock className="h-6 w-6" aria-hidden />
@@ -180,7 +176,7 @@ export function ExamCardGrid({
         ))}
 
         {exams.length === 0 && (
-          <EmptyState icon="ClipboardList" title={emptyTitle} description={emptyDescription} />
+          <EmptyState icon="ClipboardList" title={emptyTitle ?? t("exam.noPublished")} description={emptyDescription ?? t("exam.noPublishedHint")} />
         )}
       </div>
     </>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Bookmark } from "lucide-react";
 import { QuestionOut } from "@/lib/studentApi";
 import { LocalAnswer } from "@/lib/useExam";
@@ -25,6 +26,7 @@ export function QuestionPane({
   onToggleEliminator: () => void;
   onChange: (patch: Partial<LocalAnswer>) => void;
 }) {
+  const { t } = useLanguage();
   const eliminated = answer.eliminated ?? [];
 
   function select(letter: string) {
@@ -60,7 +62,7 @@ export function QuestionPane({
           aria-pressed={answer.marked}
         >
           <Bookmark className={`h-4 w-4 ${answer.marked ? "fill-amber-400" : ""}`} aria-hidden />
-          Belgilash
+          {t("ex.mark")}
         </button>
       </div>
 
@@ -137,7 +139,7 @@ export function QuestionPane({
           onClick={() => onChange({ eliminated: [] })}
           className="mt-3 self-start text-sm text-primary underline"
         >
-          Undo — chiziqlarni tiklash
+          {t("ex.undo")}
         </button>
       )}
     </div>

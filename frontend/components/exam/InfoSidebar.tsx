@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { BookOpen, FileText, Layers, ListChecks, Trophy } from "lucide-react";
 import { TimerCard, TimerVisibility } from "./Timer";
 
@@ -23,13 +24,14 @@ export function InfoSidebar({
   questionType: string;
   answeredCount: number;
 }) {
+  const { t } = useLanguage();
   const percent = questionCount ? Math.round((answeredCount / questionCount) * 100) : 0;
   const rows = [
-    { icon: BookOpen, label: "Fani", value: subject },
-    { icon: Layers, label: "Modul", value: moduleName },
-    { icon: ListChecks, label: "Umumiy savollar", value: `${questionCount} ta` },
-    { icon: FileText, label: "Savol turi", value: questionType },
-    { icon: Trophy, label: "Baholash", value: "Adaptiv SAT shkalasi" },
+    { icon: BookOpen, label: t("ex.subject"), value: subject },
+    { icon: Layers, label: t("ex.module"), value: moduleName },
+    { icon: ListChecks, label: t("ex.totalQuestions"), value: t("ex.nQuestions", { n: questionCount }) },
+    { icon: FileText, label: t("ex.questionType"), value: questionType },
+    { icon: Trophy, label: t("ex.grading"), value: t("ex.gradingScale") },
   ];
 
   return (
@@ -37,7 +39,7 @@ export function InfoSidebar({
       <TimerCard remainingMs={remainingMs} totalMs={totalMs} vis={vis} />
 
       <div className="rounded-2xl border border-line bg-surface p-5">
-        <h2 className="text-lg font-bold text-ink">Test ma&apos;lumotlari</h2>
+        <h2 className="text-lg font-bold text-ink">{t("ex.testInfo")}</h2>
         <ul className="mt-4 flex flex-col gap-4">
           {rows.map(({ icon: IconComponent, label, value }) => (
             <li key={label} className="flex items-center gap-3">
@@ -54,7 +56,7 @@ export function InfoSidebar({
 
         <div className="mt-6">
           <div className="flex items-baseline justify-between">
-            <span className="font-semibold text-ink">Bajarilgan</span>
+            <span className="font-semibold text-ink">{t("ex.done")}</span>
             <span className="font-bold text-ink">
               {answeredCount} / {questionCount}
             </span>

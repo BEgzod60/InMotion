@@ -1,12 +1,16 @@
+"use client";
+
 import { ComingSoon } from "@/components/ui/ComingSoon";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export default function Page() {
+  const { t } = useLanguage();
   return (
     <ComingSoon
       icon="Library"
-      title="Savollar banki"
-      description="Mavzu bo'yicha alohida savollar ustida mashq."
-      missing="Savollar banki talaba uchun ochiq endpoint talab qiladi. Hozircha savollar faqat test ichida va admin panelda mavjud."
+      title={t("soon.bank.t")}
+      description={t("soon.bank.d")}
+      missing={t("soon.bank.m")}
     />
   );
 }

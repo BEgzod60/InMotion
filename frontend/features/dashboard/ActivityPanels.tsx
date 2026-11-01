@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -19,6 +20,7 @@ function totalScore(a: AttemptListItem): number | null {
 
 /** Tests started per day for the last 7 days, today last. */
 function WeeklyActivity({ attempts }: { attempts: AttemptListItem[] }) {
+  const { t } = useLanguage();
   const [grown, setGrown] = useState(false);
   useEffect(() => {
     const frame = requestAnimationFrame(() => setGrown(true));
@@ -42,8 +44,8 @@ function WeeklyActivity({ attempts }: { attempts: AttemptListItem[] }) {
   return (
     <div className="card flex flex-col p-4 sm:p-5">
       <div className="flex items-baseline justify-between">
-        <h3 className="font-bold text-ink">Haftalik faollik</h3>
-        <span className="text-xs text-muted">{total} ta test · 7 kun</span>
+        <h3 className="font-bold text-ink">{t("act.weekly")}</h3>
+        <span className="text-xs text-muted">{t("act.weeklyTotal", { n: total })}</span>
       </div>
       <div className="mt-3 flex h-24 items-end gap-2 sm:mt-5 sm:h-36 sm:gap-2.5">
         {days.map((d, i) => (
@@ -97,6 +99,7 @@ function Sparkline({ values }: { values: number[] }) {
 }
 
 function RecentResults({ attempts }: { attempts: AttemptListItem[] }) {
+  const { t, locale } = useLanguage();
   const finished = attempts
     .filter((a) => a.status === "completed")
     .sort((a, b) => +new Date(b.finished_at ?? b.started_at) - +new Date(a.finished_at ?? a.started_at));
@@ -110,15 +113,15 @@ function RecentResults({ attempts }: { attempts: AttemptListItem[] }) {
   return (
     <div className="card flex flex-col p-4 sm:p-5">
       <div className="flex items-baseline justify-between">
-        <h3 className="font-bold text-ink">So&apos;nggi natijalar</h3>
+        <h3 className="font-bold text-ink">{t("act.recent")}</h3>
         <Link href="/app/results" className="focusable flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-soft">
-          Hammasi <ArrowRight className="h-4 w-4" />
+          {t("act.all")} <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 
       {recent.length === 0 ? (
         <p className="mt-6 text-sm text-muted">
-          Hali yakunlangan test yo&apos;q. Birinchi testni yeching — natija shu yerda paydo bo&apos;ladi.
+          {t("act.recentEmpty")}
         </p>
       ) : (
         <>
@@ -137,7 +140,7 @@ function RecentResults({ attempts }: { attempts: AttemptListItem[] }) {
                         {a.test_name}
                       </span>
                       <span className="block text-xs text-muted">
-                        {new Date(a.finished_at ?? a.started_at).toLocaleDateString("uz-UZ", {
+                        {new Date(a.finished_at ?? a.started_at).toLocaleDateString(locale, {
                           day: "numeric",
                           month: "short",
                         })}
@@ -164,6 +167,7 @@ export function ActivityPanels({
   attempts: AttemptListItem[] | null;
   loading: boolean;
 }) {
+  const { t } = useLanguage();
   if (loading) {
     return (
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
@@ -174,7 +178,7 @@ export function ActivityPanels({
   }
   if (!attempts) {
     return (
-      <EmptyState icon="TrendingUp" title="Faollik yuklanmadi" description="Sahifani yangilab ko'ring." />
+      <EmptyState icon="TrendingUp" title={t("act.failed")} description={t("act.refresh")} />
     );
   }
   return (
