@@ -1,3 +1,5 @@
+"use client";
+
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 import Link from "next/link";

@@ -16,7 +16,7 @@ import sys
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
-from aiogram.types import MenuButtonWebApp, WebAppInfo
+from aiogram.types import BotCommand, MenuButtonWebApp, WebAppInfo
 
 from app.core.config import get_settings
 from bot.handlers import router
@@ -42,6 +42,21 @@ async def main() -> None:
         await bot.set_chat_menu_button(
             menu_button=MenuButtonWebApp(text="UPscore", web_app=WebAppInfo(url=settings.telegram_webapp_url))
         )
+
+    # What a person sees BEFORE pressing "Start": description, short bio, commands.
+    await bot.set_my_description(
+        "UPscore — SAT, IELTS va Milliy sertifikat imtihonlariga tayyorlanish platformasi.\n\n"
+        "🎯 Haqiqiy formatdagi mock testlar\n📊 Batafsil tahlil\n🏆 Ball va yutuqlar\n\n"
+        "Boshlash uchun «Start» tugmasini bosing."
+    )
+    await bot.set_my_short_description("Imtihonlarga tayyorgarlik: mock testlar, tahlil va yutuqlar 🎯")
+    await bot.set_my_commands(
+        [
+            BotCommand(command="start", description="Boshlash"),
+            BotCommand(command="app", description="Ilovani ochish"),
+            BotCommand(command="help", description="Yordam"),
+        ]
+    )
 
     await bot.delete_webhook(drop_pending_updates=False)
     logger.info("UPscore bot polling boshlandi")

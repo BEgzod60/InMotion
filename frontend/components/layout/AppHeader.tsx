@@ -429,13 +429,17 @@ export function AppHeader({
             {t("premium")}
           </Link>
 
-          <LanguageSwitcher />
+          {/* On phones these two live in the menu drawer instead, so the
+              header row stays clear of the logo. */}
+          <div className="hidden lg:block">
+            <LanguageSwitcher />
+          </div>
 
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
-            className="focusable rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink"
+            className="focusable hidden rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink lg:block"
           >
             {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
           </button>
@@ -535,6 +539,19 @@ export function AppHeader({
         }
       >
         <nav aria-label="Mobil menyu">
+          {/* Theme and language: the controls that no longer fit in the phone header. */}
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-card px-3 py-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
+              className="focusable flex items-center gap-2.5 rounded-lg py-1 text-sm font-semibold text-ink"
+            >
+              {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+              {theme === "dark" ? t("theme.light") : t("theme.dark")}
+            </button>
+            <LanguageSwitcher />
+          </div>
           <form onSubmit={submitSearch} role="search" className="relative mb-3">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input

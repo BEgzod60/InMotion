@@ -26,5 +26,107 @@ services:
       timeout: 3s
       retries: 10
 
+  # ---- Production stack: `docker compose --profile prod up -d --build` ----
+  redis:
+    profiles: ["prod"]
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - upscore_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    profiles: ["prod"]
+    build: ./backend
+    restart: unless-stopped
+    environment: &backend_env
+      ENVIRONMENT: prod
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-upscore}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-upscore}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET ni .env da belgilang}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:?FRONTEND_ORIGIN ni .env da belgilang}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      TELEGRAM_WEBAPP_URL: ${TELEGRAM_WEBAPP_URL:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    # Migrations and the (idempotent) exam taxonomy run before the server starts.
+    command: >
+      sh -c "alembic upgrade head
+      && python -m scripts.seed_catalog
+      && python -m scripts.seed_directions
+      && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"
+    volumes:
+      - upscore_media:/app/media
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  worker:
+    profiles: ["prod"]
+    build: ./backend
+    restart: unless-stopped
+    environment: *backend_env
+    command: ["arq", "app.worker.main.WorkerSettings"]
+    volumes:
+      - upscore_media:/app/media
+    depends_on:
+      api: { condition: service_healthy }
+
+  bot:
+    profiles: ["prod"]
+    build: ./backend
+    restart: unless-stopped
+    environment: *backend_env
+    command: ["python", "-m", "bot.main"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  frontend:
+    profiles: ["prod"]
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://api:8000
+    restart: unless-stopped
+    depends_on:
+      - api
+
+  nginx:
+    profiles: ["prod"]
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    environment:
+      UPSCORE_DOMAIN: ${UPSCORE_DOMAIN:?UPSCORE_DOMAIN ni .env da belgilang}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - upscore_certbot_www:/var/www/certbot
+      - upscore_letsencrypt:/etc/letsencrypt
+    depends_on:
+      - api
+      - frontend
+
 volumes:
   upscore_pgdata:
+  upscore_redis:
+  upscore_media:
+  upscore_certbot_www:
+  upscore_letsencrypt:
