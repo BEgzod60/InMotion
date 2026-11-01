@@ -19,6 +19,8 @@ export interface UserOut {
   role: string;
   language: string;
   points: number;
+  /** Subscription plan; absent until the backend provides one. */
+  plan?: "pro" | "premium" | null;
 }
 
 export interface TestOut {
@@ -85,6 +87,8 @@ export interface CurrentModuleOut {
   module_session: ModuleSessionOut;
   section: "rw" | "math";
   stage: number;
+  /** Decided by the server per module; "none" hides the calculator entirely. */
+  calculator: "none" | "basic" | "graphing";
   questions: QuestionOut[];
   answers: AnswerOut[];
   server_now: string;

@@ -25,7 +25,7 @@ export default function PremiumPage() {
     setNotice(`${what} uchun to'lov tizimi hozircha ulanmagan. Ishga tushganda sizga xabar beramiz.`);
 
   return (
-    <div className="mx-auto flex max-w-[1070px] flex-col gap-6 sm:gap-10">
+    <div className="mx-auto flex max-w-[1320px] flex-col gap-6 sm:gap-10">
       {notice && (
         <div
           role="status"

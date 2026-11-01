@@ -10,7 +10,6 @@ import {
   normalize,
   trigScope,
 } from "@/lib/graphing/engine";
-import { FloatingPanel } from "./FloatingPanel";
 import { GraphPanel } from "./GraphPanel";
 
 /**
@@ -78,7 +77,8 @@ function sliderStep(value: number | undefined): number {
   return sliderBound(value) > 20 ? 1 : 0.1;
 }
 
-export function GraphingCalculator({ onClose }: { onClose: () => void }) {
+/** Panel-less body; `CalculatorTool` supplies the window around it. */
+export function GraphingCalculatorBody() {
   const [rows, setRows] = useState<Row[]>([{ id: makeId(), text: "" }]);
   const [sliders, setSliders] = useState<Record<string, number>>({});
   const [activeRow, setActiveRow] = useState<string | null>(null);
@@ -179,13 +179,7 @@ export function GraphingCalculator({ onClose }: { onClose: () => void }) {
   }, [params, tableItem, tableStart, tableStep]);
 
   return (
-    <FloatingPanel
-      title="Grafik kalkulyator"
-      onClose={onClose}
-      initialWidth={620}
-      initialHeight={460}
-      resizable
-    >
+    <>
       <div className="flex h-full min-h-0 flex-col md:flex-row">
         {/* expression list */}
         <div className="flex w-full shrink-0 flex-col border-b border-gray-200 md:w-60 md:border-b-0 md:border-r">
@@ -412,7 +406,7 @@ export function GraphingCalculator({ onClose }: { onClose: () => void }) {
           </div>
         </div>
       </div>
-    </FloatingPanel>
+    </>
   );
 }
 

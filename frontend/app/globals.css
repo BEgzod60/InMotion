@@ -324,6 +324,20 @@ body {
   }
 }
 
+/* The last card of a grid stretches over any empty cells in its final row,
+   so a lone card never leaves a hole next to it. The component sets
+   --span-2 / --span-3 / --span-lg (the span needed at each column count). */
+.last-fill { grid-column: span 1; }
+@media (min-width: 420px) { .last-fill { grid-column: span var(--span-2, 1); } }
+@media (min-width: 768px) { .last-fill { grid-column: span var(--span-3, 1); } }
+@media (min-width: 1024px) { .last-fill { grid-column: span var(--span-lg, 1); } }
+@media (min-width: 1280px) { .last-fill { grid-column: span var(--span-xl, var(--span-lg, 1)); } }
+
+/* A grid whose column count follows how many cards there are, so a short row
+   never leaves empty columns (--cols-md / --cols-xl are set by the component). */
+@media (min-width: 768px) { .fit-grid { grid-template-columns: repeat(var(--cols-md, 2), minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .fit-grid { grid-template-columns: repeat(var(--cols-xl, 3), minmax(0, 1fr)); } }
+
 /* Native form controls follow the theme: without color-scheme the browser
    paints dropdown lists and file buttons white, so light text vanishes on
    them in dark mode. */

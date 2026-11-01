@@ -321,3 +321,20 @@ async def test_providers_endpoint_reports_configuration(client, telegram_bot):
     assert resp.status_code == 200
     assert resp.json()["telegram"] is True
     assert resp.json()["telegram_bot"] == "UPscoreBot"
+
+
+@pytest.mark.asyncio
+async def test_dev_tunnel_origin_is_used_for_oauth_redirects(client, monkeypatch):
+    """Behind a dev tunnel the browser must be sent back to the tunnel's origin,
+    not to localhost; outside dev the forwarded header is ignored."""
+    from app.api.v1.endpoints import auth as auth_endpoint
+
+    headers = {"x-forwarded-host": "demo.trycloudflare.com", "x-forwarded-proto": "https"}
+
+    monkeypatch.setattr(auth_endpoint.settings, "environment", "dev")
+    dev = await client.get("/api/v1/auth/google/start", headers=headers, follow_redirects=False)
+    assert dev.headers["location"].startswith("https://demo.trycloudflare.com/?auth_error=")
+
+    monkeypatch.setattr(auth_endpoint.settings, "environment", "production")
+    prod = await client.get("/api/v1/auth/google/start", headers=headers, follow_redirects=False)
+    assert "trycloudflare" not in prod.headers["location"]

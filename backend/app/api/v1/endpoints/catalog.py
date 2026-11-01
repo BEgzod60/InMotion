@@ -34,6 +34,7 @@ from app.schemas.catalog import (
     PlatformStatsOut,
 )
 from app.services import catalog as catalog_service
+from app.services.leaderboard import LeaderboardOut, build_leaderboard
 from app.services.platform_stats import platform_stats
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
@@ -50,6 +51,17 @@ async def get_navigation(db: DbSession) -> NavigationOut:
 @router.get("/stats", response_model=PlatformStatsOut)
 async def get_platform_stats(db: DbSession) -> PlatformStatsOut:
     return await platform_stats(db)
+
+
+@router.get("/leaderboard", response_model=LeaderboardOut)
+async def get_leaderboard(
+    db: DbSession,
+    user: OptionalUser,
+    category: Optional[str] = Query(None, description="Direction slug; omit for all sections"),
+    limit: int = Query(20, ge=1, le=100),
+) -> LeaderboardOut:
+    """Olympiad ranking by best completed attempt — public, with the caller's own row when signed in."""
+    return await build_leaderboard(db, category, user, limit)
 
 
 @router.get("/categories", response_model=list[CategoryWithCounts])
