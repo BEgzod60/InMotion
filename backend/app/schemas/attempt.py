@@ -60,8 +60,6 @@ class CurrentModuleOut(BaseModel):
     module_session: ModuleSessionOut
     section: str
     stage: int
-    # "none" | "graphing" — server-decided, see services/exam_tools.py.
-    calculator: str = "none"
     questions: list[QuestionOut]
     answers: list[AnswerOut]
     # Client computes remaining time as `deadline - server_now` instead of

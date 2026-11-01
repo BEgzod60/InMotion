@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Award, Crown, Flame, LineChart, Settings } from "lucide-react";
-import { Avatar } from "@/components/ui/Avatar";
 import { CountUp } from "@/components/ui/CountUp";
 import type { UserOut } from "@/lib/studentApi";
 import type { DashboardStats } from "@/types/catalog";
@@ -26,6 +25,7 @@ export function ProfileHero({
   statsLoading: boolean;
 }) {
   const name = user?.name?.trim() || "Foydalanuvchi";
+  const initial = name.charAt(0).toUpperCase();
 
   return (
     <section className="relative isolate overflow-hidden rounded-3xl bg-navy">
@@ -42,14 +42,22 @@ export function ProfileHero({
         aria-hidden
       />
 
-      <div className="grid items-center gap-4 px-4 py-5 sm:gap-8 sm:px-10 sm:py-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:py-12">
-        <div className="flex animate-rise-in items-center gap-4 sm:gap-6">
-          <Avatar
-            name={user?.name}
-            src={user?.avatar_url}
-            className="h-16 w-16 rounded-2xl shadow-[0_10px_40px_-8px_rgba(1,101,254,0.9)] ring-2 ring-white/30 sm:h-24 sm:w-24 sm:rounded-3xl sm:ring-4"
-            textClassName="text-2xl sm:text-4xl"
-          />
+      <div className="grid items-center gap-8 px-6 py-10 sm:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:py-12">
+        <div className="flex animate-rise-in flex-wrap items-center gap-6">
+          {user?.avatar_url ? (
+            <Image
+              src={user.avatar_url}
+              alt=""
+              width={96}
+              height={96}
+              unoptimized
+              className="h-24 w-24 rounded-3xl object-cover ring-4 ring-white/30"
+            />
+          ) : (
+            <span className="flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-[#0165FE] to-[#8B5CF6] text-4xl font-extrabold text-white shadow-[0_10px_40px_-8px_rgba(1,101,254,0.9)] ring-4 ring-white/30">
+              {initial}
+            </span>
+          )}
 
           <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur">

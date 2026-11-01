@@ -71,79 +71,6 @@ const config: Config = {
         shimmer: {
           "100%": { transform: "translateX(100%)" },
         },
-        // Loading mascot: a running bounce, its ground shadow, a sweeping bar and pulsing dots.
-        "mascot-run": {
-          "0%, 100%": { transform: "translateY(0) rotate(-3deg)" },
-          "50%": { transform: "translateY(-16px) rotate(3deg)" },
-        },
-        "mascot-shadow": {
-          "0%, 100%": { transform: "scaleX(1)", opacity: "0.35" },
-          "50%": { transform: "scaleX(0.7)", opacity: "0.15" },
-        },
-        // Greeting mascot: slow hover with a tiny sway, like it is waving hello.
-        "mascot-hover": {
-          "0%, 100%": { transform: "translateY(0) rotate(-1.5deg)" },
-          "50%": { transform: "translateY(-10px) rotate(2deg)" },
-        },
-        "bubble-pop": {
-          "0%": { opacity: "0", transform: "scale(0.4) translateY(10px)" },
-          "60%": { opacity: "1", transform: "scale(1.08) translateY(0)" },
-          "100%": { opacity: "1", transform: "scale(1) translateY(0)" },
-        },
-        "bubble-bob": {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-4px)" },
-        },
-        // Neon speech: letters spring in one by one, the glow breathes.
-        "letter-in": {
-          "0%": { opacity: "0", transform: "translateY(10px) scale(0.6)" },
-          "70%": { opacity: "1", transform: "translateY(-2px) scale(1.1)" },
-          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
-        },
-        "neon-glow": {
-          "0%, 100%": {
-            textShadow: "0 0 4px #7cc0ff, 0 0 10px #2f8cff, 0 0 22px #0165fe",
-            boxShadow: "0 0 10px rgba(47,140,255,0.55), inset 0 0 10px rgba(47,140,255,0.25)",
-          },
-          "50%": {
-            textShadow: "0 0 6px #b5dbff, 0 0 16px #4aa0ff, 0 0 34px #1a74ff",
-            boxShadow: "0 0 18px rgba(47,140,255,0.85), inset 0 0 14px rgba(47,140,255,0.4)",
-          },
-        },
-        // Yellow neon variant for the greeting bubble.
-        "neon-gold": {
-          "0%, 100%": {
-            textShadow: "0 0 2px rgba(255,242,176,0.7), 0 0 8px rgba(255,210,63,0.75)",
-            boxShadow: "0 0 12px rgba(255,210,63,0.5), inset 0 0 12px rgba(255,210,63,0.18)",
-          },
-          "50%": {
-            textShadow: "0 0 3px rgba(255,251,224,0.8), 0 0 12px rgba(255,224,102,0.9)",
-            boxShadow: "0 0 24px rgba(255,210,63,0.85), inset 0 0 16px rgba(255,210,63,0.32)",
-          },
-        },
-        // Lively greeting: a hop with squash-and-stretch, then a tilting wave, then a rest.
-        "mascot-dance": {
-          "0%, 100%": { transform: "translateY(0) rotate(0deg) scale(1, 1)" },
-          "10%": { transform: "translateY(0) rotate(0deg) scale(1.06, 0.92)" },
-          "25%": { transform: "translateY(-26px) rotate(-6deg) scale(0.97, 1.05)" },
-          "40%": { transform: "translateY(0) rotate(0deg) scale(1.06, 0.93)" },
-          "50%": { transform: "translateY(-8px) rotate(5deg) scale(1, 1)" },
-          "60%": { transform: "translateY(-4px) rotate(-5deg)" },
-          "70%": { transform: "translateY(-8px) rotate(5deg)" },
-          "80%": { transform: "translateY(0) rotate(-2deg)" },
-        },
-        "sparkle": {
-          "0%, 100%": { opacity: "0", transform: "scale(0.4) rotate(0deg)" },
-          "50%": { opacity: "1", transform: "scale(1) rotate(25deg)" },
-        },
-        "load-bar": {
-          "0%": { transform: "translateX(-110%)" },
-          "100%": { transform: "translateX(260%)" },
-        },
-        "dot-blink": {
-          "0%, 80%, 100%": { opacity: "0.25" },
-          "40%": { opacity: "1" },
-        },
         // Rotating headline word: drops in from below with a slight blur.
         "word-in": {
           from: { opacity: "0", transform: "translateY(60%)", filter: "blur(6px)" },
@@ -190,18 +117,6 @@ const config: Config = {
         float: "float 6s ease-in-out infinite",
         "ken-burns": "ken-burns 22s ease-in-out infinite alternate",
         shimmer: "shimmer 1.6s infinite",
-        "mascot-run": "mascot-run 0.7s ease-in-out infinite",
-        "mascot-shadow": "mascot-shadow 0.7s ease-in-out infinite",
-        "mascot-hover": "mascot-hover 6s ease-in-out infinite",
-        "bubble-pop": "bubble-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both",
-        "bubble-bob": "bubble-bob 3s ease-in-out infinite",
-        "letter-in": "letter-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both",
-        "neon-glow": "neon-glow 2.4s ease-in-out infinite",
-        "neon-gold": "neon-gold 2.2s ease-in-out infinite",
-        "mascot-dance": "mascot-dance 3.6s ease-in-out infinite",
-        sparkle: "sparkle 2s ease-in-out infinite",
-        "load-bar": "load-bar 1.4s ease-in-out infinite",
-        "dot-blink": "dot-blink 1.2s infinite",
         "glow-pulse": "glow-pulse 3s ease-in-out infinite",
         wiggle: "wiggle 1.6s ease-in-out infinite",
         "spin-slow": "spin 7s linear infinite",

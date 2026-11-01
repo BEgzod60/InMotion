@@ -30,21 +30,6 @@ function tintFor(name: string | null): string {
   return TINTS[hash % TINTS.length];
 }
 
-/**
- * Columns for `count` cards, at most `max`: prefers a count that divides
- * evenly (4 cards -> 2x2, 6 -> 3x2) and otherwise uses `max` columns, where
- * the last card stretches over the leftover cells.
- */
-function fitColumns(count: number, max: number): number {
-  if (count <= 1) return 1;
-  for (let cols = Math.min(max, count); cols >= 2; cols--) {
-    if (count % cols === 0) return cols;
-  }
-  return Math.min(max, count);
-}
-
-const fillSpan = (count: number, cols: number) => (cols - (count % cols)) % cols + 1;
-
 export function ExamCardGrid({
   exams,
   loading,
@@ -59,8 +44,6 @@ export function ExamCardGrid({
   const router = useRouter();
   const [starting, setStarting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const colsMd = fitColumns(exams.length, 2);
-  const colsXl = fitColumns(exams.length, 3);
 
   async function start(examId: string) {
     setStarting(examId);
@@ -93,23 +76,11 @@ export function ExamCardGrid({
           {error}
         </p>
       )}
-      <div
-        className={`${rail ? "rail " : ""}fit-grid grid gap-3 md:gap-6`}
-        style={{ "--cols-md": colsMd, "--cols-xl": colsXl } as React.CSSProperties}
-      >
-        {exams.map((exam, index) => (
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {exams.map((exam) => (
           <article
             key={exam.id}
-            style={
-              index === exams.length - 1
-                ? ({
-                    "--span-3": fillSpan(exams.length, colsMd),
-                    "--span-lg": fillSpan(exams.length, colsMd),
-                    "--span-xl": fillSpan(exams.length, colsXl),
-                  } as React.CSSProperties)
-                : undefined
-            }
-            className={`${index === exams.length - 1 ? "last-fill " : ""}card flex flex-col p-4 transition-all sm:p-6 duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card`}
+            className="card flex flex-col p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card"
           >
             <div className="flex items-start gap-4">
               <span

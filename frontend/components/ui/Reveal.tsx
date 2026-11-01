@@ -15,13 +15,11 @@ export function Reveal({
   children,
   delay = 0,
   className = "",
-  style,
 }: {
   children: React.ReactNode;
   /** Stagger in milliseconds, for sibling cards revealed as a group. */
   delay?: number;
   className?: string;
-  style?: React.CSSProperties;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -59,7 +57,7 @@ export function Reveal({
     <div
       ref={ref}
       className={`reveal ${visible ? "is-visible" : ""} ${className}`.trim()}
-      style={delay ? { ...style, transitionDelay: `${delay}ms` } : style}
+      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}
     </div>

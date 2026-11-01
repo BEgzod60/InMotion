@@ -5,8 +5,6 @@ bot (`bot.handlers`) so registration behaves identically whether the
 student signs up through the mini app or by talking to the bot directly.
 """
 
-from typing import Optional
-
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,13 +24,6 @@ async def get_or_create_user(
     if identity:
         user = await db.get(User, identity.user_id)
         assert user is not None
-        # Keep the provider photo fresh (it is only stored at sign-up otherwise,
-        # so accounts created before photos were saved would stay initial-only).
-        photo = profile.get("photo_url")
-        if photo and user.avatar_url != photo:
-            user.avatar_url = photo
-            await db.commit()
-            await db.refresh(user)
         return user
 
     user = User(
@@ -52,23 +43,6 @@ async def get_or_create_user(
             raw_profile=profile,
         )
     )
-    await db.commit()
-    await db.refresh(user)
-    return user
-
-
-def clean_person_name(text: Optional[str]) -> Optional[str]:
-    """A usable "Ism Familiya" from free text, or None if it is not one."""
-    name = " ".join((text or "").split())
-    if not 2 <= len(name) <= 80 or name.startswith("/"):
-        return None
-    if not any(ch.isalpha() for ch in name):
-        return None
-    return name
-
-
-async def save_name(db: AsyncSession, user: User, name: str) -> User:
-    user.name = name
     await db.commit()
     await db.refresh(user)
     return user

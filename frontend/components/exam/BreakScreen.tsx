@@ -34,18 +34,18 @@ export function BreakScreen({
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 p-6 text-center">
       <div>
-        <h1 className="text-2xl font-bold text-ink">Tanaffus</h1>
-        <p className="mt-1 text-sm text-muted">
+        <h1 className="text-2xl font-semibold">Tanaffus</h1>
+        <p className="mt-1 text-sm text-gray-600">
           Bu vaqt test vaqtiga kirmaydi. Dam oling va tayyor bo&apos;lganda davom eting.
         </p>
       </div>
 
-      <div className="font-mono text-6xl font-bold tabular-nums text-ink">
+      <div className="font-mono text-6xl font-semibold tabular-nums">
         {formatClock(remaining)}
       </div>
 
       {over && (
-        <p className="text-sm text-muted">
+        <p className="text-sm text-gray-600">
           Tanaffus tugadi — Math bo&apos;limi siz tugmani bosganda boshlanadi.
         </p>
       )}
@@ -53,12 +53,12 @@ export function BreakScreen({
       <button
         onClick={onContinue}
         disabled={starting}
-        className="rounded-xl bg-primary px-6 py-3 font-bold text-on-primary disabled:opacity-50"
+        className="rounded-lg bg-brand px-6 py-3 font-medium text-white disabled:opacity-50"
       >
         {starting ? "Boshlanmoqda..." : over ? "Math bo'limini boshlash" : "Darhol davom etish"}
       </button>
 
-      <ul className="max-w-sm text-left text-sm text-muted">
+      <ul className="max-w-sm text-left text-sm text-gray-500">
         <li>• Math bo&apos;limida kalkulyator butun davomida ruxsat etiladi.</li>
         <li>• Taymer siz boshlagandan keyin ishga tushadi.</li>
       </ul>

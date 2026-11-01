@@ -28,23 +28,23 @@ export function CheckYourWork({
 
   return (
     <div className="mx-auto flex h-full max-w-3xl flex-col overflow-y-auto p-6">
-      <h1 className="mb-1 text-2xl font-bold text-ink">Check your work</h1>
-      <p className="mb-5 text-sm text-muted">
+      <h1 className="mb-1 text-2xl font-semibold">Check your work</h1>
+      <p className="mb-5 text-sm text-gray-600">
         {sectionLabel} — modulni topshirishdan oldin javoblaringizni tekshiring. Topshirgandan
         keyin bu modulga qaytib bo&apos;lmaydi.
       </p>
 
       <div className="mb-5 flex gap-4 text-sm">
-        <span className="rounded-lg bg-card px-3 py-1 text-ink">
+        <span className="rounded bg-gray-100 px-3 py-1">
           Javob berilgan: <b>{questions.length - unanswered.length}</b> / {questions.length}
         </span>
         {unanswered.length > 0 && (
-          <span className="rounded-lg bg-red-500/15 px-3 py-1 text-red-400">
+          <span className="rounded bg-red-50 px-3 py-1 text-red-700">
             Javobsiz: <b>{unanswered.length}</b>
           </span>
         )}
         {marked.length > 0 && (
-          <span className="rounded-lg bg-amber-400/15 px-3 py-1 text-amber-400">
+          <span className="rounded bg-amber-50 px-3 py-1 text-amber-800">
             Belgilangan: <b>{marked.length}</b>
           </span>
         )}
@@ -58,10 +58,10 @@ export function CheckYourWork({
             <button
               key={q.id}
               onClick={() => onJump(i)}
-              className={`relative flex h-11 items-center justify-center rounded-xl text-sm font-bold ${
+              className={`relative flex h-11 items-center justify-center rounded text-sm font-medium ${
                 answered
-                  ? "border border-emerald-500/60 bg-emerald-500/15 text-emerald-400"
-                  : "border-2 border-dashed border-red-400/70 text-red-400"
+                  ? "bg-gray-900 text-white"
+                  : "border-2 border-dashed border-red-400 text-red-600"
               }`}
             >
               {i + 1}
@@ -78,7 +78,7 @@ export function CheckYourWork({
       <button
         onClick={onSubmit}
         disabled={submitting}
-        className="self-start rounded-lg bg-primary px-6 py-3 font-bold text-on-primary disabled:opacity-50"
+        className="self-start rounded-lg bg-brand px-6 py-2.5 font-medium text-white disabled:opacity-50"
       >
         {submitting ? "Topshirilmoqda..." : "Modulni topshirish"}
       </button>

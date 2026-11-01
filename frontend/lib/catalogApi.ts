@@ -8,7 +8,6 @@ import type {
   DashboardStats,
   ExamCard,
   Language,
-  LeaderboardOut,
   NavigationOut,
   PlatformStats,
 } from "@/types/catalog";
@@ -22,8 +21,6 @@ export const catalogApi = {
   categories: () => api<Category[]>("/catalog/categories"),
   category: (slug: string) => api<CategoryDetail>(`/catalog/categories/${slug}`),
   stats: () => api<PlatformStats>("/catalog/stats"),
-  leaderboard: (category?: string, limit = 20) =>
-    api<LeaderboardOut>(`/catalog/leaderboard${query({ category, limit })}`),
   languages: () => api<Language[]>("/catalog/languages"),
   exams: (
     params: { category?: string; language?: string; limit?: number; sort?: "new" | "popular" } = {}

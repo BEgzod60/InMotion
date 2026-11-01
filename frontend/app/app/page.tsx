@@ -5,7 +5,6 @@ import { ContinueLearning } from "@/features/dashboard/ContinueLearning";
 import { DashboardHero } from "@/features/dashboard/DashboardHero";
 import { DashboardStatsStrip } from "@/features/dashboard/DashboardStats";
 import { CategoryGrid } from "@/features/catalog/CategoryGrid";
-import { OlympiadBanner } from "@/features/catalog/OlympiadBanner";
 import { ExamCardGrid } from "@/features/catalog/ExamCardGrid";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { catalogApi, meApi } from "@/lib/catalogApi";
@@ -39,16 +38,9 @@ export default function DashboardPage() {
         week={weekActivity(attempts.data ?? [])}
       />
 
-      {/* Scores on the left, unfinished tests on the right: no empty half. */}
-      <div className="grid gap-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch lg:gap-8">
-        <div className="flex flex-col">
-          <SectionHeader icon="BarChart3" title="Natijalaringiz" />
-          <div className="flex-1">
-            <DashboardStatsStrip stats={stats.data} loading={stats.loading} compact stacked />
-          </div>
-        </div>
-        <ContinueLearning data={continuing.data} loading={continuing.loading} />
-      </div>
+      <DashboardStatsStrip stats={stats.data} loading={stats.loading} compact />
+
+      <ContinueLearning data={continuing.data} loading={continuing.loading} />
 
       <section>
         <SectionHeader icon="Trophy" title="Yutuqlaringiz" />
@@ -57,18 +49,7 @@ export default function DashboardPage() {
 
       <section>
         <SectionHeader icon="Library" title="Imtihon yo'nalishlari" />
-        <CategoryGrid
-          categories={(categories.data ?? []).filter((c) => !c.accent)}
-          loading={categories.loading}
-        />
-        {/* Accented directions (Olimpiadalar) get a banner of their own. */}
-        {(categories.data ?? [])
-          .filter((c) => c.accent)
-          .map((c) => (
-            <div key={c.id} className="mt-4 sm:mt-6">
-              <OlympiadBanner category={c} />
-            </div>
-          ))}
+        <CategoryGrid categories={categories.data ?? []} loading={categories.loading} />
       </section>
 
       <section>

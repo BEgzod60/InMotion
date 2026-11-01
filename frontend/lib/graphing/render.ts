@@ -1,4 +1,3 @@
-import type { SpecialPoint } from "./analysis";
 import { evaluateAt, GraphItem } from "./engine";
 import {
   formatTick,
@@ -255,53 +254,4 @@ export function drawTrace(
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillText(label, boxX + 5, boxY + 10);
-}
-
-/** Roots (hollow dots on the x-axis) and intersections (filled dots); the one under the cursor gets a label. */
-export function drawSpecialPoints(
-  ctx: CanvasRenderingContext2D,
-  points: SpecialPoint[],
-  cursor: { x: number; y: number } | null,
-  vp: Viewport,
-  width: number,
-  height: number
-): void {
-  let hovered: { p: SpecialPoint; px: number; py: number } | null = null;
-  let bestDist = 12; // hover radius in px
-
-  for (const p of points) {
-    const px = toScreenX(p.x, vp, width);
-    const py = toScreenY(p.y, vp, height);
-    if (px < 0 || px > width || py < 0 || py > height) continue;
-
-    ctx.fillStyle = p.kind === "root" ? "#ffffff" : p.color;
-    ctx.strokeStyle = p.color;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(px, py, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    if (cursor) {
-      const dist = Math.hypot(toScreenX(cursor.x, vp, width) - px, toScreenY(cursor.y, vp, height) - py);
-      if (dist < bestDist) {
-        bestDist = dist;
-        hovered = { p, px, py };
-      }
-    }
-  }
-
-  if (!hovered) return;
-  const { p, px, py } = hovered;
-  const label = `${p.kind === "root" ? "Ildiz" : "Kesishish"} (${Number(p.x.toFixed(3))}, ${Number(p.y.toFixed(3))})`;
-  ctx.font = "12px ui-monospace, monospace";
-  const w = ctx.measureText(label).width + 10;
-  const bx = Math.min(Math.max(px - w / 2, 2), width - w - 2);
-  const by = py > 36 ? py - 32 : py + 12;
-  ctx.fillStyle = "rgba(11, 23, 54, 0.95)";
-  ctx.fillRect(bx, by, w, 20);
-  ctx.fillStyle = "#fbc84e";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.fillText(label, bx + 5, by + 10);
 }

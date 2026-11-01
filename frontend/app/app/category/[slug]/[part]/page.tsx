@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { LoadingScreen } from "@/components/ui/LoadingScreen";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { ExamCardGrid } from "@/features/catalog/ExamCardGrid";
 import { DirectionHero } from "@/features/direction/DirectionHero";
 import { catalogApi } from "@/lib/catalogApi";
@@ -22,7 +22,14 @@ export default function ExamPartPage() {
   const category = useAsync(() => catalogApi.category(slug), [slug]);
   const exams = useAsync(() => catalogApi.exams({ category: slug, limit: 60 }), [slug]);
 
-  if (category.loading) return <LoadingScreen fullscreen={false} />;
+  if (category.loading) {
+    return (
+      <div className="flex flex-col gap-12">
+        <Skeleton className="h-[170px] w-full rounded-3xl" />
+        <Skeleton className="h-[140px] w-full rounded-2xl" />
+      </div>
+    );
+  }
 
   const detail = category.data;
   const part = detail?.parts.find((p) => p.slug === partSlug);

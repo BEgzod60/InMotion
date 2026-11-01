@@ -10,83 +10,17 @@ from datetime import datetime, timezone
 from aiogram import F, Router
 from aiogram.filters import Command, CommandStart
 from aiogram.filters.command import CommandObject
-from aiogram.fsm.context import FSMContext
-from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import KeyboardButton, Message, ReplyKeyboardMarkup
+from aiogram.types import Message
 from sqlalchemy import select
 
 from app.core.database import AsyncSessionLocal
 from app.core.time import as_aware
 from app.models.link_token import LinkToken
 from app.services import telegram_login
-from app.services.accounts import clean_person_name, get_or_create_user, save_name, save_phone
-from app.core.config import get_settings
-from bot.keyboards import open_app_kb, remove_kb, share_contact_kb
+from app.services.accounts import get_or_create_user, save_phone
+from bot.keyboards import remove_kb, share_contact_kb
 
 router = Router(name="upscore")
-
-
-class Registration(StatesGroup):
-    """Sign-up conversation: full name first, then the phone number.
-
-    `start_token` (in the FSM data) is the website sign-in request waiting for
-    this student; it is approved only once both answers are in.
-    """
-
-    name = State()
-    phone = State()
-
-
-async def _ask_name(message: Message, state: FSMContext, start_token: str | None) -> None:
-    await state.set_state(Registration.name)
-    await state.update_data(start_token=start_token)
-    suggestion = " ".join(filter(None, [message.from_user.first_name, message.from_user.last_name]))
-    keyboard = (
-        ReplyKeyboardMarkup(
-            keyboard=[[KeyboardButton(text=suggestion)]],
-            resize_keyboard=True,
-            one_time_keyboard=True,
-            input_field_placeholder="Ism va familiyangiz",
-        )
-        if suggestion
-        else remove_kb
-    )
-    await message.answer(
-        "UPscore'ga xush kelibsiz! 👋\nRo'yxatdan o'tish uchun <b>ism va familiyangizni</b> yozing "
-        "(yoki pastdagi tugmani bosing).",
-        reply_markup=keyboard,
-    )
-
-
-async def _finish_sign_in(message: Message, state: FSMContext, user_name: str | None, user_id: str) -> None:
-    """After registration: approve a waiting website sign-in, or just welcome."""
-    start_token = (await state.get_data()).get("start_token")
-    await state.clear()
-
-    if start_token:
-        async with AsyncSessionLocal() as db:
-            approved = await telegram_login.approve(db, start_token, user_id)
-        if approved:
-            await message.answer(
-                f"✅ Saytga kirish tasdiqlandi, {user_name or 'do‘stim'}! "
-                "Brauzerga qayting — sahifa o'zi ochiladi.",
-                reply_markup=remove_kb,
-            )
-        else:
-            await message.answer(
-                "⚠️ Kirish havolasi muddati o'tgan (5 daqiqa). Saytda «Telegram orqali davom "
-                "etish» tugmasini qayta bosing — ma'lumotlaringiz saqlandi.",
-                reply_markup=remove_kb,
-            )
-        return
-
-    await message.answer(
-        "Rahmat! Ma'lumotlaringiz saqlandi. Endi UPscore ilovasida birinchi mock testingizni boshlashingiz mumkin.",
-        reply_markup=remove_kb,
-    )
-    app_kb = open_app_kb(get_settings().telegram_webapp_url)
-    if app_kb:
-        await message.answer("Ilovani ochish uchun tugmani bosing 👇", reply_markup=app_kb)
 
 
 async def _consume_link_token(db, raw_token: str, telegram_identity_profile: dict) -> bool:
@@ -138,8 +72,7 @@ def _profile_from_message(message: Message) -> dict:
 
 
 @router.message(CommandStart())
-async def start_handler(message: Message, command: CommandObject, state: FSMContext) -> None:
-    await state.clear()
+async def start_handler(message: Message, command: CommandObject) -> None:
     profile = _profile_from_message(message)
     payload = (command.args or "").strip()
 
@@ -162,12 +95,9 @@ async def start_handler(message: Message, command: CommandObject, state: FSMCont
             # us, so the browser that started the request never had to prove
             # anything about who it is.
             user = await get_or_create_user(db, "telegram", str(profile["id"]), profile)
-            start_token = payload.removeprefix("login_")
-            if not user.phone_verified:
-                # First sign-in: collect full name and phone before approving.
-                await _ask_name(message, state, start_token)
-                return
-            approved = await telegram_login.approve(db, start_token, user.id)
+            approved = await telegram_login.approve(
+                db, payload.removeprefix("login_"), user.id
+            )
             if approved:
                 await message.answer(
                     f"✅ Saytga kirish tasdiqlandi, {user.name or 'do‘stim'}! "
@@ -195,30 +125,14 @@ async def start_handler(message: Message, command: CommandObject, state: FSMCont
                 reply_markup=remove_kb,
             )
         else:
-            await _ask_name(message, state, None)
-
-
-@router.message(Registration.name, F.text)
-async def name_handler(message: Message, state: FSMContext) -> None:
-    name = clean_person_name(message.text)
-    if name is None:
-        await message.answer("Iltimos, ism va familiyangizni matn bilan yozing (masalan: Begzod Mavlonov).")
-        return
-
-    profile = _profile_from_message(message)
-    async with AsyncSessionLocal() as db:
-        user = await get_or_create_user(db, "telegram", str(profile["id"]), profile)
-        await save_name(db, user, name)
-
-    await state.set_state(Registration.phone)
-    await message.answer(
-        f"Rahmat, {name}! Endi pastdagi tugma orqali <b>telefon raqamingizni</b> ulashing.",
-        reply_markup=share_contact_kb,
-    )
+            await message.answer(
+                "UPscore botiga xush kelibsiz! Davom etish uchun telefon raqamingizni ulashing.",
+                reply_markup=share_contact_kb,
+            )
 
 
 @router.message(F.contact)
-async def contact_handler(message: Message, state: FSMContext) -> None:
+async def contact_handler(message: Message) -> None:
     contact = message.contact
     if contact is None or contact.user_id != message.from_user.id:
         await message.answer("Faqat o'zingizning kontaktingizni ulashing.")
@@ -228,26 +142,11 @@ async def contact_handler(message: Message, state: FSMContext) -> None:
     async with AsyncSessionLocal() as db:
         user = await get_or_create_user(db, "telegram", str(profile["id"]), profile)
         await save_phone(db, user, contact.phone_number)
-        user_id, user_name = user.id, user.name
 
-    await _finish_sign_in(message, state, user_name, user_id)
-
-
-@router.message(Registration.phone)
-async def phone_reminder_handler(message: Message) -> None:
     await message.answer(
-        "Telefon raqamingizni pastdagi «📱 Raqamni ulashish» tugmasi orqali yuboring.",
-        reply_markup=share_contact_kb,
+        "Rahmat! Raqamingiz saqlandi. Endi UPscore ilovasida birinchi mock testingizni boshlashingiz mumkin.",
+        reply_markup=remove_kb,
     )
-
-
-@router.message(Command("app"))
-async def app_handler(message: Message) -> None:
-    app_kb = open_app_kb(get_settings().telegram_webapp_url)
-    if app_kb is None:
-        await message.answer("Mini App manzili hali sozlanmagan.")
-        return
-    await message.answer("UPscore ilovasi 👇", reply_markup=app_kb)
 
 
 @router.message(Command("help"))

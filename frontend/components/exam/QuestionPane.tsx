@@ -1,6 +1,5 @@
 "use client";
 
-import { Bookmark } from "lucide-react";
 import { QuestionOut } from "@/lib/studentApi";
 import { LocalAnswer } from "@/lib/useExam";
 import { MathText } from "@/components/MathText";
@@ -11,7 +10,6 @@ const LETTERS = ["A", "B", "C", "D"];
 export function QuestionPane({
   question,
   number,
-  total,
   answer,
   eliminatorOn,
   onToggleEliminator,
@@ -19,7 +17,6 @@ export function QuestionPane({
 }: {
   question: QuestionOut;
   number: number;
-  total: number;
   answer: LocalAnswer;
   eliminatorOn: boolean;
   onToggleEliminator: () => void;
@@ -45,34 +42,29 @@ export function QuestionPane({
 
   return (
     <div className="flex h-full flex-col overflow-y-auto p-4 md:p-6">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-ink">
-          Savol <span className="text-primary">{number}</span>
-          <span className="text-primary"> / {total}</span>
-        </h2>
+      <div className="mb-4 flex items-center gap-2 border-b border-gray-200 pb-3">
+        <span className="flex h-7 w-7 items-center justify-center rounded bg-gray-900 text-sm font-semibold text-white">
+          {number}
+        </span>
         <button
           onClick={() => onChange({ marked: !answer.marked })}
-          className={`focusable flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${
-            answer.marked
-              ? "border-amber-400/70 bg-amber-400/15 text-amber-400"
-              : "border-line bg-card text-ink hover:bg-card-hover"
+          className={`flex items-center gap-1.5 rounded px-2 py-1 text-sm ${
+            answer.marked ? "bg-amber-100 text-amber-800" : "text-gray-600 hover:bg-gray-100"
           }`}
           aria-pressed={answer.marked}
         >
-          <Bookmark className={`h-4 w-4 ${answer.marked ? "fill-amber-400" : ""}`} aria-hidden />
-          Belgilash
+          <span aria-hidden>{answer.marked ? "🔖" : "🏳"}</span>
+          <span className="hidden sm:inline">Mark for Review</span>
+          <span className="sm:hidden">Belgilash</span>
         </button>
-      </div>
 
-      {/* The prompt stays on a light card in both themes, like a printed page. */}
-      <div className="relative mb-5 rounded-2xl bg-white p-5 pr-20 text-gray-900 shadow-card md:p-7 md:pr-24">
         {question.type === "mcq" && (
           <button
             onClick={onToggleEliminator}
-            className={`focusable absolute right-4 top-4 rounded-lg border px-2.5 py-1.5 text-sm font-semibold ${
+            className={`ml-auto rounded border px-2 py-1 text-sm ${
               eliminatorOn
-                ? "border-primary bg-primary text-white"
-                : "border-gray-300 bg-white text-gray-600 hover:bg-gray-100"
+                ? "border-brand bg-brand text-white"
+                : "border-gray-300 text-gray-600 hover:bg-gray-100"
             }`}
             aria-pressed={eliminatorOn}
             title="Option eliminator"
@@ -80,15 +72,16 @@ export function QuestionPane({
             <span className="line-through">ABC</span>
           </button>
         )}
-        <div className="whitespace-pre-wrap leading-relaxed">
-          <MathText images={question.images}>{question.prompt}</MathText>
-        </div>
+      </div>
+
+      <div className="mb-5 whitespace-pre-wrap leading-relaxed text-gray-900">
+        <MathText images={question.images}>{question.prompt}</MathText>
       </div>
 
       {question.type === "spr" ? (
         <SprAnswer value={answer.value} onChange={(value) => onChange({ value })} />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-2">
           {LETTERS.filter((l) => question.options[l] !== undefined).map((letter) => {
             const isSelected = answer.value === letter;
             const isEliminated = eliminated.includes(letter);
@@ -97,30 +90,27 @@ export function QuestionPane({
                 <button
                   onClick={() => select(letter)}
                   disabled={isEliminated}
-                  aria-pressed={isSelected}
-                  className={`focusable flex min-h-[56px] flex-1 items-center gap-4 rounded-xl border px-4 py-2.5 text-left text-lg transition ${
+                  className={`flex min-h-[44px] flex-1 items-center gap-3 rounded-lg border px-3 py-2 text-left transition ${
                     isSelected
-                      ? "border-primary bg-primary/15 ring-1 ring-primary"
-                      : "border-line bg-card hover:border-primary/50 hover:bg-card-hover"
+                      ? "border-brand bg-brand/5 ring-1 ring-brand"
+                      : "border-gray-300 hover:border-gray-400"
                   } ${isEliminated ? "opacity-40" : ""}`}
                 >
                   <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-base font-bold ${
-                      isSelected
-                        ? "border-primary bg-primary text-on-primary"
-                        : "border-primary/70 text-ink"
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-sm font-medium ${
+                      isSelected ? "border-brand bg-brand text-white" : "border-gray-400 text-gray-700"
                     }`}
                   >
                     {letter}
                   </span>
-                  <span className={`min-w-0 text-ink ${isEliminated ? "line-through" : ""}`}>
+                  <span className={isEliminated ? "line-through" : ""}>
                     <MathText images={question.images}>{question.options[letter]}</MathText>
                   </span>
                 </button>
                 {eliminatorOn && (
                   <button
                     onClick={() => toggleEliminated(letter)}
-                    className="focusable h-11 w-11 shrink-0 rounded-xl border border-line bg-card text-sm font-semibold text-muted hover:bg-card-hover"
+                    className="h-9 w-9 shrink-0 rounded border border-gray-300 text-sm text-gray-600 hover:bg-gray-100"
                     aria-label={`${letter} variantini chizib tashlash`}
                   >
                     <span className={isEliminated ? "" : "line-through"}>{letter}</span>
@@ -135,7 +125,7 @@ export function QuestionPane({
       {eliminatorOn && eliminated.length > 0 && (
         <button
           onClick={() => onChange({ eliminated: [] })}
-          className="mt-3 self-start text-sm text-primary underline"
+          className="mt-3 self-start text-sm text-brand underline"
         >
           Undo — chiziqlarni tiklash
         </button>

@@ -43,24 +43,18 @@ export function CategoryShowcase({
           </Link>
         </div>
 
-        <div
-          className="mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-6"
-        >
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {loading &&
-            Array.from({ length: 6 }).map((_, i) => (
+            Array.from({ length: 5 }).map((_, i) => (
               <Skeleton key={i} className="h-[108px] w-full rounded-2xl" />
             ))}
 
           {!loading &&
             categories.map((category, index) => (
-              <Reveal
-                key={category.id}
-                delay={index * 70}
-                className="flex h-full w-full min-w-0"
-              >
+              <Reveal key={category.id} delay={index * 70}>
                 <Link
                   href={`/app/category/${category.slug}`}
-                  className="focusable group flex h-full w-full items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition-all duration-200 hover-white hover:-translate-y-1 hover:shadow-card"
+                  className="focusable group flex h-full items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition-all duration-200 hover-white hover:-translate-y-1 hover:shadow-card"
                 >
                   <span
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-110 ${TINTS[index % TINTS.length]}`}
@@ -69,14 +63,14 @@ export function CategoryShowcase({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="hw-title block truncate font-semibold text-ink">{category.name}</span>
-                    <span className="hw-sub line-clamp-2 break-words text-xs text-muted">
+                    <span className="hw-sub block truncate text-xs text-muted">
                       {category.description ?? "Imtihonlar"}
                     </span>
                     <span className="hw-sub mt-0.5 block text-xs font-medium text-muted">
                       {category.exam_count ?? 0} test
                     </span>
                   </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform xl:hidden group-hover:translate-x-0.5 group-hover:text-primary" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                 </Link>
               </Reveal>
             ))}

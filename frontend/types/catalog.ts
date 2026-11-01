@@ -268,19 +268,3 @@ export interface CategoryDetail extends Omit<Category, "children" | "exam_count"
   languages: Language[];
   parts: ExamPart[];
 }
-
-export interface LeaderboardEntry {
-  rank: number;
-  name: string;
-  score: number;
-  duration_seconds: number | null;
-  is_me: boolean;
-}
-
-export interface LeaderboardOut {
-  category_slug: string | null;
-  category_name: string | null;
-  participants: number;
-  entries: LeaderboardEntry[];
-  me: LeaderboardEntry | null;
-}

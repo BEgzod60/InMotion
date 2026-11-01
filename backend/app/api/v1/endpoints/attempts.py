@@ -25,7 +25,6 @@ from app.schemas.attempt import (
 )
 from app.schemas.test import QuestionOut
 from app.services import settings_service
-from app.services.exam_tools import calculator_mode
 from app.services.points import award_points
 from app.services.scoring import section_score
 
@@ -134,7 +133,6 @@ async def _build_current_module(
         module_session=ModuleSessionOut.model_validate(session),
         section=module.section,
         stage=module.stage,
-        calculator=calculator_mode(module),
         questions=[QuestionOut.model_validate(q) for q in questions],
         answers=[AnswerOut.model_validate(a) for a in answers],
         server_now=datetime.now(timezone.utc),

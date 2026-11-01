@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AppHeader } from "@/components/layout/AppHeader";
-import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { SiteFooter } from "@/features/landing/SiteFooter";
 import { catalogApi } from "@/lib/catalogApi";
 import { CurrentUserProvider } from "@/lib/hooks/useCurrentUser";
@@ -60,7 +59,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [load, bounceToLanding]);
 
   if (!ready) {
-    return <LoadingScreen detail="Sahifa tayyorlanmoqda" />;
+    return (
+      <div className="min-h-screen bg-bg p-6">
+        <div className="skeleton h-64 w-full rounded-3xl" />
+      </div>
+    );
   }
 
   return (

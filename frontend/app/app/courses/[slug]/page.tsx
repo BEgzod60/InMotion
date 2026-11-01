@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { Check, Clock, Lock, PlayCircle } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { LoadingScreen } from "@/components/ui/LoadingScreen";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { catalogApi, meApi } from "@/lib/catalogApi";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { ApiError } from "@/lib/studentApi";
@@ -52,7 +52,7 @@ export default function CourseDetailPage() {
   }
 
   if (course.loading) {
-    return <LoadingScreen fullscreen={false} />;
+    return <Skeleton className="h-96 w-full rounded-3xl" />;
   }
 
   if (course.error || !data) {

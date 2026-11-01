@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useTheme } from "@/lib/hooks/useTheme";
@@ -54,7 +53,7 @@ function isActive(pathname: string, href: string): boolean {
 /** Same look as the landing header: plain label, with a blue rule under it
     that is full width when current and grows from the centre on hover. */
 function pillClass(active: boolean): string {
-  return `focusable relative flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-3 text-[15px] font-medium transition-colors xl:px-4
+  return `focusable relative flex items-center gap-1.5 rounded-lg px-3 py-3 text-[15px] font-medium transition-colors xl:px-4
     after:absolute after:inset-x-3 after:bottom-1 xl:after:inset-x-4 after:h-0.5 after:origin-center after:rounded-full
     after:bg-primary after:transition-transform after:duration-200 after:content-[''] ${
       active
@@ -66,7 +65,7 @@ function pillClass(active: boolean): string {
 /** Highlighted entry for a category with an accent colour: a bordered, tinted
     pill with a soft glow on hover, so it reads as separate from the plain links. */
 function accentPillClass(): string {
-  return "focusable flex items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-[15px] font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_22px_var(--glow)]";
+  return "focusable flex items-center gap-2 rounded-full border px-4 py-2 text-[15px] font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_22px_var(--glow)]";
 }
 
 /** Hover-or-click dropdown pill used for each direction in the top bar. */
@@ -268,22 +267,21 @@ export function AppHeader({
     }
   };
 
+  const initial = (user?.name ?? "U").charAt(0).toUpperCase();
 
   return (
     <>
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-4 px-4 sm:px-6 lg:h-[88px] lg:gap-4 xl:gap-10">
-        <div className="flex shrink-0 items-center lg:mr-4 xl:mr-8 lg:flex-1 lg:basis-0">
-          <Link href="/app" className="focusable flex shrink-0 items-center gap-2 rounded-xl" aria-label="UPscore">
-            <Image src="/images/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" priority />
-            <span className="text-xl font-extrabold tracking-tight text-ink">
-              <span className="text-primary">UP</span>score
-            </span>
-          </Link>
-        </div>
+      <div className="mx-auto flex h-20 max-w-[1320px] items-center gap-4 px-4 sm:px-6 xl:gap-6">
+        <Link href="/app" className="focusable flex shrink-0 items-center gap-2 rounded-xl" aria-label="UPscore">
+          <Image src="/images/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" priority />
+          <span className="text-xl font-extrabold tracking-tight text-ink">
+            <span className="text-primary">UP</span>score
+          </span>
+        </Link>
 
         <nav
-          className="hidden shrink-0 items-center justify-center gap-1 lg:flex xl:gap-3"
+          className="ml-2 hidden items-center gap-1 lg:flex xl:ml-8 xl:gap-3"
           aria-label="Asosiy menyu"
         >
           {loading ? (
@@ -388,15 +386,14 @@ export function AppHeader({
               onClick={() => setUserMenuOpen((v) => !v)}
               aria-haspopup="menu"
               aria-expanded={userMenuOpen}
-              aria-label={user?.name ? `Profil: ${user.name}` : "Profil"}
-              className="focusable flex items-center rounded-full ring-2 ring-line transition hover:ring-primary"
+              className="focusable flex items-center gap-2 rounded-xl border border-line bg-card p-1.5 hover:bg-card-hover xl:pr-2.5"
             >
-              <Avatar
-                name={user?.name}
-                src={user?.avatar_url}
-                className="h-9 w-9 rounded-full lg:h-11 lg:w-11"
-                textClassName="text-sm lg:text-base"
-              />
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-on-primary">
+                {initial}
+              </span>
+              <span className="hidden max-w-[110px] truncate text-sm font-medium text-ink xl:block">
+                {user?.name ?? "Profil"}
+              </span>
             </button>
 
             {userMenuOpen && (
