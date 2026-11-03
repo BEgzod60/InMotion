@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { Bookmark, LayoutGrid, Settings } from "lucide-react";
+import { Bookmark, Settings } from "lucide-react";
 import { useState } from "react";
 import { QuestionOut } from "@/lib/studentApi";
 import { LocalAnswer } from "@/lib/useExam";
@@ -15,8 +15,8 @@ const LEGEND: { label: MessageKey; dot: string; bookmark?: boolean }[] = [
 ];
 
 /**
- * Left column (xl+): the question grid with its legend, plus the three quick
- * actions — mark, full list, settings. Everything here drives state the page
+ * Left column (xl+): the question grid with its legend, plus the two quick
+ * actions — mark and settings. Everything here drives state the page
  * already owns; nothing is stored locally except whether settings is open.
  */
 export function QuestionSidebar({
@@ -26,7 +26,6 @@ export function QuestionSidebar({
   currentMarked,
   onJump,
   onToggleMark,
-  onOpenNavigator,
   fontStep,
   onFontStep,
   lineReaderOn,
@@ -38,7 +37,6 @@ export function QuestionSidebar({
   currentMarked: boolean;
   onJump: (index: number) => void;
   onToggleMark: () => void;
-  onOpenNavigator: () => void;
   fontStep: number;
   onFontStep: (step: number) => void;
   lineReaderOn: boolean;
@@ -112,15 +110,6 @@ export function QuestionSidebar({
           <span className="min-w-0">
             <span className="block font-semibold text-ink">{currentMarked ? t("ex.unmark") : t("ex.markQ")}</span>
             <span className="block text-sm text-muted">{t("ex.markHint")}</span>
-          </span>
-        </button>
-        <button type="button" onClick={onOpenNavigator} className={action}>
-          <span className={iconBox}>
-            <LayoutGrid className="h-5 w-5" />
-          </span>
-          <span className="min-w-0">
-            <span className="block font-semibold text-ink">{t("ex.qList")}</span>
-            <span className="block text-sm text-muted">{t("ex.qListHint")}</span>
           </span>
         </button>
         <button
