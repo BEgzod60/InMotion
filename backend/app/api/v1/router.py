@@ -8,12 +8,15 @@ from app.api.v1.endpoints import (
     attempts,
     auth,
     catalog,
+    click,
     education,
     education_exams,
     education_tests,
     education_tools,
     me,
     notifications,
+    payme,
+    payments,
     plans,
     reviews,
     tests,
@@ -35,6 +38,9 @@ api_router.include_router(education_tests.router)
 api_router.include_router(education_exams.router)
 api_router.include_router(education_tools.router)
 api_router.include_router(notifications.router)
+api_router.include_router(payments.router)
+api_router.include_router(payme.router)
+api_router.include_router(click.router)
 api_router.include_router(admin.router)
 api_router.include_router(admin_catalog.router)
 api_router.include_router(admin_education.router)

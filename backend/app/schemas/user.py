@@ -16,6 +16,9 @@ class UserOut(BaseModel):
     role: str
     language: str
     points: int
+    # Active paid plan ("pro" | "premium") and when it ends; filled by /users/me.
+    plan: Optional[str] = None
+    plan_expires_at: Optional[UtcDatetime] = None
 
 
 class TelegramAuthIn(BaseModel):
