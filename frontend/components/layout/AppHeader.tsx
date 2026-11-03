@@ -59,8 +59,8 @@ function isActive(pathname: string, href: string): boolean {
 /** Same look as the landing header: plain label, with a blue rule under it
     that is full width when current and grows from the centre on hover. */
 function pillClass(active: boolean): string {
-  return `focusable relative flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-3 text-[15px] font-medium transition-colors xl:px-4
-    after:absolute after:inset-x-3 after:bottom-1 xl:after:inset-x-4 after:h-0.5 after:origin-center after:rounded-full
+  return `focusable relative flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-3 text-[15px] font-medium transition-colors xl:px-3 2xl:px-4
+    after:absolute after:inset-x-3 after:bottom-1 xl:after:inset-x-3 2xl:after:inset-x-4 after:h-0.5 after:origin-center after:rounded-full
     after:bg-primary after:transition-transform after:duration-200 after:content-[''] ${
       active
         ? "text-primary after:scale-x-100"
@@ -85,7 +85,7 @@ function EducationPill({ active }: { active: boolean }) {
     >
       <span className={`relative flex items-center gap-2 overflow-hidden rounded-full px-4 py-2 text-[15px] font-semibold ${active ? "bg-primary-tint text-primary" : "bg-bg text-ink"}`}>
         <GraduationCap className="h-4 w-4 text-[#5B6CFF]" aria-hidden />
-        <span className="whitespace-nowrap">O&apos;quv markazlari</span>
+        <span className="whitespace-nowrap"><span className="2xl:hidden">Markazlar</span><span className="hidden 2xl:inline">O&apos;quv markazlari</span></span>
         <span aria-hidden className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#0165FE]/20 to-transparent opacity-0 group-hover:animate-[edu-sheen_0.9s_ease] group-hover:opacity-100" />
       </span>
       <span className="absolute -right-2.5 -top-3 rounded-full bg-[#FF4D6D] px-1.5 py-[1px] text-[9px] font-extrabold uppercase tracking-wide text-white shadow">Yangi</span>
@@ -315,24 +315,23 @@ export function AppHeader({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [queryText, setQueryText] = useState("");
-  const searchRef = useRef<HTMLInputElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   const statics = items.filter((i) => i.kind === "static");
   const categories = items.filter((i) => i.kind === "category");
 
-  // Ctrl+K focuses search; Escape closes the user menu.
+  // Ctrl+K opens the search page; Escape closes the user menu.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        searchRef.current?.focus();
+        router.push("/app/search");
       }
       if (e.key === "Escape") setUserMenuOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
@@ -358,8 +357,8 @@ export function AppHeader({
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-[1500px] items-center gap-4 px-4 sm:px-6  lg:h-[88px] lg:gap-4 xl:gap-10">
-        <div className="flex shrink-0 items-center lg:mr-4 xl:mr-8 lg:flex-1 lg:basis-0">
+      <div className="mx-auto flex h-14 max-w-[1500px] items-center gap-4 px-4 sm:px-6 lg:h-[88px] lg:gap-4 xl:gap-6 2xl:gap-10">
+        <div className="flex shrink-0 items-center xl:mr-4 2xl:mr-8 xl:flex-1 xl:basis-0">
           <Link href="/app" className="focusable flex shrink-0 items-center gap-2 rounded-xl" aria-label="UPscore">
             <Image src="/images/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" priority />
             <span className="text-xl font-extrabold tracking-tight text-ink">
@@ -369,7 +368,7 @@ export function AppHeader({
         </div>
 
         <nav
-          className="hidden shrink-0 items-center justify-center gap-1 lg:flex xl:gap-3"
+          className="hidden shrink-0 items-center justify-center gap-0.5 xl:flex 2xl:gap-3"
           aria-label={t("nav.mainMenu")}
         >
           {loading ? (
@@ -399,7 +398,7 @@ export function AppHeader({
 
               {/* Accented directions (Olimpiadalar) sit apart, after a divider. */}
               {categories.some((c) => c.accent) && (
-                <span className="mx-1 h-6 w-px bg-line xl:mx-2" aria-hidden />
+                <span className="mx-1 h-6 w-px bg-line 2xl:mx-2" aria-hidden />
               )}
               {categories
                 .filter((c) => c.accent)
@@ -424,37 +423,26 @@ export function AppHeader({
           )}
         </nav>
 
-        <div className="flex flex-1 items-center justify-end gap-2 xl:gap-4">
-          <form onSubmit={submitSearch} role="search" className="relative hidden xl:block">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input
-              ref={searchRef}
-              value={queryText}
-              onChange={(e) => setQueryText(e.target.value)}
-              placeholder={t("search.placeholder")}
-              aria-label={t("search.label")}
-              className="focusable h-10 w-44 rounded-xl border border-line bg-card pl-9 pr-16 text-sm text-ink transition-all duration-200 placeholder:text-muted focus:w-64"
-            />
-            <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-line px-1.5 py-0.5 text-[10px] text-muted">
-              Ctrl K
-            </kbd>
-          </form>
+        <div className="flex flex-1 items-center justify-end gap-1.5 sm:gap-2 2xl:gap-4">
+          {/* Search is just a magnifier: it opens the search page, where the field is. */}
           <Link
             href="/app/search"
             aria-label={t("search.label")}
-            className="focusable hidden rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink sm:block xl:hidden"
+            title={`${t("search.label")} (Ctrl K)`}
+            className="focusable hidden shrink-0 rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink sm:block"
           >
-            <Search className="h-[18px] w-[18px]" />
+            <Search className="h-5 w-5" />
           </Link>
 
-          <Link href="/app/premium" className="btn-gold hidden h-10 shrink-0 xl:inline-flex">
+          {/* Icon only until there is room for the word. */}
+          <Link href="/app/premium" aria-label={t("premium")} title={t("premium")} className="btn-gold hidden h-10 shrink-0 px-3 xl:inline-flex 2xl:px-4">
             <Crown className="h-4 w-4" />
-            {t("premium")}
+            <span className="hidden 2xl:inline">{t("premium")}</span>
           </Link>
 
           {/* On phones these two live in the menu drawer instead, so the
               header row stays clear of the logo. */}
-          <div className="hidden lg:block">
+          <div className="hidden xl:block">
             <LanguageSwitcher />
           </div>
 
@@ -462,7 +450,7 @@ export function AppHeader({
             type="button"
             onClick={toggleTheme}
             aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
-            className="focusable hidden rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink lg:block"
+            className="focusable hidden rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink xl:block"
           >
             {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
           </button>
@@ -538,7 +526,7 @@ export function AppHeader({
             onClick={() => setMobileOpen((v) => !v)}
             aria-expanded={mobileOpen}
             aria-label="Menyu"
-            className="focusable rounded-xl p-2.5 text-muted hover:bg-card-hover hover:text-ink lg:hidden"
+            className="focusable rounded-xl p-2.5 text-muted hover:bg-card-hover hover:text-ink xl:hidden"
           >
             <Menu className="h-5 w-5" />
           </button>

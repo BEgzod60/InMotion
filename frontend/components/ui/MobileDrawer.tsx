@@ -50,7 +50,7 @@ export function MobileDrawer({
 
   return createPortal(
     <div
-      className={`fixed inset-0 z-[60] lg:hidden ${open ? "" : "pointer-events-none invisible delay-300"}`}
+      className={`fixed inset-0 z-[60] xl:hidden ${open ? "" : "pointer-events-none invisible delay-300"}`}
       style={{ transitionProperty: "visibility" }}
     >
       <div
