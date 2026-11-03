@@ -8,6 +8,9 @@ import { useRouter } from "next/navigation";
 import { ExternalLink, Loader2, X } from "lucide-react";
 import {
   claimTelegramDeepLink,
+  demoAccounts,
+  demoLogin,
+  type DemoAccount,
   providers,
   startGoogle,
   startTelegramDeepLink,
@@ -52,6 +55,8 @@ export function AuthModal({
   const [available, setAvailable] = useState<AuthProviders | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [telegram, setTelegram] = useState<TelegramState>({ phase: "idle" });
+  const [demos, setDemos] = useState<DemoAccount[]>([]);
+  const [demoBusy, setDemoBusy] = useState<DemoAccount["role"] | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const widgetSlot = useRef<HTMLDivElement>(null);
@@ -65,6 +70,7 @@ export function AuthModal({
 
   useEffect(() => {
     if (!open) return;
+    demoAccounts().then(setDemos).catch(() => setDemos([]));
     providers()
       .then(setAvailable)
       .catch(() =>
@@ -326,6 +332,44 @@ export function AuthModal({
             </>
           )}
         </div>
+
+        {demos.length > 0 && (
+          <div className="mt-6">
+            <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-muted">
+              <span className="h-px flex-1 bg-line" /> Yoki demo akkaunt <span className="h-px flex-1 bg-line" />
+            </div>
+            <div className="mt-3 grid gap-2">
+              {demos.map((d) => (
+                <button
+                  key={d.role}
+                  type="button"
+                  disabled={demoBusy !== null}
+                  onClick={async () => {
+                    setDemoBusy(d.role);
+                    setError(null);
+                    try {
+                      await demoLogin(d.role);
+                      // Staff roles live in the Education area; the student goes where they were headed.
+                      router.replace(d.role === "student" ? next : "/education");
+                    } catch {
+                      setError("Demo akkauntga kirib bo'lmadi. Qayta urinib ko'ring.");
+                      setDemoBusy(null);
+                    }
+                  }}
+                  className="focusable group flex items-center gap-3 rounded-xl border border-line bg-card px-3.5 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary-tint disabled:opacity-60"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-tint text-sm font-extrabold text-primary">
+                    {demoBusy === d.role ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : d.role === "student" ? "O" : d.role === "teacher" ? "T" : "M"}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-bold text-ink">{d.name}</span>
+                    <span className="block truncate text-xs text-muted">{d.description}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {available !== null && !available.google && !available.telegram && (
           <p className="mt-4 text-xs leading-relaxed text-muted">

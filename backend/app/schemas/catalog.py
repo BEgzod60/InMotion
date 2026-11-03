@@ -374,10 +374,3 @@ class CategoryDetailOut(CategoryOut):
     languages: list[LanguageOut] = []
     parts: list[ExamPartOut] = []
 
-
-class DemoTestOut(BaseModel):
-    id: str
-    name: str
-    description: Optional[str]
-    question_count: int
-    minutes: int

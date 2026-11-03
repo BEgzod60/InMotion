@@ -8,11 +8,12 @@ would let whoever controls an email address take over an existing account.
 """
 
 import secrets
-from typing import Optional
-from urllib.parse import urlencode, urljoin, urlparse
+from typing import Literal, Optional
+from urllib.parse import urlencode, urljoin
 
 from fastapi import APIRouter, Cookie, HTTPException, Query, Request, Response, status
 from fastapi.responses import JSONResponse, RedirectResponse
+from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.api.deps import DbSession
@@ -32,6 +33,7 @@ from app.schemas.user import (
     TokenOut,
     UserOut,
 )
+from app.services import demo as demo_service
 from app.services import google_auth, sessions, telegram_login
 from app.services.accounts import get_or_create_user
 from app.services.rate_limit import enforce_rate_limit
@@ -387,6 +389,31 @@ async def available_providers() -> dict:
         # anywhere, including localhost.
         "telegram_mode": "widget" if settings.telegram_login_widget else "deeplink",
     }
+
+
+@router.get("/demo-accounts")
+async def demo_accounts() -> list[dict]:
+    """The one-click demo accounts on offer ([] when switched off)."""
+    if not demo_service.demo_enabled():
+        return []
+    return [{"role": role, "name": f"{first} {last}", "description": text} for role, (_k, first, last, text) in demo_service.ROLES.items()]
+
+
+class DemoLoginIn(BaseModel):
+    role: Literal["student", "teacher", "owner"]
+
+
+@router.post("/demo-login", response_model=TokenOut)
+async def demo_login(body: DemoLoginIn, db: DbSession, response: Response, request: Request) -> TokenOut:
+    """Signs in as a demo account. No credentials: the accounts are unprivileged
+    (see app/services/demo.py) and the whole feature can be switched off."""
+    if not demo_service.demo_enabled():
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    await enforce_rate_limit(request, "demo_login", limit=30, window_seconds=60)
+    users = await demo_service.ensure_demo_data(db)
+    user = users[body.role]
+    access = await _issue_session(db, response, request, user)
+    return TokenOut(access_token=access, user=UserOut.model_validate(user))
 
 
 @router.post("/dev-login", response_model=TokenOut, include_in_schema=False)

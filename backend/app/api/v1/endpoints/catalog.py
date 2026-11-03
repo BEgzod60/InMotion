@@ -19,7 +19,7 @@ from app.models.catalog import (
     Language,
     Lesson,
 )
-from app.models.test import Module, Question, Test
+from app.models.test import Test
 from app.schemas.catalog import (
     CategoryDetailOut,
     CategoryOut,
@@ -27,7 +27,6 @@ from app.schemas.catalog import (
     CourseCardOut,
     CourseDetailOut,
     CourseModuleOut,
-    DemoTestOut,
     ExamCardOut,
     ExamPartOut,
     LanguageOut,
@@ -42,41 +41,6 @@ router = APIRouter(prefix="/catalog", tags=["catalog"])
 
 # The catalog is public, but a signed-in student also gets their own course
 # progress on the same payload.
-
-
-@router.get("/demo-test", response_model=DemoTestOut)
-async def get_demo_test(db: DbSession) -> DemoTestOut:
-    """The free demo every account can open (see scripts/seed_demo_test.py)."""
-    test = (
-        await db.execute(
-            select(Test)
-            .where(Test.name.like("UPscore Demo%"), Test.status == "published", Test.price_type == "free")
-            # the short seeded "UPscore Demo Test" wins over older, longer demo mocks
-            .order_by(Test.name != "UPscore Demo Test", Test.created_at)
-            .limit(1)
-        )
-    ).scalar_one_or_none()
-    if test is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Demo test yo'q")
-    modules = (await db.execute(select(Module).where(Module.test_id == test.id))).scalars().all()
-    # One path through the adaptive test: base + easy modules.
-    path = [m for m in modules if m.difficulty in ("base", "easy")]
-    counts = dict(
-        (
-            await db.execute(
-                select(Question.module_id, func.count(Question.id))
-                .where(Question.module_id.in_([m.id for m in path] or [""]))
-                .group_by(Question.module_id)
-            )
-        ).all()
-    )
-    return DemoTestOut(
-        id=test.id,
-        name=test.name,
-        description=test.description,
-        question_count=sum(counts.get(m.id, 0) for m in path),
-        minutes=round(sum(m.duration_seconds for m in path) / 60),
-    )
 
 
 @router.get("/navigation", response_model=NavigationOut)

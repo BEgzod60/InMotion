@@ -181,6 +181,21 @@ export function providers(): Promise<AuthProviders> {
   return api<AuthProviders>("/auth/providers");
 }
 
+export interface DemoAccount {
+  role: "student" | "teacher" | "owner";
+  name: string;
+  description: string;
+}
+
+/** The one-click demo accounts on offer; an empty list means the feature is off. */
+export function demoAccounts(): Promise<DemoAccount[]> {
+  return api<DemoAccount[]>("/auth/demo-accounts");
+}
+
+export function demoLogin(role: DemoAccount["role"]): Promise<{ user: { id: string } }> {
+  return api("/auth/demo-login", { method: "POST", body: JSON.stringify({ role }) });
+}
+
 /** Full-page redirect — the OAuth round trip leaves the SPA and comes back. */
 export function startGoogle(next = "/app"): void {
   window.location.href = `/api/v1/auth/google/start?next=${encodeURIComponent(next)}`;
