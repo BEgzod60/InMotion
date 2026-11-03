@@ -17,7 +17,17 @@ import type {
  * Catalog reads are public; `api` attaches the student token when there is
  * one so the same calls also return per-user course progress.
  */
+export interface DemoTest {
+  id: string;
+  name: string;
+  description: string | null;
+  question_count: number;
+  minutes: number;
+}
+
 export const catalogApi = {
+  /** The free demo test every account can open; 404 when none is seeded. */
+  demoTest: () => api<DemoTest>("/catalog/demo-test"),
   navigation: () => api<NavigationOut>("/catalog/navigation"),
   categories: () => api<Category[]>("/catalog/categories"),
   category: (slug: string) => api<CategoryDetail>(`/catalog/categories/${slug}`),
