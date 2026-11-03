@@ -12,6 +12,7 @@ import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
 import { dateTime } from "@/lib/educationApi";
 import { paymentApi, PROVIDER_LABEL, som, STATUS_LABEL, type PaymentItem } from "@/lib/paymentApi";
 import { subscriptionOf } from "@/lib/subscription";
+import { PaymentBanner } from "@/features/premium/PaymentBanner";
 
 /** After Payme/Click send the user back (?payment=<id>), poll until the webhook has landed. */
 function ReturnBanner({ id, onSettled }: { id: string; onSettled: () => void }) {
@@ -75,6 +76,7 @@ function PaymentsInner() {
   return (
     <div className="mx-auto w-full max-w-3xl">
       <PageHeader icon="CreditCard" title="To'lovlar" description="Obuna va to'lovlar tarixi" actions={<Link href="/app/premium" className="btn-primary focusable">Obuna olish</Link>} />
+      <div className="mb-6"><PaymentBanner compact /></div>
       {returned && <ReturnBanner id={returned} onSettled={history.reload} />}
 
       <section className="card edu-rise mb-6 flex flex-wrap items-center justify-between gap-3 p-5">

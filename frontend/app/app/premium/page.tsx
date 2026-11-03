@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { plansApi } from "@/lib/planApi";
 import { PayModal } from "@/features/premium/PayModal";
+import { PaymentBanner } from "@/features/premium/PaymentBanner";
 import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
 import { subscriptionOf } from "@/lib/subscription";
 import Link from "next/link";
@@ -28,6 +29,8 @@ export default function PremiumPage() {
 
   return (
     <div className="mx-auto flex max-w-[1320px] flex-col gap-6 sm:gap-10">
+      <PaymentBanner />
+
       <Reveal>
         <section className="card p-4 sm:p-7">
           <div className="flex items-start justify-between gap-4">
