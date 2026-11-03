@@ -8,6 +8,7 @@ import { DashboardStatsStrip } from "@/features/dashboard/DashboardStats";
 import { CategoryGrid } from "@/features/catalog/CategoryGrid";
 import { OlympiadBanner } from "@/features/catalog/OlympiadBanner";
 import { ExamCardGrid } from "@/features/catalog/ExamCardGrid";
+import { DemoTestCard } from "@/features/dashboard/DemoTestCard";
 import { EducationPromo } from "@/features/education/EducationPromo";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { catalogApi, meApi } from "@/lib/catalogApi";
@@ -58,6 +59,9 @@ export default function DashboardPage() {
             </div>
           ))}
       </section>
+
+      {/* Every account gets the free demo test, subscribed or not. */}
+      <DemoTestCard attempts={attempts.data ?? []} />
 
       {/* Advert: study centers are a section of their own. */}
       <EducationPromo />
