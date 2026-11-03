@@ -59,6 +59,13 @@ services:
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      PAYME_MERCHANT_ID: ${PAYME_MERCHANT_ID:-}
+      PAYME_KEY: ${PAYME_KEY:-}
+      PAYME_TEST_KEY: ${PAYME_TEST_KEY:-}
+      PAYME_TEST_MODE: ${PAYME_TEST_MODE:-false}
+      CLICK_SERVICE_ID: ${CLICK_SERVICE_ID:-}
+      CLICK_MERCHANT_ID: ${CLICK_MERCHANT_ID:-}
+      CLICK_SECRET_KEY: ${CLICK_SECRET_KEY:-}
     # Migrations and the (idempotent) exam taxonomy run before the server starts.
     command: >
       sh -c "alembic upgrade head

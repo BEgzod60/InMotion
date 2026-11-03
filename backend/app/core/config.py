@@ -54,6 +54,19 @@ class Settings(BaseSettings):
     # origin a `next` parameter may point at.
     frontend_origin: str = "http://localhost:3000"
 
+    # --- Payments (see docs/PAYMENTS.md). Empty = that provider is switched off.
+    # Payme Business cabinet: merchant id + the cash-register key. The test
+    # cabinet has its own key; with PAYME_TEST_MODE=true the test key and the
+    # test checkout (test.paycom.uz) are used.
+    payme_merchant_id: str = ""
+    payme_key: str = ""
+    payme_test_key: str = ""
+    payme_test_mode: bool = False
+    # Click merchant cabinet: service id, merchant id and the secret key.
+    click_service_id: str = ""
+    click_merchant_id: str = ""
+    click_secret_key: str = ""
+
     aws_s3_bucket: str = ""
     aws_access_key_id: str = ""
     aws_secret_access_key: str = ""

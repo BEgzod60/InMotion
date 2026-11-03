@@ -21,6 +21,8 @@ export interface UserOut {
   points: number;
   /** Subscription plan; absent until the backend provides one. */
   plan?: "pro" | "premium" | null;
+  /** When the paid plan ends (ISO), if one is active. */
+  plan_expires_at?: string | null;
 }
 
 export interface TestOut {

@@ -24,6 +24,7 @@ from app.schemas.attempt import (
     SubmitModuleOut,
 )
 from app.schemas.test import QuestionOut
+from app.services import payments as payment_service
 from app.services import settings_service
 from app.services.exam_tools import calculator_mode
 from app.services.points import award_points
@@ -85,6 +86,14 @@ async def start_attempt(
     test = await db.get(Test, test_id)
     if test is None or test.status != "published":
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Test topilmadi")
+
+    # Paid tests need an active subscription (staff may open them to review).
+    if (
+        test.price_type == "paid"
+        and user.role not in ("admin", "content_editor")
+        and await payment_service.active_subscription(db, user.id) is None
+    ):
+        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, "Pullik test: obuna bo'ling")
 
     first_module = await _get_module(db, test_id, "rw", 1)
     if first_module is None:
