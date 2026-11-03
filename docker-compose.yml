@@ -66,12 +66,12 @@ services:
       CLICK_SERVICE_ID: ${CLICK_SERVICE_ID:-}
       CLICK_MERCHANT_ID: ${CLICK_MERCHANT_ID:-}
       CLICK_SECRET_KEY: ${CLICK_SECRET_KEY:-}
+      DEMO_ACCOUNTS_ENABLED: ${DEMO_ACCOUNTS_ENABLED:-}
     # Migrations and the (idempotent) exam taxonomy run before the server starts.
     command: >
       sh -c "alembic upgrade head
       && python -m scripts.seed_catalog
       && python -m scripts.seed_directions
-      && python -m scripts.seed_demo_test
       && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"
     volumes:
       - upscore_media:/app/media

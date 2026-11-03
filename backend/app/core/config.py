@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Optional
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -67,6 +68,11 @@ class Settings(BaseSettings):
     click_merchant_id: str = ""
     click_secret_key: str = ""
 
+    # One-click demo accounts (student / teacher / center owner) on the sign-in
+    # dialog. On by default everywhere except prod; set DEMO_ACCOUNTS_ENABLED=true
+    # to show them in production too. See app/services/demo.py.
+    demo_accounts_enabled: Optional[bool] = None
+
     aws_s3_bucket: str = ""
     aws_access_key_id: str = ""
     aws_secret_access_key: str = ""
@@ -75,6 +81,12 @@ class Settings(BaseSettings):
     rw_hard_threshold: int = 18  # out of 27
     math_hard_threshold: int = 15  # out of 22
 
+
+    @property
+    def demo_accounts_on(self) -> bool:
+        if self.demo_accounts_enabled is not None:
+            return self.demo_accounts_enabled
+        return self.environment != "prod"
 
     @field_validator("telegram_bot_username", mode="after")
     @classmethod
