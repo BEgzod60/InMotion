@@ -1,13 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { Lock, ShieldCheck, Zap } from "lucide-react";
+import { WheelWord } from "@/features/premium/WheelWord";
 
-const POINTS = [
-  { icon: ShieldCheck, text: "Xavfsiz to'lov" },
-  { icon: Zap, text: "Bir necha soniyada" },
-  { icon: Lock, text: "Karta ma'lumotlari saqlanmaydi" },
-];
+const WORDS = ["qulay", "xavfsiz", "tezkor", "ishonchli"];
 
 /**
  * Hero artwork for the payment section (mascot, phone, Click and Payme).
@@ -33,30 +29,20 @@ export function PaymentBanner({ compact = false }: { compact?: boolean }) {
         />
 
         {!compact && (
-          <div className="pointer-events-none absolute right-[5%] top-[4.5%] hidden w-[50%] text-[#031B53] md:block">
+          <div className="pointer-events-none absolute right-[5%] top-[3.5%] hidden w-[50%] text-[#031B53] md:block">
             <p className="text-[clamp(10px,1.1vw,14px)] font-bold uppercase tracking-[0.22em] text-[#0A3FB8]">UPscore Payment</p>
-            <h2 className="mt-2 text-[clamp(20px,3.1vw,44px)] font-extrabold leading-[1.1] tracking-tight">
-              Obunani qulay va xavfsiz to&apos;lang
+            <h2 className="mt-[clamp(18px,3.2vw,46px)] whitespace-nowrap text-[clamp(18px,2.5vw,36px)] font-extrabold leading-[1.2] tracking-tight">
+              Obunani <WheelWord words={WORDS} /> tarzda to&apos;lang
             </h2>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {POINTS.map(({ icon: Icon, text }, i) => (
-                <li key={text} className={`${i === POINTS.length - 1 ? "hidden lg:flex" : "flex"} items-center gap-1.5 rounded-full border border-white/60 bg-white/55 px-3 py-1.5 text-[clamp(10px,1vw,13px)] font-semibold backdrop-blur-sm`}>
-                  <Icon className="h-3.5 w-3.5 text-[#0165FE]" aria-hidden /> {text}
-                </li>
-              ))}
-            </ul>
           </div>
         )}
       </div>
 
       {!compact && (
-        <div className="mt-3 md:hidden">
-          <h2 className="text-xl font-extrabold tracking-tight text-ink">Obunani qulay va xavfsiz to&apos;lang</h2>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {POINTS.map(({ icon: Icon, text }) => (
-              <li key={text} className="chip"><Icon className="h-3.5 w-3.5 text-primary" aria-hidden /> {text}</li>
-            ))}
-          </ul>
+        <div className="md:hidden">
+          <h2 className="my-6 text-center text-[22px] font-extrabold leading-[1.2] tracking-tight text-ink">
+            Obunani <WheelWord words={WORDS} activeColor="rgb(var(--primary))" idleColor="rgb(var(--ink))" bandClassName="border-line bg-card-hover" /> tarzda to&apos;lang
+          </h2>
         </div>
       )}
     </section>
