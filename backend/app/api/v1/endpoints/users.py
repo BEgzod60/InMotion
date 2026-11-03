@@ -4,16 +4,22 @@ from fastapi import APIRouter
 
 from app.api.deps import CurrentUser, DbSession
 from app.core.config import get_settings
+from app.core.time import as_aware
 from app.models.link_token import LinkToken
 from app.schemas.user import LinkTokenOut, UserOut
+from app.services import payments as payment_service
 
 router = APIRouter(prefix="/users", tags=["users"])
 settings = get_settings()
 
 
 @router.get("/me", response_model=UserOut)
-async def get_me(user: CurrentUser) -> UserOut:
-    return UserOut.model_validate(user)
+async def get_me(user: CurrentUser, db: DbSession) -> UserOut:
+    out = UserOut.model_validate(user)
+    sub = await payment_service.active_subscription(db, user.id)
+    if sub is not None:
+        out.plan, out.plan_expires_at = payment_service.plan_key(sub.plan_slug), as_aware(sub.expires_at)  # SQLite drops tzinfo
+    return out
 
 
 @router.post("/me/link-telegram/token", response_model=LinkTokenOut)

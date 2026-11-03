@@ -27,6 +27,7 @@ from app.models.education import (
 from app.models.event import Event
 from app.models.link_token import LinkToken
 from app.models.notification import Notification
+from app.models.payment import Payment, Subscription
 from app.models.plan import Plan
 from app.models.points import PointsLedger
 from app.models.question_import import ImportDraftQuestion, QuestionImport
@@ -66,12 +67,14 @@ __all__ = [
     "LinkToken",
     "Module",
     "ModuleSession",
+    "Payment",
     "Plan",
     "PointsLedger",
     "Question",
     "QuestionImport",
     "Review",
     "Session",
+    "Subscription",
     "TelegramLoginRequest",
     "Test",
     "User",
