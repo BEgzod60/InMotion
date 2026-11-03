@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   ChevronDown,
+  ChevronRight,
   Crown,
   GraduationCap,
   LogOut,
@@ -71,6 +72,25 @@ function pillClass(active: boolean): string {
     pill with a soft glow on hover, so it reads as separate from the plain links. */
 function accentPillClass(): string {
   return "focusable flex items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-[15px] font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_22px_var(--glow)]";
+}
+
+/** "O'quv markazlari": its own look (violet-to-blue gradient rim, shimmer, "YANGI"
+    tag) so it reads as a separate product area, not another exam direction. */
+function EducationPill({ active }: { active: boolean }) {
+  return (
+    <Link
+      href="/education"
+      aria-current={active ? "page" : undefined}
+      className="focusable group relative ml-1 flex shrink-0 items-center rounded-full bg-gradient-to-r from-[#7C5CFF] via-[#0165FE] to-[#38BDF8] p-[1.5px] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_22px_rgb(1_101_254/0.45)]"
+    >
+      <span className={`relative flex items-center gap-2 overflow-hidden rounded-full px-4 py-2 text-[15px] font-semibold ${active ? "bg-primary-tint text-primary" : "bg-bg text-ink"}`}>
+        <GraduationCap className="h-4 w-4 text-[#5B6CFF]" aria-hidden />
+        <span className="whitespace-nowrap">O&apos;quv markazlari</span>
+        <span aria-hidden className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#0165FE]/20 to-transparent opacity-0 group-hover:animate-[edu-sheen_0.9s_ease] group-hover:opacity-100" />
+      </span>
+      <span className="absolute -right-2.5 -top-3 rounded-full bg-[#FF4D6D] px-1.5 py-[1px] text-[9px] font-extrabold uppercase tracking-wide text-white shadow">Yangi</span>
+    </Link>
+  );
 }
 
 /** Hover-or-click dropdown pill used for each direction in the top bar. */
@@ -399,6 +419,7 @@ export function AppHeader({
                     </Dropdown>
                   );
                 })}
+              <EducationPill active={pathname.startsWith("/education")} />
             </>
           )}
         </nav>
@@ -559,6 +580,19 @@ export function AppHeader({
               className="focusable h-11 w-full rounded-xl border border-line bg-card pl-9 pr-3 text-sm text-ink placeholder:text-muted"
             />
           </form>
+          {/* Study centers: a highlighted card at the top of the phone menu. */}
+          <Link
+            href="/education"
+            onClick={() => setMobileOpen(false)}
+            className="focusable group relative mb-3 flex items-center gap-3.5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#241670] via-[#2B3FD0] to-[#0165FE] p-4 text-white shadow-lg"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20"><GraduationCap className="h-6 w-6" aria-hidden /></span>
+            <span className="min-w-0">
+              <span className="flex items-center gap-2 font-extrabold">O&apos;quv markazlari <span className="rounded-full bg-[#FF4D6D] px-1.5 py-[1px] text-[9px] font-extrabold uppercase">Yangi</span></span>
+              <span className="block text-xs text-white/75">Guruhlar, testlar, jonli imtihonlar</span>
+            </span>
+            <ChevronRight className="ml-auto h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden />
+          </Link>
           {loading ? (
             <div className="space-y-2">
               {Array.from({ length: 6 }).map((_, i) => (

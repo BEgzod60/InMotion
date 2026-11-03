@@ -8,6 +8,7 @@ import { DashboardStatsStrip } from "@/features/dashboard/DashboardStats";
 import { CategoryGrid } from "@/features/catalog/CategoryGrid";
 import { OlympiadBanner } from "@/features/catalog/OlympiadBanner";
 import { ExamCardGrid } from "@/features/catalog/ExamCardGrid";
+import { EducationPromo } from "@/features/education/EducationPromo";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { catalogApi, meApi } from "@/lib/catalogApi";
 import { useAsync } from "@/lib/hooks/useAsync";
@@ -57,6 +58,9 @@ export default function DashboardPage() {
             </div>
           ))}
       </section>
+
+      {/* Advert: study centers are a section of their own. */}
+      <EducationPromo />
 
       {/* Scores on the left, unfinished tests on the right: no empty half. */}
       <div className="grid gap-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch lg:gap-8">
