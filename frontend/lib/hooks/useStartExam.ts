@@ -6,12 +6,12 @@ import { api, ApiError, type UserOut } from "@/lib/studentApi";
 import type { ExamCard } from "@/types/catalog";
 
 /**
- * The backend has no per-user subscription state yet, so nobody counts as
- * subscribed: a paid test is locked for everyone and leads to /app/premium.
- * When subscriptions are added, this is the single place to change.
+ * Free tests are open to everyone; a paid test needs an active subscription
+ * (`UserOut.plan`, filled by /users/me). The server enforces the same rule,
+ * so this only decides whether the card shows a lock or a start button.
  */
-export function canStartExam(exam: Pick<ExamCard, "price_type">, _user: UserOut | null): boolean {
-  return exam.price_type === "free";
+export function canStartExam(exam: Pick<ExamCard, "price_type">, user: UserOut | null): boolean {
+  return exam.price_type === "free" || Boolean(user?.plan);
 }
 
 /** Creates an attempt and opens the exam; tracks which card is busy and the error. */
