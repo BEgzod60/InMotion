@@ -160,6 +160,7 @@ export interface Run {
   center_test_id: string;
   test_title: string;
   status: string;
+  started_at: string;
   deadline: string;
   server_now: string;
   questions: RunQuestion[];
