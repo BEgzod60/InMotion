@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ChevronDown, ChevronUp, Clock } from "lucide-react";
 import { formatClock } from "@/lib/useServerTimer";
 
@@ -31,7 +31,9 @@ export function useTimerVisibility(remainingMs: number | null) {
 
 export type TimerVisibility = ReturnType<typeof useTimerVisibility>;
 
-/** Sidebar card: label, big clock, hide link and a ring of time left. */
+/** Sidebar card: label, big clock, hide link and a ring of time left. The ring
+    drains as time passes (blue while calm, red in the last five minutes) and
+    carries minute ticks, so it reads like a clock face rather than a spinner. */
 export function TimerCard({
   remainingMs,
   totalMs,
@@ -42,55 +44,89 @@ export function TimerCard({
   vis: TimerVisibility;
 }) {
   const { t } = useLanguage();
-  const radius = 30;
+  const gradientId = `timer-ring-${useId().replace(/:/g, "")}`; // unique per card, or the first gradient wins
+  const radius = 34;
   const circumference = 2 * Math.PI * radius;
-  const fraction = remainingMs !== null && totalMs > 0 ? Math.min(1, remainingMs / totalMs) : 1;
+  const fraction = remainingMs !== null && totalMs > 0 ? Math.max(0, Math.min(1, remainingMs / totalMs)) : 1;
+  const warn = vis.isWarning;
+  const minutesLeft = remainingMs === null ? null : Math.ceil(remainingMs / 60_000);
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-base font-medium text-primary">{t("ex.timeLeft")}</p>
-          <div className="mt-2 flex items-center gap-3">
-            <Clock className={`h-7 w-7 ${vis.isWarning ? "text-red-400" : "text-primary"}`} aria-hidden />
-            <span
-              className={`font-mono text-3xl font-bold tabular-nums ${
-                vis.isWarning ? "text-red-400" : "text-ink"
-              } ${vis.hidden ? "invisible" : ""}`}
-              aria-live={vis.isWarning ? "assertive" : "off"}
-            >
-              {remainingMs === null ? "--:--" : formatClock(remainingMs)}
-            </span>
-          </div>
+    <div
+      className={`relative overflow-hidden rounded-2xl border p-5 transition-colors duration-500 ${
+        warn ? "border-red-400/50 bg-red-500/[0.07]" : "border-line bg-surface"
+      }`}
+    >
+      {/* soft colour wash in the corner behind the ring */}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full blur-2xl transition-colors duration-500 ${
+          warn ? "bg-red-500/25" : "bg-primary/15"
+        }`}
+      />
+
+      <div className="relative flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className={`flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] ${warn ? "text-red-400" : "text-muted"}`}>
+            <Clock className="h-3.5 w-3.5" aria-hidden />
+            {t("ex.timeLeft")}
+          </p>
+          <p
+            className={`mt-2 text-[34px] font-extrabold leading-none tabular-nums tracking-tight ${
+              warn ? "text-red-400" : "text-ink"
+            } ${vis.hidden ? "invisible" : ""} ${warn ? "edu-tick" : ""}`}
+            aria-live={warn ? "assertive" : "off"}
+            role="timer"
+          >
+            {remainingMs === null ? "--:--" : formatClock(remainingMs)}
+          </p>
           <button
             type="button"
             onClick={vis.toggle}
             disabled={vis.isWarning}
-            className="focusable mt-2 flex items-center gap-1 text-sm font-medium text-primary underline disabled:no-underline disabled:opacity-40"
+            className="focusable mt-3 inline-flex items-center gap-1 rounded-md text-sm font-medium text-primary transition-colors hover:text-primary-soft disabled:opacity-40"
           >
             {vis.hidden ? "Ko'rsatish" : "Yashirish"}
             {vis.hidden ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
           </button>
         </div>
 
-        <svg viewBox="0 0 76 76" className="h-[76px] w-[76px] shrink-0 -rotate-90" aria-hidden>
-          <circle cx="38" cy="38" r={radius} fill="none" stroke="rgb(var(--line))" strokeWidth="7" />
-          <circle
-            cx="38"
-            cy="38"
-            r={radius}
-            fill="none"
-            stroke={vis.isWarning ? "#f87171" : "#FACC5C"}
-            strokeWidth="7"
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={circumference * (1 - fraction)}
-            className="transition-[stroke-dashoffset] duration-1000 ease-linear"
-          />
-        </svg>
+        <div className="relative h-[88px] w-[88px] shrink-0" aria-hidden>
+          <svg viewBox="0 0 88 88" className="h-full w-full -rotate-90">
+            <defs>
+              <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor={warn ? "#fb7185" : "#8DCFF8"} />
+                <stop offset="100%" stopColor={warn ? "#ef4444" : "#0165FE"} />
+              </linearGradient>
+            </defs>
+            {/* 60 minute ticks */}
+            <circle cx="44" cy="44" r="42" fill="none" stroke="rgb(var(--line))" strokeWidth="3" strokeDasharray="1.2 3.46" />
+            <circle cx="44" cy="44" r={radius} fill="none" stroke="rgb(var(--line))" strokeWidth="7" />
+            <circle
+              cx="44"
+              cy="44"
+              r={radius}
+              fill="none"
+              stroke={`url(#${gradientId})`}
+              strokeWidth="7"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={circumference * (1 - fraction)}
+              className="transition-[stroke-dashoffset] duration-1000 ease-linear"
+            />
+          </svg>
+          {/* minutes left in the middle of the ring */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+            <span className={`text-xl font-extrabold tabular-nums ${warn ? "text-red-400" : "text-ink"} ${vis.hidden ? "invisible" : ""}`}>
+              {minutesLeft ?? "–"}
+            </span>
+            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted">daq</span>
+          </div>
+        </div>
       </div>
-      {vis.isWarning && (
-        <p className="mt-3 rounded-lg bg-red-500/15 px-3 py-1.5 text-sm font-medium text-red-400">
+
+      {warn && (
+        <p className="relative mt-4 rounded-lg bg-red-500/15 px-3 py-1.5 text-sm font-medium text-red-400">
           5 daqiqadan kam qoldi
         </p>
       )}
