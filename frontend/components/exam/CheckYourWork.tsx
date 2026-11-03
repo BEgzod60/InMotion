@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { AlertTriangle } from "lucide-react";
 import { QuestionOut } from "@/lib/studentApi";
 import { LocalAnswer } from "@/lib/useExam";
 
@@ -25,6 +27,15 @@ export function CheckYourWork({
 }) {
   const unanswered = questions.filter((q) => !answers[q.id]?.value);
   const marked = questions.filter((q) => answers[q.id]?.marked);
+  const [confirming, setConfirming] = useState(false);
+
+  // Escape closes the dialog; the timer still auto-submits without asking.
+  useEffect(() => {
+    if (!confirming) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !submitting && setConfirming(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirming, submitting]);
 
   return (
     <div className="mx-auto flex h-full max-w-3xl flex-col overflow-y-auto p-6">
@@ -76,12 +87,63 @@ export function CheckYourWork({
       </div>
 
       <button
-        onClick={onSubmit}
+        onClick={() => setConfirming(true)}
         disabled={submitting}
         className="self-start rounded-lg bg-primary px-6 py-3 font-bold text-on-primary disabled:opacity-50"
       >
         {submitting ? "Topshirilmoqda..." : "Modulni topshirish"}
       </button>
+
+      {confirming && (
+        <div
+          className="edu-fade fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+          onMouseDown={() => !submitting && setConfirming(false)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="finish-title"
+            onMouseDown={(e) => e.stopPropagation()}
+            className="edu-pop w-full max-w-md rounded-2xl border border-line bg-card p-6 shadow-lift"
+          >
+            <div className="flex items-start gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-400">
+                <AlertTriangle className="h-6 w-6" aria-hidden />
+              </span>
+              <div>
+                <h2 id="finish-title" className="text-lg font-bold text-ink">
+                  Testni rostdan ham yakunlamoqchimisiz?
+                </h2>
+                <p className="mt-1.5 text-sm text-muted">
+                  {unanswered.length > 0
+                    ? `${unanswered.length} ta savolga javob bermadingiz. `
+                    : "Barcha savollarga javob berdingiz. "}
+                  Topshirgandan keyin bu modulga qaytib bo&apos;lmaydi.
+                </p>
+              </div>
+            </div>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                autoFocus
+                disabled={submitting}
+                onClick={() => setConfirming(false)}
+                className="rounded-lg border border-line px-5 py-2.5 font-semibold text-ink hover:bg-card-hover disabled:opacity-50"
+              >
+                Yo&apos;q, qaytish
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={onSubmit}
+                className="rounded-lg bg-primary px-5 py-2.5 font-bold text-on-primary hover:bg-primary-soft disabled:opacity-50"
+              >
+                {submitting ? "Topshirilmoqda..." : "Ha, yakunlash"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
