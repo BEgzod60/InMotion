@@ -35,6 +35,8 @@ class AIClient(Protocol):
 
     async def extract_questions(self, text: str) -> Optional[list]: ...
 
+    async def generate_questions(self, topic: str, count: int, difficulty: str) -> Optional[list]: ...
+
 
 class NullAIClient:
     """No GEMINI_API_KEY configured. AI-assist is skipped (those blocks
@@ -57,6 +59,9 @@ class NullAIClient:
         return None
 
     async def extract_questions(self, text: str) -> Optional[list]:
+        return None
+
+    async def generate_questions(self, topic: str, count: int, difficulty: str) -> Optional[list]:
         return None
 
 
@@ -192,6 +197,41 @@ class GeminiAIClient:
             data = await self._generate_json(prompt, schema)
         except (httpx.HTTPError, KeyError, IndexError, json.JSONDecodeError) as exc:
             logger.warning("Gemini extract_questions failed: %s", type(exc).__name__)
+            return None
+        items = data.get("questions")
+        return items if isinstance(items, list) else None
+
+    async def generate_questions(self, topic: str, count: int, difficulty: str) -> Optional[list]:
+        """Writes NEW practice questions for a center teacher. The teacher must
+        review them in the builder before publishing (answers can be wrong)."""
+        schema = {
+            "type": "object",
+            "properties": {
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "prompt": {"type": "string"},
+                            "options": {"type": "object", "properties": {k: {"type": "string"} for k in "ABCD"}},
+                            "answer": {"type": "string", "enum": list("ABCD")},
+                            "explanation": {"type": "string"},
+                        },
+                        "required": ["prompt", "options", "answer"],
+                    },
+                }
+            },
+            "required": ["questions"],
+        }
+        prompt = (
+            f"Write exactly {count} multiple-choice exam questions (options A-D, one correct answer) "
+            f"about: {topic}\nDifficulty: {difficulty}. Each question must be unambiguous and self-contained. "
+            "Write the questions in the same language as the topic. Add a one-sentence explanation."
+        )
+        try:
+            data = await self._generate_json(prompt, schema)
+        except (httpx.HTTPError, KeyError, IndexError, json.JSONDecodeError) as exc:
+            logger.warning("Gemini generate_questions failed: %s", type(exc).__name__)
             return None
         items = data.get("questions")
         return items if isinstance(items, list) else None

@@ -102,3 +102,22 @@ async def notify_telegram(ctx, telegram_chat_id: str, text: str) -> bool:
         return True
     finally:
         await bot.session.close()
+
+
+async def exam_housekeeping(ctx) -> dict:
+    """Every minute: 'exam starting soon' reminders, closing finished exams."""
+    from app.services.exams import housekeeping
+
+    async with AsyncSessionLocal() as db:
+        return await housekeeping(db)
+
+
+async def deliver_telegram_notifications(ctx) -> int:
+    """Every minute: copies new in-app notifications to Telegram for opted-in users."""
+    from app.services.exams import deliver_telegram
+
+    async def send(chat_id: str, text: str) -> bool:
+        return await notify_telegram(ctx, chat_id, text)
+
+    async with AsyncSessionLocal() as db:
+        return await deliver_telegram(db, send)

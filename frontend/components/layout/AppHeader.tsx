@@ -8,6 +8,7 @@ import {
   Bell,
   ChevronDown,
   Crown,
+  GraduationCap,
   LogOut,
   Menu,
   Moon,
@@ -16,6 +17,7 @@ import {
   Sun,
   User,
 } from "lucide-react";
+import { NotificationBell } from "@/components/education/NotificationBell";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Avatar } from "@/components/ui/Avatar";
@@ -444,13 +446,7 @@ export function AppHeader({
             {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
           </button>
 
-          <Link
-            href="/app/notifications"
-            aria-label="Bildirishnomalar"
-            className="focusable hidden rounded-xl p-2.5 text-muted transition-colors hover:bg-card-hover hover:text-ink xl:block"
-          >
-            <Bell className="h-[18px] w-[18px]" />
-          </Link>
+          <NotificationBell />
 
           <div className="relative" ref={userMenuRef}>
             <button
@@ -485,6 +481,7 @@ export function AppHeader({
                 </div>
                 {[
                   { href: "/app/profile", icon: User, label: t("user.profile") },
+                  { href: "/education", icon: GraduationCap, label: "O'quv markazlari" },
                   { href: "/app/settings", icon: Settings, label: t("user.settings") },
                   ...(user?.role === "admin" || user?.role === "content_editor"
                     ? [{ href: "/admin", icon: Crown, label: t("user.admin") }]

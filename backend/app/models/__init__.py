@@ -10,8 +10,23 @@ from app.models.catalog import (
     Language,
     Lesson,
 )
+from app.models.education import (
+    CenterAnnouncement,
+    CenterApplication,
+    CenterAttempt,
+    CenterExam,
+    CenterGroup,
+    CenterInvitation,
+    CenterMember,
+    CenterTest,
+    EducationCenter,
+    ExamParticipant,
+    GroupStudent,
+    TestAssignment,
+)
 from app.models.event import Event
 from app.models.link_token import LinkToken
+from app.models.notification import Notification
 from app.models.plan import Plan
 from app.models.points import PointsLedger
 from app.models.question_import import ImportDraftQuestion, QuestionImport
@@ -27,6 +42,19 @@ __all__ = [
     "AuditLog",
     "AuthIdentity",
     "Category",
+    "CenterAnnouncement",
+    "CenterApplication",
+    "CenterAttempt",
+    "CenterExam",
+    "CenterGroup",
+    "CenterInvitation",
+    "CenterMember",
+    "CenterTest",
+    "EducationCenter",
+    "ExamParticipant",
+    "GroupStudent",
+    "Notification",
+    "TestAssignment",
     "Course",
     "CourseEnrollment",
     "CourseModule",
