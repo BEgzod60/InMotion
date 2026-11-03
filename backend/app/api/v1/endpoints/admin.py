@@ -85,7 +85,7 @@ async def dashboard(user: AdminOnly, db: DbSession) -> DashboardOut:
 
 @router.get("/tests", response_model=list[TestListItemOut])
 async def list_tests(user: AdminOrEditor, db: DbSession) -> list[TestListItemOut]:
-    tests = list((await db.execute(select(Test).order_by(Test.created_at.desc()))).scalars().all())
+    tests = list((await db.execute(select(Test).where(Test.status != "center").order_by(Test.created_at.desc()))).scalars().all())
     if not tests:
         return []
 
