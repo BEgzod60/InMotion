@@ -425,3 +425,57 @@ body {
     transition-duration: 0.35s;
   }
 }
+
+/* ------------------------------------------------------------------ Education
+ * Motion kit for the study-center area. Every effect is short (<= 0.9s), uses
+ * transform/opacity only, and is switched off by the reduced-motion rule above. */
+@keyframes edu-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes edu-pop { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes edu-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes edu-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes edu-draw { to { stroke-dashoffset: 0; } }
+@keyframes edu-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes edu-live {
+  0% { box-shadow: 0 0 0 0 rgb(34 197 94 / 0.55); }
+  70% { box-shadow: 0 0 0 9px rgb(34 197 94 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(34 197 94 / 0); }
+}
+@keyframes edu-sheen { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+@keyframes edu-tick { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+.edu-rise { animation: edu-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.edu-pop { animation: edu-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.edu-fade { animation: edu-fade 0.25s ease-out both; }
+.edu-bar-x { transform-origin: left center; animation: edu-grow-x 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 150ms); }
+.edu-bar-y { transform-origin: center bottom; animation: edu-grow-y 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 150ms); }
+.edu-draw { stroke-dasharray: var(--len, 600); stroke-dashoffset: var(--len, 600); animation: edu-draw 1.4s ease-out 0.2s forwards; }
+.edu-live-dot { animation: edu-live 1.8s infinite; }
+.edu-tick { animation: edu-tick 1s ease-in-out infinite; }
+
+/* Card that lifts toward the pointer. */
+.edu-lift { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s, border-color 0.2s; }
+.edu-lift:hover { transform: translateY(-3px); box-shadow: 0 14px 34px -16px rgb(var(--primary) / 0.45); border-color: rgb(var(--primary) / 0.4); }
+
+/* Primary buttons get a soft light sweep on hover. */
+.btn-primary { position: relative; overflow: hidden; }
+.btn-primary::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.btn-primary:hover::after { animation: edu-sheen 0.8s ease; }
+.btn-primary:active:not(:disabled), .btn-ghost:active:not(:disabled) { transform: scale(0.98); }
+
+/* Hero banner of /education: a calm blue field with two slow drifting orbs. */
+.edu-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, rgb(var(--navy)), rgb(var(--primary-soft))); }
+.edu-hero::before, .edu-hero::after { content: ""; position: absolute; border-radius: 9999px; filter: blur(40px); opacity: 0.35; animation: float 9s ease-in-out infinite; }
+.edu-hero::before { width: 240px; height: 240px; right: -60px; top: -80px; background: rgb(var(--sky)); }
+.edu-hero::after { width: 200px; height: 200px; left: 30%; bottom: -120px; background: rgb(var(--primary)); animation-delay: -4s; }
+
+/* Sidebar link with a sliding active bar. */
+.edu-nav-link { position: relative; }
+.edu-nav-link::before {
+  content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 9999px;
+  background: rgb(var(--primary)); transform: scaleY(0); transition: transform 0.25s;
+}
+.edu-nav-link[aria-current="page"]::before { transform: scaleY(1); }

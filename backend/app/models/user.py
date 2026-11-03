@@ -27,6 +27,8 @@ class User(Base):
     # (see tech spec: "reja hujjatidagi kabi") — kept as a loose id for now.
     referred_by_teacher_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
     points: Mapped[int] = mapped_column(Integer, default=0)
+    # Consent for Telegram copies of in-app notifications (off until the user opts in).
+    telegram_notifications: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     auth_identities: Mapped[list["AuthIdentity"]] = relationship(back_populates="user")

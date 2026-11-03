@@ -3,11 +3,17 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     admin,
     admin_catalog,
+    admin_education,
     admin_imports,
     attempts,
     auth,
     catalog,
+    education,
+    education_exams,
+    education_tests,
+    education_tools,
     me,
+    notifications,
     plans,
     reviews,
     tests,
@@ -24,6 +30,12 @@ api_router.include_router(reviews.router)
 api_router.include_router(reviews.admin_router)
 api_router.include_router(tests.router)
 api_router.include_router(attempts.router)
+api_router.include_router(education.router)
+api_router.include_router(education_tests.router)
+api_router.include_router(education_exams.router)
+api_router.include_router(education_tools.router)
+api_router.include_router(notifications.router)
 api_router.include_router(admin.router)
 api_router.include_router(admin_catalog.router)
+api_router.include_router(admin_education.router)
 api_router.include_router(admin_imports.router)

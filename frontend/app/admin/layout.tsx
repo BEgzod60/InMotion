@@ -55,6 +55,7 @@ const NAV_GROUPS: { heading: string | null; items: NavItem[] }[] = [
       { href: "/admin/users", label: "Foydalanuvchilar", icon: "Target", adminOnly: true },
       { href: "/admin/results", label: "Natijalar", icon: "TrendingUp", adminOnly: true },
       { href: "/admin/reviews", label: "Sharhlar", icon: "Award", adminOnly: true },
+      { href: "/admin/education", label: "O'quv markazlari", icon: "GraduationCap", adminOnly: true },
     ],
   },
   {
