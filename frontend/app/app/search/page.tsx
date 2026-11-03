@@ -1,8 +1,9 @@
 "use client";
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { Search } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { ExamCardGrid } from "@/features/catalog/ExamCardGrid";
@@ -10,7 +11,22 @@ import { catalogApi } from "@/lib/catalogApi";
 import { useAsync } from "@/lib/hooks/useAsync";
 
 function SearchResults() {
-  const term = (useSearchParams().get("q") ?? "").trim().toLowerCase();
+  const params = useSearchParams();
+  const router = useRouter();
+  const term = (params.get("q") ?? "").trim().toLowerCase();
+  const [text, setText] = useState(params.get("q") ?? "");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Arriving from the header magnifier (or Ctrl K): the field is ready to type in.
+  useEffect(() => inputRef.current?.focus(), []);
+  // Keep the address in step with the field, so results can be shared and survive a reload.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      const next = text.trim();
+      if (next !== (params.get("q") ?? "").trim()) router.replace(next ? `/app/search?q=${encodeURIComponent(next)}` : "/app/search");
+    }, 300);
+    return () => window.clearTimeout(id);
+  }, [text, params, router]);
 
   // The catalog is small enough to filter client-side; a dedicated search
   // endpoint is the next step once the question bank is public.
@@ -28,6 +44,19 @@ function SearchResults() {
         title={t("srch.title")}
         description={term ? t("srch.resultsFor", { q: term }) : t("srch2.enter")}
       />
+
+      <form role="search" onSubmit={(e) => e.preventDefault()} className="relative -mt-2">
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden />
+        <input
+          ref={inputRef}
+          type="search"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={t("search.placeholder")}
+          aria-label={t("search.label")}
+          className="focusable h-14 w-full rounded-2xl border border-line bg-card pl-12 pr-4 text-base text-ink placeholder:text-muted focus:border-primary"
+        />
+      </form>
 
       <section>
         <SectionHeader icon="ClipboardList" title={t("srch.exams", { n: matchedExams.length })} />
