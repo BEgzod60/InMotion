@@ -33,7 +33,7 @@ export default function AnalyticsPage() {
         <EmptyState icon="BarChart3" title="Hali ma'lumot yo'q" description="O'quvchilar test topshirgach, grafiklar shu yerda paydo bo'ladi." />
       ) : data && (
         <div className="grid gap-4 lg:grid-cols-3">
-          <Panel i={0} title="Markaz ko'rsatkichlari" className="flex items-center justify-around gap-2"><Ring value={data.center_average} label="O'rtacha" /><Ring value={data.completion_rate} label="Topshirish darajasi" /></Panel>
+          <Panel i={0} title="Markaz ko'rsatkichlari"><div className="flex flex-wrap items-start justify-around gap-4"><Ring value={data.center_average} label="O'rtacha natija" size={104} /><Ring value={data.completion_rate} label="Topshirilgan" size={104} /></div></Panel>
           <Panel i={1} title="Natijalar dinamikasi" className="lg:col-span-2"><TrendLine points={data.trend} /></Panel>
           <Panel i={2} title="Natijalar taqsimoti"><Histogram bars={data.distribution} /></Panel>
           <Panel i={3} title="Guruhlar o'rtachasi"><HBars rows={data.group_averages.map((g) => ({ label: g.group, value: g.average, hint: `${g.attempts} ta` }))} /></Panel>
