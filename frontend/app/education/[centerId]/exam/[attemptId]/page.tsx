@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ExamTimer } from "@/components/education/ExamTimer";
 import { useConfirm, useToast } from "@/components/admin/AdminProviders";
 import { ErrorBox, inputCls } from "@/components/education/ui";
 import { ApiError } from "@/lib/studentApi";
-import { formatClock, useServerTimer } from "@/lib/useServerTimer";
+import { useServerTimer } from "@/lib/useServerTimer";
 import { eduApi, errorText, type Run } from "@/lib/educationApi";
 
 const SAVE_DELAY_MS = 800;
@@ -125,7 +126,6 @@ export default function ExamPage() {
 
   const q = run.questions[index];
   const total = run.questions.length;
-  const low = remaining !== null && remaining < 5 * 60_000;
 
   return (
     <div className="mx-auto w-full max-w-4xl">
@@ -138,9 +138,7 @@ export default function ExamPage() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <span className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-lg font-bold tabular-nums ${low ? "tint-pink" : "bg-card-hover text-ink"}`} aria-live="off">
-            <Clock className="h-4 w-4" /> {remaining === null ? "--:--" : formatClock(remaining)}
-          </span>
+          <ExamTimer remainingMs={remaining} totalMs={new Date(run.deadline).getTime() - new Date(run.started_at).getTime()} />
           <button type="button" className="btn-primary focusable" disabled={submitting} onClick={onSubmitClick}>
             {submitting ? "Yuborilmoqda…" : "Yakunlash"}
           </button>
