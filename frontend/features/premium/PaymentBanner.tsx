@@ -11,7 +11,7 @@ const POINTS = [
 
 /**
  * Hero artwork for the payment section (mascot, phone, Click and Payme).
- * Full: the 16:9 picture (a wider crop from `lg` so the plans stay near the top) with a headline in its empty top-right corner
+ * Full: the 16:9 picture (cropped wider from `md` up so the plans stay near the top) with a headline in its empty top-right corner
  * (below `md` the same text moves under the picture so it never covers it).
  * Compact: a slim crop for pages where the picture is only decoration.
  */
@@ -20,7 +20,7 @@ export function PaymentBanner({ compact = false }: { compact?: boolean }) {
     <section className="edu-rise" aria-label="To'lov usullari: Click va Payme">
       <div
         className={`group relative overflow-hidden rounded-3xl border border-white/40 bg-[#5BA8FF] shadow-[0_24px_60px_-28px_rgb(1_101_254/0.65)] ${
-          compact ? "aspect-[3/1]" : "aspect-[16/9] lg:aspect-[2.3/1]"
+          compact ? "aspect-[3/1]" : "aspect-[16/9] md:aspect-[2.2/1] lg:aspect-[2.6/1]"
         }`}
       >
         <Image
@@ -29,7 +29,7 @@ export function PaymentBanner({ compact = false }: { compact?: boolean }) {
           fill
           priority
           sizes="(min-width: 1320px) 1272px, 100vw"
-          className={`object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.025] ${compact ? "object-[50%_62%]" : "lg:object-[50%_58%]"}`}
+          className={`object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.025] ${compact ? "object-[50%_62%]" : "md:object-[50%_58%] lg:object-[50%_60%]"}`}
         />
 
         {!compact && (
@@ -39,8 +39,8 @@ export function PaymentBanner({ compact = false }: { compact?: boolean }) {
               Obunani qulay va xavfsiz to&apos;lang
             </h2>
             <ul className="mt-4 flex flex-wrap gap-2">
-              {POINTS.map(({ icon: Icon, text }) => (
-                <li key={text} className="flex items-center gap-1.5 rounded-full border border-white/60 bg-white/55 px-3 py-1.5 text-[clamp(10px,1vw,13px)] font-semibold backdrop-blur-sm">
+              {POINTS.map(({ icon: Icon, text }, i) => (
+                <li key={text} className={`${i === POINTS.length - 1 ? "hidden lg:flex" : "flex"} items-center gap-1.5 rounded-full border border-white/60 bg-white/55 px-3 py-1.5 text-[clamp(10px,1vw,13px)] font-semibold backdrop-blur-sm`}>
                   <Icon className="h-3.5 w-3.5 text-[#0165FE]" aria-hidden /> {text}
                 </li>
               ))}
