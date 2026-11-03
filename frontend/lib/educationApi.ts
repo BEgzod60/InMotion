@@ -439,5 +439,16 @@ export function errorText(e: unknown): string {
   return e instanceof Error ? e.message : "Xatolik yuz berdi";
 }
 
-export const dateTime = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString("uz-UZ", { dateStyle: "medium", timeStyle: "short" }) : "—";
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** "03.11.2026 18:01". Formatted by hand: Chromium's uz-UZ locale has no month names ("2026 M11 3"). */
+export const dateTime = (iso: string | null) => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+export const dateOnly = (iso: string) => {
+  const d = new Date(iso);
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+};

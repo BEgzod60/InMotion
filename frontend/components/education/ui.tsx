@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { X, type LucideIcon } from "lucide-react";
 import { CountUp } from "@/components/ui/CountUp";
+import { dateOnly } from "@/lib/educationApi";
 
 export function timeAgo(iso: string): string {
   const diff = Math.max(0, Date.now() - new Date(iso).getTime());
@@ -12,7 +13,7 @@ export function timeAgo(iso: string): string {
   const h = Math.floor(m / 60);
   if (h < 24) return `${h} soat oldin`;
   const d = Math.floor(h / 24);
-  return d < 30 ? `${d} kun oldin` : new Date(iso).toLocaleDateString("uz-UZ");
+  return d < 30 ? `${d} kun oldin` : dateOnly(iso);
 }
 
 const STATUS: Record<string, { label: string; cls: string }> = {
