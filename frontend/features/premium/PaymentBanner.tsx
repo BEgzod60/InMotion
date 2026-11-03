@@ -8,7 +8,7 @@ const WORDS = ["qulay", "xavfsiz", "tezkor", "ishonchli"];
 /**
  * Hero artwork for the payment section (mascot, phone, Click and Payme).
  * Full: the 16:9 picture (cropped wider from `md` up so the plans stay near the top) with a headline in its empty top-right corner
- * (below `md` the same text moves under the picture so it never covers it).
+ * (on phones it is stacked on three lines in the same corner).
  * Compact: a slim crop for pages where the picture is only decoration.
  */
 export function PaymentBanner({ compact = false }: { compact?: boolean }) {
@@ -29,6 +29,16 @@ export function PaymentBanner({ compact = false }: { compact?: boolean }) {
         />
 
         {!compact && (
+          // Phones: the headline sits in the picture's empty top-right corner, on three
+          // lines so the drum's faded neighbours have room above and below.
+          <h2 className="pointer-events-none absolute right-[3%] top-[3%] flex w-[48%] flex-col items-center gap-[1em] text-center text-[clamp(12px,3.75vw,20px)] font-extrabold leading-[1.2] tracking-tight text-[#031B53] md:hidden">
+            <span>Obunani</span>
+            <WheelWord words={WORDS} />
+            <span>tarzda to&apos;lang</span>
+          </h2>
+        )}
+
+        {!compact && (
           <div className="pointer-events-none absolute right-[5%] top-[3.5%] hidden w-[50%] text-[#031B53] md:block">
             <p className="text-[clamp(10px,1.1vw,14px)] font-bold uppercase tracking-[0.22em] text-[#0A3FB8]">UPscore Payment</p>
             <h2 className="mt-[clamp(18px,3.2vw,46px)] whitespace-nowrap text-[clamp(18px,2.5vw,36px)] font-extrabold leading-[1.2] tracking-tight">
@@ -38,13 +48,6 @@ export function PaymentBanner({ compact = false }: { compact?: boolean }) {
         )}
       </div>
 
-      {!compact && (
-        <div className="md:hidden">
-          <h2 className="my-6 text-center text-[22px] font-extrabold leading-[1.2] tracking-tight text-ink">
-            Obunani <WheelWord words={WORDS} activeColor="rgb(var(--primary))" idleColor="rgb(var(--ink))" bandClassName="border-line bg-card-hover" /> tarzda to&apos;lang
-          </h2>
-        </div>
-      )}
     </section>
   );
 }
