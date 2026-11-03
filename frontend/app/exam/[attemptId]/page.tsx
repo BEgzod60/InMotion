@@ -339,7 +339,6 @@ export default function ExamPage() {
               currentMarked={Boolean(exam.answer.marked)}
               onJump={exam.goTo}
               onToggleMark={() => exam.update(exam.current!.id, { marked: !exam.answer.marked })}
-              onOpenNavigator={() => setNavigatorOpen(true)}
               fontStep={fontStep}
               onFontStep={setFontStep}
               lineReaderOn={tools.lineReader}
