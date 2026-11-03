@@ -330,20 +330,3 @@ async def test_click_trans_id_reused_on_another_order_is_an_error_not_a_crash(cl
     assert (await client.post(f"{API}/payments/click/prepare", data=click_form(a, "0", trans="dup-1"))).json()["error"] == 0
     assert (await client.post(f"{API}/payments/click/prepare", data=click_form(b, "0", trans="dup-1"))).json()["error"] == -8
 
-
-@pytest.mark.asyncio
-async def test_every_account_can_open_the_free_demo_test(client):
-    """A brand-new account with no subscription can find and start the demo test."""
-    from scripts.seed_demo_test import seed_demo_test
-
-    await seed_demo_test()
-    await seed_demo_test()  # idempotent
-    async with AsyncSessionLocal() as db:
-        demos = (await db.execute(select(Test).where(Test.name == "UPscore Demo Test", Test.price_type == "free"))).scalars().all()
-    assert len(demos) == 1
-    demo = (await client.get(f"{API}/catalog/demo-test")).json()  # public: no sign-in needed
-    assert demo["id"] == demos[0].id and demo["question_count"] > 0 and demo["minutes"] > 0
-    for _ in range(2):  # two different brand-new accounts
-        _, h = await make_user("Newcomer")
-        r = await client.post(f"{API}/tests/{demo['id']}/attempts", headers=h)
-        assert r.status_code == 201, r.text

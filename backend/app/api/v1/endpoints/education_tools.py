@@ -42,6 +42,7 @@ from app.schemas.education import (
 from app.services.ai_import import extraction, parsing, validation
 from app.services.ai_import.ai_client import get_ai_client
 from app.services.ai_import.service import _ai_extract_all
+from app.services import demo as demo_service
 from app.services.education import StaffAccess, assigned_user_ids, audit, visible_student_ids
 from app.services.rate_limit import enforce_rate_limit
 
@@ -104,6 +105,7 @@ async def bulk_invite(
     group_id: Optional[str] = Form(None),
     expires_in_days: int = Form(7, ge=1, le=60),
 ) -> BulkInviteOut:
+    await demo_service.forbid_demo(db, access.user)
     await enforce_rate_limit(request, "edu_bulk", limit=5, window_seconds=600, key=access.user.id)
     group = await _check_invite_scope(db, access, role, group_id or None)
     emails = extract_emails(file.filename or "", await _read_limited(file, MAX_UPLOAD))

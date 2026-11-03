@@ -17,6 +17,7 @@ from app.schemas.payment import (
     PaymentPage,
     ProvidersOut,
 )
+from app.services import demo as demo_service
 from app.services import payments as svc
 from app.services.rate_limit import enforce_rate_limit
 
@@ -31,6 +32,7 @@ async def providers() -> ProvidersOut:
 
 @router.post("/payments/checkout", response_model=CheckoutOut, status_code=status.HTTP_201_CREATED)
 async def checkout(body: CheckoutIn, request: Request, user: CurrentUser, db: DbSession) -> CheckoutOut:
+    await demo_service.forbid_demo(db, user)
     await enforce_rate_limit(request, "pay_checkout", limit=10, window_seconds=300, key=user.id)
     if not svc.providers_enabled()[body.provider]:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Bu to'lov usuli hozircha ulanmagan")

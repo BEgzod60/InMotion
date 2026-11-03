@@ -49,6 +49,7 @@ from app.schemas.education import (
     MyCenterOut,
     UserSearchOut,
 )
+from app.services import demo as demo_service
 from app.services.education import (
     AnyMember,
     OwnerAccess,
@@ -70,7 +71,8 @@ router = APIRouter(prefix="/education", tags=["education"])
 # logo upload + applications
 # --------------------------------------------------------------------------
 @router.post("/uploads/logo")
-async def upload_logo(request: Request, user: CurrentUser, file: UploadFile = File(...)) -> dict:
+async def upload_logo(request: Request, user: CurrentUser, db: DbSession, file: UploadFile = File(...)) -> dict:
+    await demo_service.forbid_demo(db, user)
     await enforce_rate_limit(request, "edu_logo", limit=10, window_seconds=600, key=user.id)
     data = await file.read(2 * 1024 * 1024 + 1)
     url = store_center_logo(data)
@@ -86,6 +88,7 @@ async def upload_logo(request: Request, user: CurrentUser, file: UploadFile = Fi
 async def submit_application(
     body: ApplicationIn, request: Request, user: CurrentUser, db: DbSession
 ) -> CenterApplication:
+    await demo_service.forbid_demo(db, user)
     await enforce_rate_limit(request, "edu_apply", limit=5, window_seconds=3600, key=user.id)
     pending = (
         await db.execute(
@@ -525,6 +528,7 @@ async def search_users(
 ) -> list[UserSearchOut]:
     """Privacy-limited lookup: at least 3 characters, 10 results, masked
     email, and people already in the center are left out."""
+    await demo_service.forbid_demo(db, access.user)
     await enforce_rate_limit(request, "edu_search", limit=30, window_seconds=60, key=access.user.id)
     like = f"%{q.strip().lower()}%"
     members = select(CenterMember.user_id).where(
@@ -551,6 +555,7 @@ async def search_users(
 async def invite_users(
     body: InvitationIn, request: Request, access: StaffAccess, db: DbSession
 ) -> InvitationResultOut:
+    await demo_service.forbid_demo(db, access.user)
     await enforce_rate_limit(request, "edu_invite", limit=20, window_seconds=600, key=access.user.id)
     group = await _check_invite_scope(db, access, body.role, body.group_id)
     return await send_invitations(db, access, body.user_ids, body.role, group, body.expires_in_days)
@@ -641,6 +646,7 @@ async def send_invitations(db: DbSession, access, raw_user_ids: list[str], role:
 async def create_invite_link(
     body: LinkInvitationIn, request: Request, access: StaffAccess, db: DbSession
 ) -> LinkInvitationOut:
+    await demo_service.forbid_demo(db, access.user)
     await enforce_rate_limit(request, "edu_invite_link", limit=10, window_seconds=600, key=access.user.id)
     group = await _check_invite_scope(db, access, body.role, body.group_id)
     token, digest = new_link_token()
