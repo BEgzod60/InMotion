@@ -16,21 +16,19 @@ export function PlanCard({ plan, onSelect }: { plan: Plan; onSelect: (plan: Plan
           : "border-line hover:border-primary/40 hover:shadow-card"
       }`}
     >
-      {highlighted && (
-        <div className="bg-primary py-2 text-center text-sm font-semibold text-on-primary">
-          {t("pm.recommended")}
-        </div>
-      )}
+      {/* Plan name as the card header: PRO / PREMIUM in large capitals. */}
+      <div
+        className={`py-3 text-center text-2xl font-extrabold uppercase tracking-[0.22em] ${
+          highlighted ? "bg-primary text-on-primary" : "bg-primary-tint text-primary"
+        }`}
+      >
+        {plan.name}
+      </div>
 
       <div className="flex flex-1 flex-col p-7">
-        <div className="flex items-start justify-between gap-3">
-          <span className={`text-xs font-bold uppercase tracking-widest ${highlighted ? "text-primary" : "text-muted"}`}>
-            {plan.name}
-          </span>
-          <span className="text-xs text-muted">{t("pm.perMonth", { price: formatPrice(plan.price_per_month) })}</span>
-        </div>
+        <p className="text-sm text-muted">{t("pm.perMonth", { price: formatPrice(plan.price_per_month) })}</p>
 
-        <p className="mt-3 text-4xl font-extrabold tracking-tight text-ink">
+        <p className="mt-2 text-4xl font-extrabold tracking-tight text-ink">
           {t("pm.perDay", { price: formatPrice(plan.price_per_day) })}
           <span className="ml-1 text-sm font-medium text-muted">{t("pm.perDayUnit")}</span>
         </p>
