@@ -29,41 +29,9 @@ export default function PremiumPage() {
 
   return (
     <div className="mx-auto flex max-w-[1320px] flex-col gap-6 sm:gap-10">
+      <h1 className="sr-only">Obuna</h1>
       <PaymentBanner />
 
-      <Reveal>
-        <section className="card p-4 sm:p-7">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-ink">{current.key === "free" ? t("plan.free") : current.label}</h1>
-              <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">
-                {t("pm.firstFree")}
-              </p>
-            </div>
-            <div className="text-right">
-              {user?.plan_expires_at && current.key !== "free" ? (
-                <>
-                  <p className="text-xs text-muted">Amal qiladi</p>
-                  <p className="text-xl font-extrabold text-ink">{new Date(user.plan_expires_at).toLocaleDateString("ru-RU")} gacha</p>
-                </>
-              ) : (
-                <p className="text-sm text-muted">Obuna yo&apos;q</p>
-              )}
-            </div>
-          </div>
-
-          <hr className="my-4 border-line sm:my-5" />
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <a href="#tariflar" className="btn-primary focusable h-11 text-base sm:h-12">
-              {t("pm.getPlan")}
-            </a>
-            <Link href="/app/payments" className="btn-ghost focusable h-11 text-base sm:h-12">
-              To&apos;lovlar tarixi
-            </Link>
-          </div>
-        </section>
-      </Reveal>
 
       <section id="tariflar" className="scroll-mt-24">
         {plans.loading ? (
@@ -96,6 +64,25 @@ export default function PremiumPage() {
           </div>
         )}
       </section>
+      {/* Current plan: small and below the plans, so the plans come first. */}
+      <Reveal>
+        <section className="card flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-5">
+          <div className="min-w-0">
+            <p className="text-xs text-muted">Joriy tarif</p>
+            <p className="text-lg font-extrabold leading-tight tracking-tight text-ink">
+              {current.key === "free" ? t("plan.free") : current.label}
+              <span className="ml-2 text-sm font-medium text-muted">
+                {user?.plan_expires_at && current.key !== "free"
+                  ? `· ${new Date(user.plan_expires_at).toLocaleDateString("ru-RU")} gacha`
+                  : `· ${t("pm.firstFree")}`}
+              </span>
+            </p>
+          </div>
+          <Link href="/app/payments" className="btn-ghost focusable h-10 px-4 text-sm">
+            To&apos;lovlar tarixi
+          </Link>
+        </section>
+      </Reveal>
       {selected && <PayModal plan={selected} onClose={() => setSelected(null)} />}
     </div>
   );
