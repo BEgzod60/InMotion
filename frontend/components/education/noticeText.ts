@@ -48,6 +48,23 @@ export function noticeText(n: Pick<Notice, "type" | "title" | "message" | "param
       return { title: t("edu.ntf.paySuccess", v), message: t("edu.ntf.paySuccessMsg", v) };
     case "payment_refunded":
       return { title: t("edu.ntf.payRefund"), message: t("edu.ntf.payRefundMsg", v) };
+    case "parent_exam_scheduled":
+      return { title: t("edu.ntf.pExamScheduled"), message: t("edu.ntf.pExamScheduledMsg", { child: v.child ?? "", title: v.title ?? "", date: v.date ?? "" }) };
+    case "parent_exam_reminder":
+      return { title: t("edu.ntf.pExamReminder"), message: t("edu.ntf.pExamReminderMsg", { child: v.child ?? "", title: v.title ?? "", time: v.time ?? "" }) };
+    case "parent_test_completed":
+      return { title: t("edu.ntf.pTestCompleted"), message: t("edu.ntf.pTestCompletedMsg", { child: v.child ?? "", title: v.title ?? "" }) };
+    case "parent_result_published":
+      return {
+        title: t("edu.ntf.pResult"),
+        message: t("edu.ntf.pResultMsg", { child: v.child ?? "", title: v.title ?? "" }) + (p.percentage != null ? t("edu.ntf.pResultPct", { percentage: v.percentage ?? "" }) : ""),
+      };
+    case "parent_announcement":
+      return { title: t("edu.ntf.pAnnouncement"), message: t("edu.ntf.pAnnouncementMsg", { center: v.center ?? "", child: v.child ?? "" }) };
+    case "parent_weekly_report":
+      return { title: t("edu.ntf.pWeekly"), message: t("edu.ntf.pWeeklyMsg", { period: v.period ?? "" }) };
+    case "parent_telegram_off":
+      return { title: t("edu.ntf.pTgOff"), message: t("edu.ntf.pTgOffMsg") };
     case "guardian_request":
       return { title: t("edu.ntf.gRequest"), message: t("edu.ntf.gRequestMsg", { guardian: v.guardian ?? t("edu.st.user") }) };
     case "guardian_active":

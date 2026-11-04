@@ -122,6 +122,36 @@ export interface ChildDetail {
   upcoming: { title: string; center_name: string; start_at: string; end_at: string; duration_minutes: number }[];
   trend: { date: string; average: number; attempts: number }[];
 }
+export interface ParentPrefs {
+  telegram_linked: boolean;
+  telegram_enabled: boolean;
+  telegram_problem: boolean;
+  include_scores: boolean;
+  notify_exams: boolean;
+  notify_results: boolean;
+  notify_announcements: boolean;
+  weekly_report: "off" | "weekly" | "monthly";
+}
+export interface ChildReport {
+  student_id: string;
+  name: string | null;
+  avatar_url: string | null;
+  centers: string[];
+  days: number;
+  tests_completed: number;
+  hidden_results: number;
+  average_percentage: number | null;
+  previous_average: number | null;
+  change: number | null;
+  active_days: number;
+  by_subject: { subject: string; average: number; tests: number }[];
+  needs_attention: string[];
+  upcoming_exams: number;
+}
+export interface DeliveryReport {
+  counts: Record<string, number>;
+  problems: { id: string; event: string; guardian_email_masked: string; status: string; attempts: number; last_error: string | null; created_at: string }[];
+}
 export interface StudentGuardian {
   link_id: string;
   guardian_name: string | null;
@@ -542,6 +572,12 @@ export const eduApi = {
     api<{ center_name: string; student_first_name: string; expires_at: string }>(`/parent/invites/${encodeURIComponent(token)}`),
   inviteAccept: (token: string, relationship: Relationship) =>
     api<{ link_id: string; status: LinkStatus }>(`/parent/invites/${encodeURIComponent(token)}/accept`, { method: "POST", body: json({ relationship }) }),
+  parentPrefs: () => api<ParentPrefs>("/parent/preferences"),
+  setParentPrefs: (body: Partial<Omit<ParentPrefs, "telegram_linked" | "telegram_problem">>) =>
+    api<ParentPrefs>("/parent/preferences", { method: "PUT", body: json(body) }),
+  parentReports: (days: number) => api<ChildReport[]>(`/parent/reports?days=${days}`),
+  telegramLinkToken: () => api<{ deep_link: string | null; token: string }>("/users/me/link-telegram/token", { method: "POST" }),
+  adminParentDeliveries: () => api<DeliveryReport>("/admin/education/parent-deliveries"),
   // student
   myGuardians: () => api<StudentGuardian[]>("/me/guardians"),
   makeGuardianCode: () => api<{ code: string; expires_at: string }>("/me/guardians/code", { method: "POST" }),
