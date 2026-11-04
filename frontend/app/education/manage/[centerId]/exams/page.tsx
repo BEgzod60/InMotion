@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { useCenter } from "@/components/education/CenterContext";
-import { dateTime, eduApi, errorText } from "@/lib/educationApi";
+import { dateTime, eduApi, errorText, isManager } from "@/lib/educationApi";
 
 function CreateExam({ centerId, onClose, onDone }: { centerId: string; onClose: () => void; onDone: () => void }) {
   const toast = useToast();
@@ -23,7 +23,7 @@ function CreateExam({ centerId, onClose, onDone }: { centerId: string; onClose: 
   const [title, setTitle] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
-  const [whole, setWhole] = useState(center.my_role === "owner");
+  const [whole, setWhole] = useState(isManager(center.my_role));
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +65,7 @@ function CreateExam({ centerId, onClose, onDone }: { centerId: string; onClose: 
         </div>
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-ink">{t("edu.xm.forWhom")}</legend>
-          {center.my_role === "owner" && (
+          {isManager(center.my_role) && (
             <label className="mb-2 flex cursor-pointer items-center gap-2.5 text-sm text-ink">
               <input type="checkbox" className="h-4 w-4 accent-[rgb(var(--primary))]" checked={whole} onChange={(e) => setWhole(e.target.checked)} /> {t("edu.xm.wholeCenter")}
             </label>

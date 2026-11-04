@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { Bell, CalendarClock, ClipboardList, FolderKanban, GraduationCap, LayoutDashboard, Megaphone, Menu, Settings, TrendingUp, UserCog, Users, X, BarChart3 } from "lucide-react";
+import { Bell, CalendarClock, ClipboardList, FolderKanban, GraduationCap, LayoutDashboard, Megaphone, Menu, Settings, TrendingUp, UserCog, Users, X, BarChart3, CreditCard } from "lucide-react";
 import { CenterProvider } from "@/components/education/CenterContext";
 import { CenterLogo, ErrorBox, ROLE_KEY } from "@/components/education/ui";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -11,16 +11,19 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { eduApi, errorText, type MyCenter } from "@/lib/educationApi";
 import { ApiError } from "@/lib/studentApi";
 
+const STAFF = ["owner", "admin", "teacher", "group_manager"];
+const CONTENT = ["owner", "admin", "teacher"];
 const NAV = [
-  { slug: "", label: "edu.nav.dashboard" as MessageKey, icon: LayoutDashboard, roles: ["owner", "teacher"] },
-  { slug: "students", label: "edu.nav.students" as MessageKey, icon: Users, roles: ["owner", "teacher"] },
-  { slug: "teachers", label: "edu.nav.teachers" as MessageKey, icon: UserCog, roles: ["owner"] },
-  { slug: "groups", label: "edu.nav.groups" as MessageKey, icon: FolderKanban, roles: ["owner", "teacher"] },
-  { slug: "tests", label: "edu.nav.tests" as MessageKey, icon: ClipboardList, roles: ["owner", "teacher"] },
-  { slug: "exams", label: "edu.nav.exams" as MessageKey, icon: CalendarClock, roles: ["owner", "teacher"] },
-  { slug: "results", label: "edu.nav.results" as MessageKey, icon: BarChart3, roles: ["owner", "teacher"] },
-  { slug: "analytics", label: "edu.nav.analytics" as MessageKey, icon: TrendingUp, roles: ["owner", "teacher"] },
-  { slug: "announcements", label: "edu.nav.news" as MessageKey, icon: Megaphone, roles: ["owner", "teacher"] },
+  { slug: "", label: "edu.nav.dashboard" as MessageKey, icon: LayoutDashboard, roles: STAFF },
+  { slug: "students", label: "edu.nav.students" as MessageKey, icon: Users, roles: STAFF },
+  { slug: "teachers", label: "edu.tc.title" as MessageKey, icon: UserCog, roles: ["owner", "admin"] },
+  { slug: "groups", label: "edu.nav.groups" as MessageKey, icon: FolderKanban, roles: STAFF },
+  { slug: "tests", label: "edu.nav.tests" as MessageKey, icon: ClipboardList, roles: CONTENT },
+  { slug: "exams", label: "edu.nav.exams" as MessageKey, icon: CalendarClock, roles: CONTENT },
+  { slug: "results", label: "edu.nav.results" as MessageKey, icon: BarChart3, roles: STAFF },
+  { slug: "analytics", label: "edu.nav.analytics" as MessageKey, icon: TrendingUp, roles: STAFF },
+  { slug: "announcements", label: "edu.nav.news" as MessageKey, icon: Megaphone, roles: STAFF },
+  { slug: "billing", label: "edu.nav.billing" as MessageKey, icon: CreditCard, roles: ["owner", "admin"] },
   { slug: "settings", label: "edu.nav.settings" as MessageKey, icon: Settings, roles: ["owner"] },
 ];
 

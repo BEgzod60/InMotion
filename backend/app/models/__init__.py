@@ -18,6 +18,8 @@ from app.models.education import (
     CenterGroup,
     CenterInvitation,
     CenterMember,
+    CenterPlan,
+    CenterSubscription,
     CenterTest,
     EducationCenter,
     ExamParticipant,

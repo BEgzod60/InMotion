@@ -29,8 +29,10 @@ from app.schemas.education import (
     MyExamOut,
 )
 from app.services import exams as exam_service
+from app.services import entitlements
 from app.services.education import (
     AnyMember,
+    ContentAccess,
     StaffAccess,
     StudentAccess,
     audit,
@@ -46,7 +48,7 @@ router = APIRouter(prefix="/education", tags=["education-exams"])
 async def _check_groups(db: DbSession, access, group_ids: Optional[list[str]]) -> None:
     """Whole-center targets are for owners; teachers may only use groups they teach."""
     if group_ids is None:
-        if not access.is_owner:
+        if not access.is_full_scope:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Butun markaz uchun faqat markaz egasi e'lon qila oladi")
         return
     rows = (
@@ -58,7 +60,7 @@ async def _check_groups(db: DbSession, access, group_ids: Optional[list[str]]) -
     ).all()
     if len(rows) != len(set(group_ids)):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Guruh topilmadi")
-    if not access.is_owner and any(t != access.user.id for _, t in rows):
+    if not access.is_full_scope and any(t != access.user.id for _, t in rows):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Faqat o'z guruhlaringizni tanlay olasiz")
 
 
@@ -82,15 +84,16 @@ async def _exam_out(db: DbSession, exams: list[CenterExam]) -> list[ExamOut]:
 
 async def _load_exam(db: DbSession, access, exam_id: str) -> CenterExam:
     exam = await db.get(CenterExam, exam_id)
-    if exam is None or exam.center_id != access.center.id or (not access.is_owner and exam.created_by != access.user.id):
+    if exam is None or exam.center_id != access.center.id or (not access.is_full_scope and exam.created_by != access.user.id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Imtihon topilmadi")
     return exam
 
 
 @router.post("/centers/{center_id}/exams", response_model=ExamOut, status_code=status.HTTP_201_CREATED)
-async def create_exam(body: ExamIn, access: StaffAccess, db: DbSession) -> ExamOut:
+async def create_exam(body: ExamIn, access: ContentAccess, db: DbSession) -> ExamOut:
+    await entitlements.require_feature(db, access, "live_exams")
     ct = await db.get(CenterTest, body.center_test_id)
-    if ct is None or ct.center_id != access.center.id or (not access.is_owner and ct.created_by != access.user.id):
+    if ct is None or ct.center_id != access.center.id or (not access.is_full_scope and ct.created_by != access.user.id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Test topilmadi")
     if ct.status != "published":
         raise HTTPException(status.HTTP_409_CONFLICT, "Avval testni e'lon qiling")
@@ -120,7 +123,7 @@ async def create_exam(body: ExamIn, access: StaffAccess, db: DbSession) -> ExamO
 @router.get("/centers/{center_id}/exams", response_model=list[ExamOut])
 async def list_exams(access: StaffAccess, db: DbSession, limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0)) -> list[ExamOut]:
     where = [CenterExam.center_id == access.center.id]
-    if not access.is_owner:
+    if not access.is_full_scope:
         where.append(CenterExam.created_by == access.user.id)
     rows = (await db.execute(select(CenterExam).where(*where).order_by(CenterExam.start_at.desc()).offset(offset).limit(limit))).scalars().all()
     return await _exam_out(db, list(rows))
@@ -174,7 +177,7 @@ async def exam_board(exam_id: str, access: StaffAccess, db: DbSession) -> ExamBo
 
 
 @router.post("/centers/{center_id}/exams/{exam_id}/cancel", response_model=dict)
-async def cancel_exam(exam_id: str, access: StaffAccess, db: DbSession) -> dict:
+async def cancel_exam(exam_id: str, access: ContentAccess, db: DbSession) -> dict:
     exam = await _load_exam(db, access, exam_id)
     if as_aware(exam.end_at) <= utcnow():
         raise HTTPException(status.HTTP_409_CONFLICT, "Yakunlangan imtihonni bekor qilib bo'lmaydi")
@@ -274,14 +277,14 @@ async def list_announcements(access: AnyMember, db: DbSession, limit: int = Quer
 
         mine = set((await db.execute(select(GroupStudent.group_id).where(GroupStudent.center_id == access.center.id, GroupStudent.user_id == access.user.id))).scalars())
     teaching: set[str] = set()
-    if access.role == "teacher":
+    if access.role in ("teacher", "group_manager"):
         teaching = set((await db.execute(select(CenterGroup.id).where(CenterGroup.center_id == access.center.id, CenterGroup.teacher_id == access.user.id))).scalars())
     out = []
     for a, author in rows:
         if a.group_ids is not None:
             if access.role == "student" and not (set(a.group_ids) & mine):
                 continue
-            if access.role == "teacher" and a.author_id != access.user.id and not (set(a.group_ids) & teaching):
+            if access.role in ("teacher", "group_manager") and a.author_id != access.user.id and not (set(a.group_ids) & teaching):
                 continue
         out.append(AnnouncementOut(id=a.id, title=a.title, body=a.body, author_name=author, group_ids=a.group_ids if access.role != "student" else None,
                                    group_names=await _names(db, a.group_ids) if access.role != "student" else [], created_at=a.created_at))
@@ -291,7 +294,7 @@ async def list_announcements(access: AnyMember, db: DbSession, limit: int = Quer
 @router.delete("/centers/{center_id}/announcements/{announcement_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_announcement(announcement_id: str, access: StaffAccess, db: DbSession) -> None:
     item = await db.get(CenterAnnouncement, announcement_id)
-    if item is None or item.center_id != access.center.id or (not access.is_owner and item.author_id != access.user.id):
+    if item is None or item.center_id != access.center.id or (not access.is_full_scope and item.author_id != access.user.id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "E'lon topilmadi")
     await db.delete(item)
     audit(db, access.user.id, "education.announcement.delete", "announcement", item.id)

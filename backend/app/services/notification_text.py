@@ -38,6 +38,10 @@ _INVITE = {
     "ru": ("{center} приглашает вас", "{center} приглашает вас в качестве преподавателя.", "{center} приглашает вас в группу {group}.", "{center} приглашает вас в свой центр.",
            "\n\nВам назначен тест {test}.\n\nВопросов: {questions}\nДлительность: {minutes} мин", "\n\nПринять приглашение?"),
 }
+_STAFF_INVITE = {
+    "en": {"admin": "{center} invited you as a center admin.", "group_manager": "{center} invited you as a group manager."},
+    "ru": {"admin": "{center} приглашает вас в качестве администратора.", "group_manager": "{center} приглашает вас в качестве менеджера групп."},
+}
 _RESULT = {
     "en": ("Result: {title}", "The test {title} is finished.", " Result: {percentage}%"),
     "ru": ("Результат: {title}", "Тест {title} завершён.", " Результат: {percentage}%"),
@@ -63,7 +67,11 @@ def render_notification(type: str, params: Optional[dict], lang: str, title: str
             return t, (with_note.format(**p) if p.get("note") else without_note) + tail
         if type in ("center_invitation", "group_invitation"):
             t, teacher, group, center, test, ask = _INVITE[lang]
-            head = teacher if p.get("role") == "teacher" else group if p.get("group") else center
+            role = p.get("role")
+            head = (
+                teacher if role == "teacher" else _STAFF_INVITE[lang][role] if role in _STAFF_INVITE[lang]
+                else group if p.get("group") else center
+            )
             return t.format(**p), head.format(**p) + (test.format(**p) if p.get("test") else "") + ask
         if type == "result_published":
             t, body, pct = _RESULT[lang]

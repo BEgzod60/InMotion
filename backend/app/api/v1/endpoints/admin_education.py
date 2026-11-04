@@ -7,7 +7,7 @@ from sqlalchemy import func, select, update
 
 from app.api.deps import AdminOnly, DbSession
 from app.core.time import utcnow
-from app.models.education import CenterApplication, CenterMember, EducationCenter
+from app.models.education import CenterApplication, CenterMember, CenterPlan, CenterSubscription, EducationCenter
 from app.models.user import User
 from app.schemas.education import (
     AdminApplicationOut,
@@ -15,6 +15,7 @@ from app.schemas.education import (
     AdminCenterUpdate,
     RejectIn,
 )
+from app.services import entitlements
 from app.services.education import audit
 from app.services.notifications import notify
 
@@ -125,10 +126,21 @@ async def list_centers(
             .limit(limit)
         )
     ).all()
+    subs = {
+        sub.center_id: (plan.slug, entitlements.effective_status(sub, utcnow()))
+        for sub, plan in (
+            await db.execute(
+                select(CenterSubscription, CenterPlan)
+                .join(CenterPlan, CenterPlan.id == CenterSubscription.plan_id)
+                .where(CenterSubscription.center_id.in_([c.id for c, _ in rows]))
+            )
+        ).all()
+    } if rows else {}
     return [
         AdminCenterOut(**{c: getattr(center, c) for c in (
             "id", "name", "description", "logo_url", "contact_phone", "contact_email", "address",
-            "status", "created_at", "max_students")}, member_count=n)
+            "status", "created_at", "max_students")}, member_count=n,
+            plan_slug=subs.get(center.id, (None, None))[0], subscription_status=subs.get(center.id, (None, None))[1])
         for center, n in rows
     ]
 
