@@ -746,3 +746,69 @@ async def test_ai_generation_is_flagged_and_validated(client, monkeypatch):
     monkeypatch.setattr(education_tools, "get_ai_client", lambda: Fake())
     r = (await client.post(f"{API}/education/centers/{cid}/tests/generate", json=body, headers=owner_h)).json()
     assert len(r["questions"]) == 1 and r["questions"][0]["answer"] == "A" and r["flagged"][0]["index"] == 0
+
+
+# ------------------------------------------------------- notification languages
+@pytest.mark.asyncio
+async def test_notifications_carry_params_for_client_side_translation(client):
+    cid, owner_id, owner_h, admin_h = await create_center(client, "Params Academy")
+    ct = await make_test(client, cid, owner_h)
+    uid, h = await join_student(client, cid, owner_h, "Param Student")
+    assert (await client.post(f"{API}/education/centers/{cid}/tests/{ct}/assignments", json={"target_type": "user", "target_ids": [uid]}, headers=owner_h)).status_code == 201
+    items = (await client.get(f"{API}/notifications", headers=h)).json()["items"]
+    assigned = next(n for n in items if n["type"] == "test_assigned")
+    assert assigned["params"]["center"] == "Params Academy"
+    assert assigned["params"]["questions"] == 3 and assigned["params"]["minutes"] == 45
+    assert "Params Academy" in assigned["message"]  # stored Uzbek text is still there
+    invite = next(n for n in items if n["type"] == "center_invitation")
+    assert invite["params"]["role"] == "student" and invite["params"]["center"] == "Params Academy"
+    owner_items = (await client.get(f"{API}/notifications", headers=owner_h)).json()["items"]
+    approved = next(n for n in owner_items if n["type"] == "center_approved")
+    assert approved["params"] == {"center": "Params Academy"}
+
+
+def test_render_notification_languages_and_fallbacks():
+    from app.services.notification_text import render_notification as r
+
+    stored = ("Yangi test: X", "uzbekcha")
+    assert r("test_assigned", None, "ru", *stored) == stored  # old row: stored text
+    assert r("test_assigned", {"title": "X", "center": "C", "questions": 3, "minutes": 5}, "uz", *stored) == stored
+    assert r("teacher_announcement", {"a": 1}, "en", *stored) == stored  # user-written text stays
+    t, m = r("test_assigned", {"title": "X", "center": "C", "questions": 3, "minutes": 5}, "en", *stored)
+    assert t == "New test: X" and "Questions: 3" in m and "5 min" in m
+    t, m = r("test_assigned", {"title": "X", "center": "C", "questions": 3, "minutes": 5}, "ru", *stored)
+    assert t == "Новый тест: X" and "Вопросов: 3" in m
+    # variants
+    assert "Reason: late" in r("center_rejected", {"note": "late"}, "en", "t", "m")[1]
+    assert "not accepted" in r("center_rejected", {"note": None}, "en", "t", "m")[1]
+    inv = {"center": "C", "role": "student", "group": "G1", "test": "T", "questions": 2, "minutes": 9}
+    assert "group G1" in r("group_invitation", inv, "en", "t", "m")[1] and "test T" in r("group_invitation", inv, "en", "t", "m")[1]
+    assert "as a teacher" in r("center_invitation", {**inv, "role": "teacher"}, "en", "t", "m")[1]
+    fin = {"title": "E", "percentage": 80, "missed": False}
+    assert "80%" in r("exam_finished", fin, "en", "t", "m")[1]
+    assert "did not take part" in r("exam_finished", {"title": "E", "percentage": None, "missed": True}, "en", "t", "m")[1]
+    assert r("exam_finished", {"title": "E", "kind": "results_ready"}, "ru", "t", "m")[0] == "Результаты готовы: E"
+    assert r("invitation_accepted", {"name": None, "center": "C"}, "en", "t", "m")[0] == "User accepted the invitation"
+    # a params/template mismatch never breaks delivery
+    assert r("test_assigned", {"title": "X"}, "en", *stored) == stored
+
+
+@pytest.mark.asyncio
+async def test_telegram_message_uses_the_users_language(client):
+    from app.models.user import AuthIdentity
+
+    uid, h = await make_user("RU user")
+    async with AsyncSessionLocal() as db:
+        await db.execute(update(User).where(User.id == uid).values(language="ru", telegram_notifications=True))
+        db.add(AuthIdentity(user_id=uid, provider="telegram", provider_user_id=f"tg-{uid}"))
+        db.add(Notification(user_id=uid, type="exam_cancelled", title="Imtihon bekor qilindi: E", message="uz matn", params={"title": "E"}))
+        await db.commit()
+    sent: list = []
+
+    async def fake_send(chat_id, text):
+        sent.append(text)
+        return True
+
+    async with AsyncSessionLocal() as db:
+        assert await exam_service.deliver_telegram(db, fake_send) == 1
+    assert sent == ["Экзамен отменён: E\n\nЭкзамен был отменён центром."]

@@ -16,6 +16,7 @@ from app.models.education import (
 )
 from app.models.user import AuthIdentity, User
 from app.services.education import active_student_ids
+from app.services.notification_text import render_notification
 from app.services.notifications import notify
 
 SOON_WINDOW = timedelta(minutes=15)
@@ -125,7 +126,7 @@ async def deliver_telegram(db: AsyncSession, send) -> int:
 
     rows = (
         await db.execute(
-            select(Notification, AuthIdentity.provider_user_id)
+            select(Notification, AuthIdentity.provider_user_id, User.language)
             .join(User, User.id == Notification.user_id)
             .join(AuthIdentity, (AuthIdentity.user_id == User.id) & (AuthIdentity.provider == "telegram"))
             .where(
@@ -137,7 +138,7 @@ async def deliver_telegram(db: AsyncSession, send) -> int:
         )
     ).all()
     sent = 0
-    for n, chat_id in rows:
+    for n, chat_id, lang in rows:
         # Claim first so overlapping runs never double-send.
         claimed = await db.execute(
             update(Notification).where(Notification.id == n.id, Notification.telegram_sent_at.is_(None)).values(telegram_sent_at=utcnow())
@@ -145,7 +146,8 @@ async def deliver_telegram(db: AsyncSession, send) -> int:
         await db.commit()
         if claimed.rowcount != 1:
             continue
-        if await send(chat_id, f"{n.title}\n\n{n.message}"):
+        title, message = render_notification(n.type, n.params, lang or "uz", n.title, n.message)
+        if await send(chat_id, f"{title}\n\n{message}"):
             sent += 1
         else:  # leave it for the next run (until the 24h cutoff)
             await db.execute(update(Notification).where(Notification.id == n.id).values(telegram_sent_at=None))
