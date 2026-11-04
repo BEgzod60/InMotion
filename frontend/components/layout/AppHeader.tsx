@@ -77,6 +77,7 @@ function accentPillClass(): string {
 /** "O'quv markazlari": its own look (violet-to-blue gradient rim, shimmer, "YANGI"
     tag) so it reads as a separate product area, not another exam direction. */
 function EducationPill({ active }: { active: boolean }) {
+  const { t } = useLanguage();
   return (
     <Link
       href="/education"
@@ -85,10 +86,10 @@ function EducationPill({ active }: { active: boolean }) {
     >
       <span className={`relative flex items-center gap-2 overflow-hidden rounded-full px-4 py-2 text-[15px] font-semibold ${active ? "bg-primary-tint text-primary" : "bg-bg text-ink"}`}>
         <GraduationCap className="h-4 w-4 text-[#5B6CFF]" aria-hidden />
-        <span className="whitespace-nowrap"><span className="2xl:hidden">Markazlar</span><span className="hidden 2xl:inline">O&apos;quv markazlari</span></span>
+        <span className="whitespace-nowrap"><span className="2xl:hidden">{t("edu.hd.short")}</span><span className="hidden 2xl:inline">{t("edu.hd.long")}</span></span>
         <span aria-hidden className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#0165FE]/20 to-transparent opacity-0 group-hover:animate-[edu-sheen_0.9s_ease] group-hover:opacity-100" />
       </span>
-      <span className="absolute -right-2.5 -top-3 rounded-full bg-[#FF4D6D] px-1.5 py-[1px] text-[9px] font-extrabold uppercase tracking-wide text-white shadow">Yangi</span>
+      <span className="absolute -right-2.5 -top-3 rounded-full bg-[#FF4D6D] px-1.5 py-[1px] text-[9px] font-extrabold uppercase tracking-wide text-white shadow">{t("edu.pr.new")}</span>
     </Link>
   );
 }
@@ -490,7 +491,7 @@ export function AppHeader({
                 </div>
                 {[
                   { href: "/app/profile", icon: User, label: t("user.profile") },
-                  { href: "/education", icon: GraduationCap, label: "O'quv markazlari" },
+                  { href: "/education", icon: GraduationCap, label: t("edu.hd.long") },
                   { href: "/app/settings", icon: Settings, label: t("user.settings") },
                   ...(user?.role === "admin" || user?.role === "content_editor"
                     ? [{ href: "/admin", icon: Crown, label: t("user.admin") }]
@@ -576,8 +577,8 @@ export function AppHeader({
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20"><GraduationCap className="h-6 w-6" aria-hidden /></span>
             <span className="min-w-0">
-              <span className="flex items-center gap-2 font-extrabold">O&apos;quv markazlari <span className="rounded-full bg-[#FF4D6D] px-1.5 py-[1px] text-[9px] font-extrabold uppercase">Yangi</span></span>
-              <span className="block text-xs text-white/75">Guruhlar, testlar, jonli imtihonlar</span>
+              <span className="flex items-center gap-2 font-extrabold">{t("edu.hd.long")} <span className="rounded-full bg-[#FF4D6D] px-1.5 py-[1px] text-[9px] font-extrabold uppercase">{t("edu.pr.new")}</span></span>
+              <span className="block text-xs text-white/75">{t("edu.hd.menuHint")}</span>
             </span>
             <ChevronRight className="ml-auto h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden />
           </Link>

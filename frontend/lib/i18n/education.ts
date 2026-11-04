@@ -614,4 +614,9 @@ export const EDU = {
   "edu.ad.members": ["{n} ta a'zo", "{n} members", "Участников: {n}"],
   "edu.ad.rejectTitle": ["Arizani rad etish", "Reject the application", "Отклонить заявку"],
   "edu.ad.reasonLabel": ["Sabab (ariza egasiga ko'rsatiladi)", "Reason (shown to the applicant)", "Причина (будет показана заявителю)"],
+
+  // header
+  "edu.hd.short": ["Markazlar", "Centers", "Центры"],
+  "edu.hd.long": ["O'quv markazlari", "Study centers", "Учебные центры"],
+  "edu.hd.menuHint": ["Guruhlar, testlar, jonli imtihonlar", "Groups, tests, live exams", "Группы, тесты, живые экзамены"],
 } as const satisfies Record<string, readonly [string, string, string]>;
