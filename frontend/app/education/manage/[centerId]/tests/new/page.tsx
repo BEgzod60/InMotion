@@ -5,19 +5,21 @@ import { useParams, useRouter } from "next/navigation";
 import { useToast } from "@/components/admin/AdminProviders";
 import { QuestionSources } from "@/components/education/QuestionSources";
 import { TestForm, emptyTest } from "@/components/education/TestForm";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { eduApi, type QuestionDraft } from "@/lib/educationApi";
 
 export default function NewTestPage() {
   const { centerId } = useParams<{ centerId: string }>();
   const router = useRouter();
+  const { t } = useLanguage();
   const toast = useToast();
   const back = `/education/manage/${centerId}/tests`;
   const [append, setAppend] = useState<{ id: number; questions: QuestionDraft[]; flagged: { index: number; reasons: string[] }[] } | null>(null);
 
   return (
     <div className="max-w-3xl">
-      <PageHeader icon="PenLine" title="Test yaratish" description="Qo'lda, fayldan, AI yordamida yoki savollar bankidan" />
+      <PageHeader icon="PenLine" title={t("edu.ts.create")} description={t("edu.nt.sub")} />
       <QuestionSources
         centerId={centerId}
         onAdd={(questions, flagged, note) => {
@@ -28,12 +30,12 @@ export default function NewTestPage() {
       <TestForm
         initial={emptyTest()}
         append={append}
-        submitLabel="Qoralama sifatida saqlash"
+        submitLabel={t("edu.nt.saveDraft")}
         onCancel={() => router.push(back)}
         onSubmit={async (value) => {
-          const t = await eduApi.createTest(centerId, value);
-          toast.success("Test saqlandi");
-          router.push(`${back}/${t.id}`);
+          const created = await eduApi.createTest(centerId, value);
+          toast.success(t("edu.nt.saved"));
+          router.push(`${back}/${created.id}`);
         }}
       />
     </div>

@@ -38,6 +38,7 @@ class NotificationOut(BaseModel):
     related_type: Optional[str]
     related_id: Optional[str]
     action_url: Optional[str]
+    params: Optional[dict] = None
     read: bool
     created_at: UtcDatetime
 

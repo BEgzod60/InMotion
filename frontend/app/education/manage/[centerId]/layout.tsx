@@ -5,27 +5,30 @@ import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { Bell, CalendarClock, ClipboardList, FolderKanban, GraduationCap, LayoutDashboard, Megaphone, Menu, Settings, TrendingUp, UserCog, Users, X, BarChart3 } from "lucide-react";
 import { CenterProvider } from "@/components/education/CenterContext";
-import { CenterLogo, ErrorBox, ROLE_LABEL } from "@/components/education/ui";
+import { CenterLogo, ErrorBox, ROLE_KEY } from "@/components/education/ui";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { eduApi, errorText, type MyCenter } from "@/lib/educationApi";
 import { ApiError } from "@/lib/studentApi";
 
 const NAV = [
-  { slug: "", label: "Dashboard", icon: LayoutDashboard, roles: ["owner", "teacher"] },
-  { slug: "students", label: "O'quvchilar", icon: Users, roles: ["owner", "teacher"] },
-  { slug: "teachers", label: "O'qituvchilar", icon: UserCog, roles: ["owner"] },
-  { slug: "groups", label: "Guruhlar", icon: FolderKanban, roles: ["owner", "teacher"] },
-  { slug: "tests", label: "Testlar", icon: ClipboardList, roles: ["owner", "teacher"] },
-  { slug: "exams", label: "Imtihonlar", icon: CalendarClock, roles: ["owner", "teacher"] },
-  { slug: "results", label: "Natijalar", icon: BarChart3, roles: ["owner", "teacher"] },
-  { slug: "analytics", label: "Analitika", icon: TrendingUp, roles: ["owner", "teacher"] },
-  { slug: "announcements", label: "E'lonlar", icon: Megaphone, roles: ["owner", "teacher"] },
-  { slug: "settings", label: "Sozlamalar", icon: Settings, roles: ["owner"] },
+  { slug: "", label: "edu.nav.dashboard" as MessageKey, icon: LayoutDashboard, roles: ["owner", "teacher"] },
+  { slug: "students", label: "edu.nav.students" as MessageKey, icon: Users, roles: ["owner", "teacher"] },
+  { slug: "teachers", label: "edu.nav.teachers" as MessageKey, icon: UserCog, roles: ["owner"] },
+  { slug: "groups", label: "edu.nav.groups" as MessageKey, icon: FolderKanban, roles: ["owner", "teacher"] },
+  { slug: "tests", label: "edu.nav.tests" as MessageKey, icon: ClipboardList, roles: ["owner", "teacher"] },
+  { slug: "exams", label: "edu.nav.exams" as MessageKey, icon: CalendarClock, roles: ["owner", "teacher"] },
+  { slug: "results", label: "edu.nav.results" as MessageKey, icon: BarChart3, roles: ["owner", "teacher"] },
+  { slug: "analytics", label: "edu.nav.analytics" as MessageKey, icon: TrendingUp, roles: ["owner", "teacher"] },
+  { slug: "announcements", label: "edu.nav.news" as MessageKey, icon: Megaphone, roles: ["owner", "teacher"] },
+  { slug: "settings", label: "edu.nav.settings" as MessageKey, icon: Settings, roles: ["owner"] },
 ];
 
 // Notifications are account-wide (the bell), not per center: a plain shortcut.
-const NOTIFICATIONS = { href: "/app/notifications", label: "Bildirishnomalar", icon: Bell };
+const NOTIFICATIONS = { href: "/app/notifications", label: "edu.nav.notifications" as MessageKey, icon: Bell };
 
 export default function ManageLayout({ children }: { children: React.ReactNode }) {
+  const { t } = useLanguage();
   const { centerId } = useParams<{ centerId: string }>();
   const pathname = usePathname();
   const router = useRouter();
@@ -41,8 +44,8 @@ export default function ManageLayout({ children }: { children: React.ReactNode }
         if (c.my_role === "student") router.replace(`/education/${centerId}`);
         else setCenter(c);
       })
-      .catch((e) => setError(e instanceof ApiError && e.status === 404 ? "Markaz topilmadi yoki sizda ruxsat yo'q" : errorText(e)));
-  }, [centerId, router]);
+      .catch((e) => setError(e instanceof ApiError && e.status === 404 ? t("edu.nav.notFound") : errorText(e)));
+  }, [centerId, router, t]);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -50,7 +53,7 @@ export default function ManageLayout({ children }: { children: React.ReactNode }
     return (
       <div className="mx-auto max-w-xl pt-8">
         <ErrorBox message={error} />
-        <Link href="/education" className="btn-ghost focusable">Markazlarimga qaytish</Link>
+        <Link href="/education" className="btn-ghost focusable">{t("edu.nav.backToMine")}</Link>
       </div>
     );
   }
@@ -61,7 +64,7 @@ export default function ManageLayout({ children }: { children: React.ReactNode }
   const isActive = (slug: string) => (slug === "" ? pathname === base : pathname.startsWith(`${base}/${slug}`));
 
   const nav = (
-    <nav aria-label="Markaz bo'limlari" className="space-y-1">
+    <nav aria-label={t("edu.nav.sections")} className="space-y-1">
       {items.map(({ slug, label, icon: Icon }) => (
         <Link
           key={slug}
@@ -71,11 +74,11 @@ export default function ManageLayout({ children }: { children: React.ReactNode }
             isActive(slug) ? "bg-primary-tint text-primary" : "text-muted hover:bg-card-hover hover:text-ink"
           }`}
         >
-          <Icon className="h-[18px] w-[18px]" /> {label}
+          <Icon className="h-[18px] w-[18px]" /> {t(label)}
         </Link>
       ))}
       <Link href={NOTIFICATIONS.href} className="edu-nav-link focusable flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-muted transition-all duration-200 hover:translate-x-0.5 hover:bg-card-hover hover:text-ink">
-        <NOTIFICATIONS.icon className="h-[18px] w-[18px]" /> {NOTIFICATIONS.label}
+        <NOTIFICATIONS.icon className="h-[18px] w-[18px]" /> {t(NOTIFICATIONS.label)}
       </Link>
     </nav>
   );
@@ -89,12 +92,12 @@ export default function ManageLayout({ children }: { children: React.ReactNode }
               <CenterLogo src={center.logo_url} name={center.name} size={44} />
               <div className="min-w-0">
                 <p className="truncate font-bold text-ink">{center.name}</p>
-                <p className="text-xs text-muted">{ROLE_LABEL[center.my_role]}</p>
+                <p className="text-xs text-muted">{t(ROLE_KEY[center.my_role])}</p>
               </div>
             </div>
             {nav}
             <Link href="/education" className="focusable mt-4 flex items-center gap-2 border-t border-line px-3.5 pt-4 text-sm text-muted hover:text-primary">
-              <GraduationCap className="h-4 w-4" /> Barcha markazlar
+              <GraduationCap className="h-4 w-4" /> {t("edu.nav.allCenters")}
             </Link>
           </div>
         </aside>
@@ -105,7 +108,7 @@ export default function ManageLayout({ children }: { children: React.ReactNode }
               <CenterLogo src={center.logo_url} name={center.name} size={36} />
               <p className="truncate font-bold text-ink">{center.name}</p>
             </div>
-            <button type="button" aria-label="Bo'limlar" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="focusable rounded-lg p-2 text-muted hover:bg-card-hover">
+            <button type="button" aria-label={t("edu.nav.sectionsBtn")} aria-expanded={open} onClick={() => setOpen((v) => !v)} className="focusable rounded-lg p-2 text-muted hover:bg-card-hover">
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>

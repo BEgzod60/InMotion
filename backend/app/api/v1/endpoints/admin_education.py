@@ -82,6 +82,7 @@ async def approve_application(application_id: str, admin: AdminOnly, db: DbSessi
         db, application.applicant_id, "center_approved", "O'quv markazingiz tasdiqlandi",
         f"{center.name} UPscore Education'da faollashtirildi. Boshqaruv paneliga o'tishingiz mumkin.",
         related_type="center", related_id=center.id, action_url=f"/education/manage/{center.id}",
+        params={"center": center.name},
     )
     audit(db, admin.id, "education.application.approve", "application", application.id, center_id=center.id)
     await db.commit()
@@ -98,6 +99,7 @@ async def reject_application(application_id: str, body: RejectIn, admin: AdminOn
         (f"Sabab: {body.note.strip()}" if body.note.strip() else "Arizangiz qabul qilinmadi.")
         + "\n\nMa'lumotlarni to'g'rilab qayta ariza yuborishingiz mumkin.",
         related_type="application", related_id=application.id, action_url="/education",
+        params={"note": body.note.strip() or None},
     )
     audit(db, admin.id, "education.application.reject", "application", application.id)
     await db.commit()

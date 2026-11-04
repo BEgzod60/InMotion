@@ -222,6 +222,8 @@ export interface Notice {
   related_type: string | null;
   related_id: string | null;
   action_url: string | null;
+  /** Values for rendering `type` in the reader's language; null on old rows. */
+  params: Record<string, string | number | boolean | null> | null;
   read: boolean;
   created_at: string;
 }

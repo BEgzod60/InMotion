@@ -635,6 +635,12 @@ async def send_invitations(db: DbSession, access, raw_user_ids: list[str], role:
             related_type="invitation",
             related_id=inv.id,
             action_url=f"/education?invitation={inv.id}",
+            params={
+                "center": center.name, "role": role, "group": group.name if group else None,
+                "test": tests[0].title if tests and role != "teacher" else None,
+                "questions": counts.get(tests[0].id, 0) if tests and role != "teacher" else None,
+                "minutes": tests[0].duration_minutes if tests and role != "teacher" else None,
+            },
         )
         created.append(inv.id)
     audit(db, access.user.id, "education.invite", "center", center.id, created=len(created), skipped=skipped)
@@ -842,6 +848,7 @@ async def _accept(db: DbSession, inv: CenterInvitation, user: User) -> AcceptOut
             db, inv.created_by, "invitation_accepted", f"{user.name or 'Foydalanuvchi'} taklifni qabul qildi",
             f"{center.name} markaziga qo'shildi.", related_type="center", related_id=center.id,
             action_url=f"/education/manage/{center.id}/students",
+            params={"name": user.name, "center": center.name},
         )
     audit(db, user.id, "education.invite_accept", "invitation", inv.id)
     await db.commit()

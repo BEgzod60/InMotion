@@ -21,6 +21,7 @@ def _out(n: Notification) -> NotificationOut:
         related_type=n.related_type,
         related_id=n.related_id,
         action_url=n.action_url,
+        params=n.params,
         read=n.read_at is not None,
         created_at=n.created_at,
     )

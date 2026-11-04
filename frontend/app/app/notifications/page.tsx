@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { noticeText } from "@/components/education/noticeText";
 import { ErrorBox, Pager, RowsSkeleton, timeAgo } from "@/components/education/ui";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { eduApi, errorText, type Notice } from "@/lib/educationApi";
@@ -13,6 +15,7 @@ const PAGE = 20;
 
 export default function NotificationsPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [offset, setOffset] = useState(0);
   const [unreadOnly, setUnreadOnly] = useState(false);
   const { data, loading, error, reload } = useAsync(() => eduApi.notices({ limit: PAGE, offset, unread_only: unreadOnly }), [offset, unreadOnly]);
@@ -39,15 +42,15 @@ export default function NotificationsPage() {
     <div className="mx-auto w-full max-w-3xl">
       <PageHeader
         icon="Bell"
-        title="Bildirishnomalar"
-        description={data ? `${data.unread_count} ta o'qilmagan` : undefined}
+        title={t("edu.nav.notifications")}
+        description={data ? t("edu.nf.unreadCount", { n: data.unread_count }) : undefined}
         actions={
           <div className="flex gap-2">
             <button type="button" className="btn-ghost focusable" onClick={() => { setOffset(0); setUnreadOnly((v) => !v); }}>
-              {unreadOnly ? "Hammasi" : "O'qilmaganlar"}
+              {unreadOnly ? t("edu.nf.all") : t("edu.nf.unread")}
             </button>
             <button type="button" className="btn-ghost focusable" onClick={async () => { await eduApi.markAllRead(); reload(); }}>
-              Hammasini o&apos;qilgan qilish
+              {t("edu.nf.readAll")}
             </button>
           </div>
         }
@@ -56,8 +59,8 @@ export default function NotificationsPage() {
       {prefs.data && (
         <label className="card edu-rise mb-4 flex cursor-pointer items-center justify-between gap-4 p-4">
           <span>
-            <span className="block text-sm font-semibold text-ink">Telegram orqali ham yuborish</span>
-            <span className="block text-xs text-muted">{prefs.data.telegram_linked ? "Yangi bildirishnomalar Telegram botingizga ham keladi." : "Avval Telegram hisobini ulang: botga /start yuboring."}</span>
+            <span className="block text-sm font-semibold text-ink">{t("edu.nf.tgTitle")}</span>
+            <span className="block text-xs text-muted">{prefs.data.telegram_linked ? t("edu.nf.tgOn") : t("edu.nf.tgOff")}</span>
           </span>
           <input type="checkbox" role="switch" className="h-5 w-5 accent-[rgb(var(--primary))]" checked={prefs.data.telegram_notifications} disabled={!prefs.data.telegram_linked && !prefs.data.telegram_notifications} onChange={(e) => toggleTelegram(e.target.checked)} />
         </label>
@@ -65,24 +68,27 @@ export default function NotificationsPage() {
       {loading && !data ? (
         <RowsSkeleton />
       ) : data && data.items.length === 0 ? (
-        <EmptyState icon="Bell" title="Bildirishnomalar yo'q" description="Yangi takliflar va testlar haqidagi xabarlar shu yerda ko'rinadi." />
+        <EmptyState icon="Bell" title={t("edu.nf.none")} description={t("edu.nf.noneHint")} />
       ) : (
         <div className="card edu-rise divide-y divide-line overflow-hidden">
-          {data?.items.map((n) => (
+          {data?.items.map((n) => {
+            const text = noticeText(n, t);
+            return (
             <button key={n.id} type="button" onClick={() => open(n)} className="focusable flex w-full gap-3 px-4 py-4 text-left hover:bg-card-hover sm:px-5">
               <Bell className={`mt-0.5 h-5 w-5 shrink-0 ${n.read ? "text-muted" : "text-primary"}`} />
               <span className="min-w-0 flex-1">
-                <span className={`block text-sm text-ink ${n.read ? "font-medium" : "font-bold"}`}>{n.title}</span>
-                <span className="mt-1 block whitespace-pre-line text-sm text-muted">{n.message}</span>
-                <span className="mt-1.5 block text-xs text-muted">{timeAgo(n.created_at)}</span>
+                <span className={`block text-sm text-ink ${n.read ? "font-medium" : "font-bold"}`}>{text.title}</span>
+                <span className="mt-1 block whitespace-pre-line text-sm text-muted">{text.message}</span>
+                <span className="mt-1.5 block text-xs text-muted">{timeAgo(n.created_at, t)}</span>
               </span>
-              {!n.read && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" aria-label="O'qilmagan" />}
+              {!n.read && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" aria-label={t("edu.nf.unreadAria")} />}
             </button>
-          ))}
+            );
+          })}
         </div>
       )}
       {data && <Pager total={data.total} limit={data.limit} offset={data.offset} onChange={setOffset} />}
-      <p className="sr-only" aria-live="polite">{loading ? "Yuklanmoqda" : ""}</p>
+      <p className="sr-only" aria-live="polite">{loading ? t("edu.nf.loadingLive") : ""}</p>
     </div>
   );
 }
