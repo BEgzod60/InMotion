@@ -3,11 +3,18 @@
 Permission model (enforced here, on the backend, for every center route):
 
 * Super Admin (`User.role == "admin"`) is treated as an owner of every center.
-* A center member has exactly one role per center: owner | teacher | student.
+* A center member has exactly one role per center:
+  owner | admin | teacher | group_manager | student.
+  - owner: everything, incl. settings, billing and promoting admins.
+  - admin: the whole center (groups, members, tests, exams, results) but not
+    settings/billing and cannot remove the owner or other admins.
+  - teacher: tests/exams plus their own groups only.
+  - group_manager: their own groups only (students, announcements, results);
+    cannot create tests or exams.
 * A user who is not an active member of a center gets **404** for it, so the
   response never reveals which centers exist.
-* Teachers act only on groups where `CenterGroup.teacher_id` is them, and see
-  only students of those groups.
+* Teachers and group managers act only on groups where `CenterGroup.teacher_id`
+  is them, and see only students of those groups.
 """
 
 import hashlib
@@ -31,20 +38,28 @@ from app.models.education import (
 )
 from app.models.user import User
 
-ROLES = ("owner", "teacher", "student")
-STAFF = ("owner", "teacher")
+ROLES = ("owner", "admin", "teacher", "group_manager", "student")
+STAFF = ("owner", "admin", "teacher", "group_manager")
+MANAGERS = ("owner", "admin")  # see and manage the whole center
+CONTENT = ("owner", "admin", "teacher")  # may create tests and exams
+STAFF_ROLES_INVITABLE = ("admin", "teacher", "group_manager")
 
 
 @dataclass
 class CenterAccess:
     center: EducationCenter
     user: User
-    role: str  # owner | teacher | student ("owner" also for the Super Admin)
+    role: str  # see ROLES ("owner" also for the Super Admin)
     is_super_admin: bool = False
 
     @property
     def is_owner(self) -> bool:
         return self.role == "owner"
+
+    @property
+    def is_full_scope(self) -> bool:
+        """Sees and manages every group/student/test of the center."""
+        return self.role in MANAGERS
 
 
 async def load_access(db: AsyncSession, center_id: str, user: User) -> CenterAccess:
@@ -83,6 +98,8 @@ def center_access(*roles: str):
 
 AnyMember = Annotated[CenterAccess, Depends(center_access(*ROLES))]
 StaffAccess = Annotated[CenterAccess, Depends(center_access(*STAFF))]
+ManagerAccess = Annotated[CenterAccess, Depends(center_access(*MANAGERS))]
+ContentAccess = Annotated[CenterAccess, Depends(center_access(*CONTENT))]
 OwnerAccess = Annotated[CenterAccess, Depends(center_access("owner"))]
 StudentAccess = Annotated[CenterAccess, Depends(center_access("student"))]
 
@@ -128,7 +145,7 @@ async def teacher_group_ids(db: AsyncSession, center_id: str, user_id: str) -> l
 
 async def visible_student_ids(db: AsyncSession, access: CenterAccess) -> Optional[set[str]]:
     """Students whose data this actor may see. None means "everyone"."""
-    if access.is_owner:
+    if access.is_full_scope:
         return None
     group_ids = await teacher_group_ids(db, access.center.id, access.user.id)
     if not group_ids:

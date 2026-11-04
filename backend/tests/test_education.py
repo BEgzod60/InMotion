@@ -784,6 +784,8 @@ def test_render_notification_languages_and_fallbacks():
     inv = {"center": "C", "role": "student", "group": "G1", "test": "T", "questions": 2, "minutes": 9}
     assert "group G1" in r("group_invitation", inv, "en", "t", "m")[1] and "test T" in r("group_invitation", inv, "en", "t", "m")[1]
     assert "as a teacher" in r("center_invitation", {**inv, "role": "teacher"}, "en", "t", "m")[1]
+    assert "center admin" in r("center_invitation", {**inv, "role": "admin"}, "en", "t", "m")[1]
+    assert "менеджера групп" in r("center_invitation", {**inv, "role": "group_manager"}, "ru", "t", "m")[1]
     fin = {"title": "E", "percentage": 80, "missed": False}
     assert "80%" in r("exam_finished", fin, "en", "t", "m")[1]
     assert "did not take part" in r("exam_finished", {"title": "E", "percentage": None, "missed": True}, "en", "t", "m")[1]

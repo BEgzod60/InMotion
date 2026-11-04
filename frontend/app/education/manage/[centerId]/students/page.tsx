@@ -6,13 +6,13 @@ import { UserPlus } from "lucide-react";
 import { useConfirm, useToast } from "@/components/admin/AdminProviders";
 import { useCenter } from "@/components/education/CenterContext";
 import { InviteModal } from "@/components/education/InviteModal";
-import { ErrorBox, Pager, RowsSkeleton, StatusBadge, inputCls } from "@/components/education/ui";
+import { ErrorBox, Pager, ROLE_KEY, RowsSkeleton, StatusBadge, inputCls } from "@/components/education/ui";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useAsync } from "@/lib/hooks/useAsync";
-import { dateTime, eduApi, errorText } from "@/lib/educationApi";
+import { dateTime, eduApi, errorText, isManager } from "@/lib/educationApi";
 
 const PAGE = 20;
 
@@ -28,7 +28,7 @@ export default function StudentsPage() {
   const members = useAsync(() => eduApi.members(centerId, { role: "student", q: q || undefined, limit: PAGE, offset }), [centerId, q, offset]);
   const groups = useAsync(() => eduApi.groups(centerId), [centerId]);
   const invitations = useAsync(() => eduApi.centerInvitations(centerId, { status: "pending", limit: 10 }), [centerId]);
-  const isOwner = center.my_role === "owner";
+  const isOwner = isManager(center.my_role);
 
   const remove = async (uid: string, name: string | null) => {
     if (!(await confirm({ title: t("edu.st.removeTitle"), message: t("edu.st.removeMsg", { name: name ?? t("edu.st.student") }), confirmLabel: t("edu.tc.remove"), danger: true }))) return;
@@ -98,7 +98,7 @@ export default function StudentsPage() {
             {invitations.data.items.map((i) => (
               <div key={i.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span className="text-ink">
-                  {i.kind === "link" ? t("edu.st.link") : i.invited_user_name ?? t("edu.st.user")} · {i.role === "teacher" ? t("edu.st.roleTeacher") : t("edu.st.roleStudent")}{i.group_name ? ` · ${i.group_name}` : ""}
+                  {i.kind === "link" ? t("edu.st.link") : i.invited_user_name ?? t("edu.st.user")} · {i.role === "student" ? t("edu.st.roleStudent") : t(ROLE_KEY[i.role]).toLowerCase()}{i.group_name ? ` · ${i.group_name}` : ""}
                   <span className="ml-2 text-xs text-muted">{t("edu.st.expiresShort", { date: dateTime(i.expires_at) })}</span>
                 </span>
                 <span className="flex items-center gap-3"><StatusBadge status={i.status} /><button type="button" className="focusable rounded text-sm text-red-500 hover:underline" onClick={() => cancel(i.id)}>{t("edu.cancel")}</button></span>

@@ -54,8 +54,10 @@ from app.schemas.education import (
     TestCreate,
     TestUpdate,
 )
+from app.services import entitlements
 from app.services.education import (
     CenterAccess,
+    ContentAccess,
     StaffAccess,
     StudentAccess,
     assigned_user_ids,
@@ -113,7 +115,7 @@ async def _load_ct(db: DbSession, access: CenterAccess, ct_id: str) -> CenterTes
     ct = await db.get(CenterTest, ct_id)
     if ct is None or ct.center_id != access.center.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Test topilmadi")
-    if not access.is_owner and ct.created_by != access.user.id:
+    if not access.is_full_scope and ct.created_by != access.user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Test topilmadi")
     return ct
 
@@ -150,7 +152,8 @@ def is_correct(question: Question, value: Optional[str]) -> bool:
 # test management (owner: all tests; teacher: own tests)
 # --------------------------------------------------------------------------
 @router.post("/centers/{center_id}/tests", response_model=CenterTestDetailOut, status_code=status.HTTP_201_CREATED)
-async def create_test(body: TestCreate, access: StaffAccess, db: DbSession) -> CenterTestDetailOut:
+async def create_test(body: TestCreate, access: ContentAccess, db: DbSession) -> CenterTestDetailOut:
+    await entitlements.require_feature(db, access, "custom_tests")
     cfg = body.model_dump(exclude={"questions"})
     test = Test(name=body.title, status="center", description=body.description, level=body.difficulty)
     db.add(test)
@@ -187,7 +190,7 @@ async def list_tests(
     limit: int = Query(25, ge=1, le=100), offset: int = Query(0, ge=0),
 ) -> CenterTestPage:
     where = [CenterTest.center_id == access.center.id]
-    if not access.is_owner:
+    if not access.is_full_scope:
         where.append(CenterTest.created_by == access.user.id)
     if status_filter:
         where.append(CenterTest.status == status_filter)
@@ -207,7 +210,7 @@ async def get_test(ct_id: str, access: StaffAccess, db: DbSession) -> CenterTest
 
 
 @router.patch("/centers/{center_id}/tests/{ct_id}", response_model=CenterTestDetailOut)
-async def update_test(ct_id: str, body: TestUpdate, access: StaffAccess, db: DbSession) -> CenterTestDetailOut:
+async def update_test(ct_id: str, body: TestUpdate, access: ContentAccess, db: DbSession) -> CenterTestDetailOut:
     ct = await _load_ct(db, access, ct_id)
     data = body.model_dump(exclude_unset=True, exclude={"questions"})
     started = (await db.execute(select(CenterAttempt.id).where(CenterAttempt.center_test_id == ct.id).limit(1))).first()
@@ -232,7 +235,7 @@ async def update_test(ct_id: str, body: TestUpdate, access: StaffAccess, db: DbS
 
 
 @router.post("/centers/{center_id}/tests/{ct_id}/publish", response_model=CenterTestOut)
-async def publish_test(ct_id: str, access: StaffAccess, db: DbSession) -> CenterTestOut:
+async def publish_test(ct_id: str, access: ContentAccess, db: DbSession) -> CenterTestOut:
     ct = await _load_ct(db, access, ct_id)
     count = (await _question_count(db, [ct.test_id])).get(ct.test_id, 0)
     if count == 0:
@@ -244,7 +247,7 @@ async def publish_test(ct_id: str, access: StaffAccess, db: DbSession) -> Center
 
 
 @router.post("/centers/{center_id}/tests/{ct_id}/archive", response_model=CenterTestOut)
-async def archive_test(ct_id: str, access: StaffAccess, db: DbSession) -> CenterTestOut:
+async def archive_test(ct_id: str, access: ContentAccess, db: DbSession) -> CenterTestOut:
     ct = await _load_ct(db, access, ct_id)
     ct.status = "archived"
     audit(db, access.user.id, "education.test.archive", "center_test", ct.id)
@@ -256,14 +259,15 @@ async def archive_test(ct_id: str, access: StaffAccess, db: DbSession) -> Center
 # assignments
 # --------------------------------------------------------------------------
 @router.post("/centers/{center_id}/tests/{ct_id}/assignments", response_model=dict, status_code=status.HTTP_201_CREATED)
-async def assign_test(ct_id: str, body: AssignmentIn, access: StaffAccess, db: DbSession) -> dict:
+async def assign_test(ct_id: str, body: AssignmentIn, access: ContentAccess, db: DbSession) -> dict:
+    await entitlements.require_writable(db, access)
     ct = await _load_ct(db, access, ct_id)
     if ct.status != "published":
         raise HTTPException(status.HTTP_409_CONFLICT, "Avval testni e'lon qiling")
     cid = access.center.id
 
     if body.target_type == "center":
-        if not access.is_owner:
+        if not access.is_full_scope:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Butun markazga faqat markaz egasi tayinlay oladi")
         target_ids = [cid]
     else:
@@ -278,7 +282,7 @@ async def assign_test(ct_id: str, body: AssignmentIn, access: StaffAccess, db: D
             ).all()
             if len(found) != len(target_ids):
                 raise HTTPException(status.HTTP_404_NOT_FOUND, "Guruh topilmadi")
-            if not access.is_owner and any(t != access.user.id for _, t in found):
+            if not access.is_full_scope and any(t != access.user.id for _, t in found):
                 raise HTTPException(status.HTTP_403_FORBIDDEN, "Faqat o'z guruhlaringizga tayinlay olasiz")
         else:
             valid = set(
@@ -346,7 +350,7 @@ async def list_assignments(ct_id: str, access: StaffAccess, db: DbSession) -> li
 
 
 @router.delete("/centers/{center_id}/tests/{ct_id}/assignments/{assignment_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_assignment(ct_id: str, assignment_id: str, access: StaffAccess, db: DbSession) -> None:
+async def delete_assignment(ct_id: str, assignment_id: str, access: ContentAccess, db: DbSession) -> None:
     ct = await _load_ct(db, access, ct_id)
     a = await db.get(TestAssignment, assignment_id)
     if a is None or a.center_test_id != ct.id:
@@ -707,7 +711,7 @@ async def dashboard(access: StaffAccess, db: DbSession) -> DashboardOut:
         student_q = student_q.where(CenterMember.user_id.in_(visible or {""}))
     group_q = select(func.count(CenterGroup.id)).where(CenterGroup.center_id == cid, CenterGroup.status == "active")
     test_q = select(CenterTest).where(CenterTest.center_id == cid, CenterTest.status == "published")
-    if not access.is_owner:
+    if not access.is_full_scope:
         group_q = group_q.where(CenterGroup.teacher_id == access.user.id)
         test_q = test_q.where(CenterTest.created_by == access.user.id)
     attempt_where = [CenterAttempt.center_id == cid, CenterAttempt.status == "submitted"]

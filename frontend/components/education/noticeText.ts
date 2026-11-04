@@ -26,7 +26,7 @@ export function noticeText(n: Pick<Notice, "type" | "title" | "message" | "param
       return { title: t("edu.ntf.examCancelled", v), message: t("edu.ntf.examCancelledMsg") };
     case "center_invitation":
     case "group_invitation": {
-      const head = p.role === "teacher" ? t("edu.ntf.invTeacher", v) : p.group ? t("edu.ntf.invGroup", v) : t("edu.ntf.invCenter", v);
+      const head = p.role === "teacher" ? t("edu.ntf.invTeacher", v) : p.role === "admin" ? t("edu.ntf.invAdmin", v) : p.role === "group_manager" ? t("edu.ntf.invManager", v) : p.group ? t("edu.ntf.invGroup", v) : t("edu.ntf.invCenter", v);
       const test = p.test ? t("edu.ntf.invTest", v) : "";
       return { title: t("edu.ntf.invTitle", v), message: head + test + t("edu.ntf.invAsk") };
     }

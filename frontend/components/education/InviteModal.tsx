@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, FileSpreadsheet, Search } from "lucide-react";
 import { useToast } from "@/components/admin/AdminProviders";
-import { ErrorBox, Field, Modal, inputCls } from "@/components/education/ui";
+import { ErrorBox, Field, Modal, ROLE_KEY, inputCls } from "@/components/education/ui";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { eduApi, errorText, type Group, type UserHit } from "@/lib/educationApi";
 
@@ -11,18 +11,23 @@ import { eduApi, errorText, type Group, type UserHit } from "@/lib/educationApi"
 export function InviteModal({
   centerId,
   role,
+  staffRoles,
   groups,
   onClose,
   onDone,
 }: {
   centerId: string;
+  /** "student" or a staff invite; for staff `staffRoles` lets the inviter pick the exact role. */
   role: "student" | "teacher";
+  staffRoles?: ("teacher" | "group_manager" | "admin")[];
   groups: Group[];
   onClose: () => void;
   onDone: () => void;
 }) {
   const toast = useToast();
   const { t } = useLanguage();
+  const [staffRole, setStaffRole] = useState<"teacher" | "group_manager" | "admin">("teacher");
+  const effRole = role === "student" ? "student" : staffRole;
   const [tab, setTab] = useState<"search" | "link" | "file">("search");
   const [bulk, setBulk] = useState<{ created: number; skipped: number; not_found: string[]; total_rows: number } | null>(null);
   const [q, setQ] = useState("");
@@ -58,7 +63,7 @@ export function InviteModal({
     setBusy(true);
     setError(null);
     try {
-      const r = await eduApi.invite(centerId, { user_ids: Object.keys(picked), role, group_id: groupId || null });
+      const r = await eduApi.invite(centerId, { user_ids: Object.keys(picked), role: effRole, group_id: groupId || null });
       toast.success(t("edu.inv.sent", { n: r.created }) + (r.skipped ? t("edu.inv.skipped", { n: r.skipped }) : ""));
       onDone();
       onClose();
@@ -72,7 +77,7 @@ export function InviteModal({
     setBusy(true);
     setError(null);
     try {
-      const r = await eduApi.inviteLink(centerId, { role, group_id: groupId || null, expires_in_days: days });
+      const r = await eduApi.inviteLink(centerId, { role: effRole, group_id: groupId || null, expires_in_days: days });
       setLink(`${window.location.origin}/education/join/${r.token}`);
       onDone();
     } catch (e) {
@@ -85,7 +90,7 @@ export function InviteModal({
     setBusy(true);
     setError(null);
     try {
-      setBulk(await eduApi.bulkInvite(centerId, file, role, groupId || null));
+      setBulk(await eduApi.bulkInvite(centerId, file, effRole, groupId || null));
       onDone();
     } catch (e) {
       setError(errorText(e));
@@ -103,7 +108,7 @@ export function InviteModal({
   );
 
   return (
-    <Modal title={role === "teacher" ? t("edu.inv.titleTeacher") : t("edu.inv.titleStudent")} onClose={onClose} wide>
+    <Modal title={role === "student" ? t("edu.inv.titleStudent") : staffRoles && staffRoles.length > 1 ? t("edu.inv.titleStaff") : t("edu.inv.titleTeacher")} onClose={onClose} wide>
       <div className="mb-4 flex gap-2" role="tablist">
         {(["search", "link", "file"] as const).map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} type="button" onClick={() => setTab(k)} className={`focusable rounded-xl px-4 py-2 text-sm font-semibold ${tab === k ? "bg-primary text-on-primary" : "bg-card-hover text-muted"}`}>
@@ -111,6 +116,15 @@ export function InviteModal({
           </button>
         ))}
       </div>
+      {role !== "student" && staffRoles && staffRoles.length > 1 && (
+        <div className="mb-4">
+          <Field label={t("edu.inv.roleLabel")}>
+            <select className={inputCls} value={staffRole} onChange={(e) => setStaffRole(e.target.value as typeof staffRole)}>
+              {staffRoles.map((r) => <option key={r} value={r}>{t(ROLE_KEY[r])}</option>)}
+            </select>
+          </Field>
+        </div>
+      )}
       <ErrorBox message={error} />
       {tab === "file" ? (
         <div className="space-y-4">

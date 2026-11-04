@@ -41,7 +41,9 @@ export function StatusBadge({ status }: { status: string }) {
   return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${s?.cls ?? "tint-blue"}`}>{s ? t(s.key) : status}</span>;
 }
 
-export const ROLE_KEY: Record<string, MessageKey> = { owner: "edu.role.owner", teacher: "edu.role.teacher", student: "edu.role.student" };
+export const ROLE_KEY: Record<string, MessageKey> = {
+  owner: "edu.role.owner", admin: "edu.role.admin", teacher: "edu.role.teacher", group_manager: "edu.role.group_manager", student: "edu.role.student",
+};
 
 export function CenterLogo({ src, name, size = 48 }: { src: string | null; name: string; size?: number }) {
   const letter = name.trim().charAt(0).toUpperCase() || "M";

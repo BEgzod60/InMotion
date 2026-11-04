@@ -10,7 +10,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useAsync } from "@/lib/hooks/useAsync";
-import { eduApi, errorText } from "@/lib/educationApi";
+import { eduApi, errorText, isManager } from "@/lib/educationApi";
 
 export default function AnnouncementsPage() {
   const { centerId } = useParams<{ centerId: string }>();
@@ -22,7 +22,7 @@ export default function AnnouncementsPage() {
   const groups = useAsync(() => eduApi.groups(centerId), [centerId]);
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ title: "", body: "" });
-  const [whole, setWhole] = useState(center.my_role === "owner");
+  const [whole, setWhole] = useState(isManager(center.my_role));
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -80,7 +80,7 @@ export default function AnnouncementsPage() {
             <Field label={t("edu.an.body")}><textarea rows={4} maxLength={4000} className={inputCls} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></Field>
             <fieldset>
               <legend className="mb-2 text-sm font-medium text-ink">{t("edu.an.to")}</legend>
-              {center.my_role === "owner" && <label className="mb-2 flex cursor-pointer items-center gap-2.5 text-sm text-ink"><input type="checkbox" className="h-4 w-4 accent-[rgb(var(--primary))]" checked={whole} onChange={(e) => setWhole(e.target.checked)} /> {t("edu.xm.wholeCenter")}</label>}
+              {isManager(center.my_role) && <label className="mb-2 flex cursor-pointer items-center gap-2.5 text-sm text-ink"><input type="checkbox" className="h-4 w-4 accent-[rgb(var(--primary))]" checked={whole} onChange={(e) => setWhole(e.target.checked)} /> {t("edu.xm.wholeCenter")}</label>}
               {!whole && <ul className="max-h-40 divide-y divide-line overflow-y-auto rounded-xl border border-line">{groups.data?.map((g) => <li key={g.id}><label className="flex cursor-pointer items-center gap-3 px-3.5 py-2.5 hover:bg-card-hover"><input type="checkbox" className="h-4 w-4 accent-[rgb(var(--primary))]" checked={picked.includes(g.id)} onChange={() => setPicked((l) => (l.includes(g.id) ? l.filter((x) => x !== g.id) : [...l, g.id]))} /><span className="text-sm text-ink">{g.name}</span></label></li>)}</ul>}
             </fieldset>
             <div className="flex justify-end gap-2"><button type="button" className="btn-ghost focusable" onClick={() => setOpen(false)}>{t("edu.cancel")}</button><button className="btn-primary focusable" disabled={busy || f.title.trim().length < 3 || (!whole && picked.length === 0)}>{busy ? t("edu.an.sending") : t("edu.an.send")}</button></div>

@@ -79,12 +79,15 @@ class CenterMember(Base):
     __tablename__ = "center_members"
     __table_args__ = (
         UniqueConstraint("center_id", "user_id", name="uq_center_member"),
-        CheckConstraint("role in ('owner','teacher','student')", name="ck_center_member_role"),
+        CheckConstraint(
+            "role in ('owner','admin','teacher','group_manager','student')", name="ck_center_member_role"
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     center_id: Mapped[str] = mapped_column(String(36), ForeignKey("education_centers.id"), index=True)
     user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), index=True)
+    # owner | admin | teacher | group_manager | student
     role: Mapped[str] = mapped_column(String(16))
     status: Mapped[str] = mapped_column(String(16), default="active")  # active | removed
     joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -250,3 +253,45 @@ class CenterAnnouncement(Base):
     body: Mapped[str] = mapped_column(Text, default="")
     group_ids: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)  # None = whole center
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CenterPlan(Base):
+    """B2B plan (Starter / Growth / Enterprise ...). Limits and features live in
+    the database so the Super Admin can change them without a deploy. A limit of
+    NULL means unlimited; `features` is a list of feature slugs."""
+
+    __tablename__ = "center_plans"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    slug: Mapped[str] = mapped_column(String(32), unique=True)
+    name: Mapped[str] = mapped_column(String(64))
+    max_students: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    max_staff: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)  # everyone except students
+    features: Mapped[list] = mapped_column(JSON, default=list)
+    price_monthly_uzs: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)  # informational, not final
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class CenterSubscription(Base):
+    """A center's current plan. One row per center (history lives in the audit
+    log). Centers without a row keep the legacy, unlimited behaviour.
+
+    status: trial | active | past_due | expired. `grace_until` extends full
+    access after `current_period_end`; once both have passed the center is
+    read-only (nothing is ever deleted)."""
+
+    __tablename__ = "center_subscriptions"
+    __table_args__ = (
+        UniqueConstraint("center_id", name="uq_center_subscription_center"),
+        CheckConstraint("status in ('trial','active','past_due','expired')", name="ck_center_subscription_status"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    center_id: Mapped[str] = mapped_column(String(36), ForeignKey("education_centers.id"), index=True)
+    plan_id: Mapped[str] = mapped_column(String(36), ForeignKey("center_plans.id"))
+    status: Mapped[str] = mapped_column(String(16), default="active")
+    current_period_end: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    grace_until: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

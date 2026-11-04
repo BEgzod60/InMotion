@@ -49,7 +49,7 @@ function InvitationCard({ inv, onDone }: { inv: Invitation; onDone: () => void }
         <div className="min-w-0">
           <p className="font-bold text-ink">{inv.center_name}</p>
           <p className="text-sm text-muted">
-            {inv.role === "teacher" ? t("edu.home.asTeacher") : inv.group_name ? t("edu.home.toGroup", { name: inv.group_name }) : t("edu.home.toCenter")}
+            {inv.role === "teacher" ? t("edu.home.asTeacher") : inv.role === "admin" ? t("edu.home.asAdmin") : inv.role === "group_manager" ? t("edu.home.asManager") : inv.group_name ? t("edu.home.toGroup", { name: inv.group_name }) : t("edu.home.toCenter")}
           </p>
         </div>
       </div>
