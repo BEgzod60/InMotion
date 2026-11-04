@@ -11,29 +11,33 @@ secret-redeeming routes are deliberately uniform so codes cannot be probed."""
 from datetime import timedelta
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import AdminOnly, CurrentUser, DbSession
 from app.core.time import utcnow
 from app.models.education import (
     CenterMember,
     EducationCenter,
+    GuardianDelivery,
     GuardianInvite,
     GuardianLink,
+    GuardianPreference,
 )
 from app.models.user import User
 from app.schemas.common import UtcDatetime
 from app.services import demo as demo_service
 from app.services import entitlements
 from app.services import guardians as g
+from app.services import parent_notifications as pn
 from app.services.education import StaffAccess, audit, hash_token, mask_email, new_link_token, visible_student_ids
 from app.services.notifications import notify
 from app.services.rate_limit import enforce_rate_limit
 
 parent_router = APIRouter(prefix="/parent", tags=["parent"])
+admin_router = APIRouter(prefix="/admin/education", tags=["admin-education"])
 student_router = APIRouter(prefix="/me/guardians", tags=["guardians"])
 center_router = APIRouter(prefix="/education", tags=["education-guardians"])
 
@@ -563,3 +567,132 @@ async def center_revoke(link_id: str, access: StaffAccess, db: DbSession) -> Lin
     audit(db, access.user.id, "guardian.revoke", "guardian_link", link.id, by="center", center_id=access.center.id)
     await db.commit()
     return LinkStateOut(link_id=link.id, status="revoked")
+
+
+# ----------------------------------------------------------------- notification preferences
+class PrefOut(BaseModel):
+    telegram_linked: bool
+    telegram_enabled: bool
+    telegram_problem: bool  # a delivery was refused for good (bot blocked): Telegram was switched off
+    include_scores: bool
+    notify_exams: bool
+    notify_results: bool
+    notify_announcements: bool
+    weekly_report: str
+
+
+class PrefIn(BaseModel):
+    telegram_enabled: Optional[bool] = None
+    include_scores: Optional[bool] = None
+    notify_exams: Optional[bool] = None
+    notify_results: Optional[bool] = None
+    notify_announcements: Optional[bool] = None
+    weekly_report: Optional[str] = Field(default=None, pattern="^(off|weekly|monthly)$")
+
+
+async def _pref_out(db: DbSession, user: User) -> PrefOut:
+    prefs = await pn.prefs_of(db, user.id)
+    week_ago = utcnow() - timedelta(days=7)
+    problem = (
+        await db.execute(
+            select(GuardianDelivery.id).where(
+                GuardianDelivery.guardian_id == user.id, GuardianDelivery.status == "failed",
+                GuardianDelivery.last_error.like("permanent:%"), GuardianDelivery.created_at > week_ago,
+            ).limit(1)
+        )
+    ).first() is not None
+    return PrefOut(
+        telegram_linked=bool(await pn.telegram_chat_id(db, user.id)), telegram_enabled=prefs.telegram_enabled,
+        telegram_problem=problem and not prefs.telegram_enabled, include_scores=prefs.include_scores, notify_exams=prefs.notify_exams,
+        notify_results=prefs.notify_results, notify_announcements=prefs.notify_announcements, weekly_report=prefs.weekly_report,
+    )
+
+
+@parent_router.get("/preferences", response_model=PrefOut)
+async def get_parent_preferences(user: CurrentUser, db: DbSession) -> PrefOut:
+    return await _pref_out(db, user)
+
+
+@parent_router.put("/preferences", response_model=PrefOut)
+async def set_parent_preferences(body: PrefIn, user: CurrentUser, db: DbSession) -> PrefOut:
+    """Telegram stays off until the guardian turns it on, and only works for a
+    chat that started the bot (the account linking flow): we never message an
+    arbitrary username."""
+    await demo_service.forbid_demo(db, user)
+    prefs = await pn.prefs_of(db, user.id)
+    changes = body.model_dump(exclude_unset=True)
+    if changes.get("telegram_enabled") and not await pn.telegram_chat_id(db, user.id):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Avval Telegram hisobingizni ulang (botga /start yuboring)")
+    for field, value in changes.items():
+        setattr(prefs, field, value)
+    db.add(prefs)
+    if changes.get("telegram_enabled") is False:  # opting out also drops what is already waiting
+        await db.execute(
+            update(GuardianDelivery).where(GuardianDelivery.guardian_id == user.id, GuardianDelivery.status == "queued")
+            .values(status="skipped", last_error="guardian opted out")
+        )
+    audit(db, user.id, "guardian.preferences", "user", user.id, **changes)
+    await db.commit()
+    return await _pref_out(db, user)
+
+
+class SubjectOut(BaseModel):
+    subject: str
+    average: float
+    tests: int
+
+
+class ReportOut(BaseModel):
+    student_id: str
+    name: Optional[str]
+    avatar_url: Optional[str]
+    centers: list[str]
+    days: int
+    tests_completed: int
+    hidden_results: int
+    average_percentage: Optional[float]
+    previous_average: Optional[float]
+    change: Optional[float]
+    active_days: int
+    by_subject: list[SubjectOut]
+    needs_attention: list[str]
+    upcoming_exams: int
+
+
+@parent_router.get("/reports", response_model=list[ReportOut])
+async def my_reports(user: CurrentUser, db: DbSession, days: int = Query(7, ge=7, le=30)) -> list[ReportOut]:
+    """Measured numbers per child for the last `days` days; comparisons only when both periods have data."""
+    return [ReportOut(**r.__dict__) for r in await pn.build_report(db, user.id, days)]
+
+
+# ----------------------------------------------------------------- failed delivery report (Super Admin)
+class DeliveryRowOut(BaseModel):
+    id: str
+    event: str
+    guardian_email_masked: str
+    status: str
+    attempts: int
+    last_error: Optional[str]
+    created_at: UtcDatetime
+
+
+class DeliveryReportOut(BaseModel):
+    counts: dict[str, int]
+    problems: list[DeliveryRowOut]
+
+
+@admin_router.get("/parent-deliveries", response_model=DeliveryReportOut)
+async def parent_deliveries(_admin: AdminOnly, db: DbSession, limit: int = Query(50, ge=1, le=200)) -> DeliveryReportOut:
+    counts = dict((await db.execute(select(GuardianDelivery.status, func.count(GuardianDelivery.id)).group_by(GuardianDelivery.status))).all())
+    rows = (
+        await db.execute(
+            select(GuardianDelivery, User.email).join(User, User.id == GuardianDelivery.guardian_id)
+            .where(GuardianDelivery.status.in_(("failed", "skipped")) | (GuardianDelivery.attempts > 0))
+            .order_by(GuardianDelivery.created_at.desc()).limit(limit)
+        )
+    ).all()
+    return DeliveryReportOut(
+        counts=counts,
+        problems=[DeliveryRowOut(id=d.id, event=d.event, guardian_email_masked=mask_email(email), status=d.status, attempts=d.attempts,
+                                 last_error=d.last_error, created_at=d.created_at) for d, email in rows],
+    )

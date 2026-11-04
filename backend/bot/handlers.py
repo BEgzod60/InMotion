@@ -270,12 +270,26 @@ async def app_handler(message: Message) -> None:
     await message.answer("UPscore ilovasi 👇", reply_markup=app_kb)
 
 
+@router.message(Command("parent_off"))
+async def parent_off_handler(message: Message) -> None:
+    """Opt-out for guardian notifications, straight from the chat."""
+    from app.services.parent_notifications import opt_out_by_chat
+
+    async with AsyncSessionLocal() as db:
+        done = await opt_out_by_chat(db, str(message.from_user.id))
+    await message.answer(
+        "✅ Ota-ona xabarlari o'chirildi. Qayta yoqish: UPscore → Ota-ona kabineti → Sozlamalar."
+        if done else "Bu Telegram UPscore akkauntiga ulanmagan."
+    )
+
+
 @router.message(Command("help"))
 async def help_handler(message: Message) -> None:
     await message.answer(
         "UPscore bot buyruqlari:\n"
         "/start — ro'yxatdan o'tish\n"
         "/app — Mini App'ni ochish\n"
+        "/parent_off — ota-ona xabarlarini o'chirish\n"
         "Raqam ulashish — profilni to'ldirish uchun\n\n"
         "Google orqali ro'yxatdan o'tgan bo'lsangiz, profilda 'Telegram'ni ulash' "
         "tugmasini bosib, ochilgan havolani shu botda oching — akkauntlar birlashadi."
