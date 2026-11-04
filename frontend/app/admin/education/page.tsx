@@ -121,11 +121,39 @@ function PlanCard({ plan, onSaved }: { plan: PlanInfo; onSaved: () => void }) {
   );
 }
 
+/** Parent Telegram queue health for the Super Admin: counts by status and what went wrong. */
+function DeliveriesPanel() {
+  const { t } = useLanguage();
+  const report = useAsync(() => eduApi.adminParentDeliveries(), []);
+  if (report.loading && !report.data) return <RowsSkeleton rows={2} />;
+  if (!report.data) return <ErrorBox message={report.error} />;
+  return (
+    <div className="space-y-5">
+      <section className="card p-5">
+        <h3 className="mb-3 font-bold text-ink">{t("edu.ad.dCounts")}</h3>
+        <p className="flex flex-wrap gap-3 text-sm">
+          {["queued", "sent", "failed", "skipped"].map((s) => <span key={s} className="rounded-full bg-card-hover px-3 py-1 text-ink"><b>{report.data?.counts[s] ?? 0}</b> {s}</span>)}
+        </p>
+      </section>
+      <section className="card divide-y divide-line">
+        <h3 className="p-5 pb-3 font-bold text-ink">{t("edu.ad.dProblems")}</h3>
+        {report.data.problems.length === 0 && <p className="p-5 text-sm text-muted">{t("edu.ad.dNone")}</p>}
+        {report.data.problems.map((d) => (
+          <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
+            <span className="text-ink">{d.event} · {d.guardian_email_masked}<span className="block text-xs text-muted">{d.last_error ?? "—"}</span></span>
+            <span className="flex items-center gap-2 text-xs text-muted">{t("edu.ad.dAttempts", { n: d.attempts })} · {dateTime(d.created_at)} <StatusBadge status={d.status === "failed" ? "rejected" : "pending"} /></span>
+          </div>
+        ))}
+      </section>
+    </div>
+  );
+}
+
 export default function AdminEducationPage() {
   const toast = useToast();
   const { t } = useLanguage();
   const confirm = useConfirm();
-  const [tab, setTab] = useState<"pending" | "centers" | "plans">("pending");
+  const [tab, setTab] = useState<"pending" | "centers" | "plans" | "telegram">("pending");
   const [rejecting, setRejecting] = useState<AdminApplication | null>(null);
   const [note, setNote] = useState("");
   const apps = useAsync(() => eduApi.adminApplications("pending"), []);
@@ -171,7 +199,7 @@ export default function AdminEducationPage() {
   return (
     <AdminPage icon="GraduationCap" title={t("edu.ad.title")} description={t("edu.ad.sub")}>
       <div className="mb-5 flex gap-2" role="tablist">
-        {([["pending", `${t("edu.ad.tabApps")}${apps.data ? ` (${apps.data.length})` : ""}`], ["centers", t("edu.ad.tabCenters")], ["plans", t("edu.ad.tabPlans")]] as const).map(([k, label]) => (
+        {([["pending", `${t("edu.ad.tabApps")}${apps.data ? ` (${apps.data.length})` : ""}`], ["centers", t("edu.ad.tabCenters")], ["plans", t("edu.ad.tabPlans")], ["telegram", t("edu.ad.tabTelegram")]] as const).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`focusable rounded-xl px-4 py-2.5 text-base font-semibold ${tab === k ? "bg-primary text-on-primary" : "bg-card-hover text-muted"}`}>{label}</button>
         ))}
       </div>
@@ -191,6 +219,8 @@ export default function AdminEducationPage() {
             ))}
           </div>
         )
+      ) : tab === "telegram" ? (
+        <DeliveriesPanel />
       ) : tab === "plans" ? (
         plans.loading && !plans.data ? <RowsSkeleton /> : <div className="space-y-4">{plans.data?.map((p) => <PlanCard key={`${p.id}-${p.max_students}-${p.max_staff}-${p.features.join()}`} plan={p} onSaved={plans.reload} />)}</div>
       ) : centers.loading && !centers.data ? <RowsSkeleton /> : (
