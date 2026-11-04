@@ -11,6 +11,7 @@ from app.api.v1.endpoints import (
     click,
     education,
     education_billing,
+    guardians,
     education_exams,
     education_tests,
     education_tools,
@@ -39,6 +40,9 @@ api_router.include_router(education_tests.router)
 api_router.include_router(education_exams.router)
 api_router.include_router(education_tools.router)
 api_router.include_router(education_billing.router)
+api_router.include_router(guardians.parent_router)
+api_router.include_router(guardians.student_router)
+api_router.include_router(guardians.center_router)
 api_router.include_router(notifications.router)
 api_router.include_router(payments.router)
 api_router.include_router(payme.router)

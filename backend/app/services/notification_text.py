@@ -15,6 +15,12 @@ _EN = {
     "exam_starting_soon": ("Exam starting soon: {title}", "The exam {title} starts at {time}."),
     "payment_success": ("The {plan} subscription is active", "Payment received. The subscription is valid until {date}."),
     "payment_refunded": ("Payment refunded", "The payment for the {plan} subscription was refunded."),
+    "guardian_request": ("A parent wants to link to you", "{guardian} would like to link to your account as your parent or guardian."),
+    "guardian_active": ("Link confirmed", "You can now follow the progress of {student}."),
+    "guardian_rejected": ("Link declined", "The link request was declined."),
+    "guardian_revoked": ("Link ended", "{name} ended the parent link."),
+    "guardian_confirm_needed": ("A parent is waiting for confirmation", "{guardian} joined as a parent of {student}. Please confirm or decline."),
+    "guardian_linked": ("A parent was linked", "Your parent can now see your results. You can end this at any time."),
 }
 _RU = {
     "center_approved": ("Ваш учебный центр подтверждён", "{center} активирован в UPscore Education. Можно перейти в панель управления."),
@@ -25,6 +31,12 @@ _RU = {
     "exam_starting_soon": ("Скоро экзамен: {title}", "Экзамен {title} начнётся в {time}."),
     "payment_success": ("Подписка {plan} активирована", "Платёж получен. Подписка действует до {date}."),
     "payment_refunded": ("Платёж возвращён", "Платёж за подписку {plan} возвращён."),
+    "guardian_request": ("Родитель хочет подключиться", "{guardian} хочет подключиться к вашему аккаунту как родитель или опекун."),
+    "guardian_active": ("Связь подтверждена", "Теперь вы можете следить за успехами: {student}."),
+    "guardian_rejected": ("Связь отклонена", "Запрос на связь был отклонён."),
+    "guardian_revoked": ("Связь завершена", "{name} завершил(а) родительскую связь."),
+    "guardian_confirm_needed": ("Родитель ждёт подтверждения", "{guardian} присоединился(ась) как родитель ученика {student}. Подтвердите или отклоните."),
+    "guardian_linked": ("Родитель подключён", "Ваш родитель теперь видит ваши результаты. Вы можете отключить его в любой момент."),
 }
 _TABLES = {"en": _EN, "ru": _RU}
 
