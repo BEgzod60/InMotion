@@ -1,7 +1,13 @@
 /** Types and calls for UPscore Education. Mirrors backend/app/schemas/education.py. */
 import { api, apiUpload } from "@/lib/studentApi";
 
-export type CenterRole = "owner" | "teacher" | "student";
+export type CenterRole = "owner" | "admin" | "teacher" | "group_manager" | "student";
+export type StaffRole = Exclude<CenterRole, "student">;
+
+/** Sees and manages the whole center (owner and center admin). */
+export const isManager = (role: CenterRole) => role === "owner" || role === "admin";
+/** May create tests and live exams. */
+export const canCreateContent = (role: CenterRole) => role === "owner" || role === "admin" || role === "teacher";
 
 export interface Center {
   id: string;
@@ -38,6 +44,8 @@ export interface AdminApplication extends Application {
 export interface AdminCenter extends Center {
   max_students: number | null;
   member_count: number;
+  plan_slug: string | null;
+  subscription_status: string | null;
 }
 export interface Page<T> {
   total: number;
@@ -45,6 +53,39 @@ export interface Page<T> {
   offset: number;
   items: T[];
 }
+export interface PlanInfo {
+  id: string;
+  slug: string;
+  name: string;
+  max_students: number | null;
+  max_staff: number | null;
+  features: string[];
+  price_monthly_uzs: number | null;
+  is_active: boolean;
+}
+export interface Billing {
+  status: "legacy" | "trial" | "active" | "past_due" | "expired";
+  writable: boolean;
+  plan_slug: string | null;
+  plan_name: string | null;
+  current_period_end: string | null;
+  grace_until: string | null;
+  max_students: number | null;
+  max_staff: number | null;
+  students: number;
+  staff: number;
+  features: string[];
+  over_limit: boolean;
+}
+export interface Subscription {
+  plan_slug: string;
+  plan_name: string;
+  status: string;
+  effective_status: string;
+  current_period_end: string | null;
+  grace_until: string | null;
+}
+
 export interface Member {
   user_id: string;
   name: string | null;
@@ -77,7 +118,7 @@ export interface Invitation {
   center_name: string;
   center_logo_url: string | null;
   kind: "user" | "link";
-  role: "student" | "teacher";
+  role: "student" | "teacher" | "group_manager" | "admin";
   group_id: string | null;
   group_name: string | null;
   invited_user_id: string | null;
@@ -433,6 +474,13 @@ export const eduApi = {
   adminApprove: (id: string) => api<AdminCenter>(`/admin/education/applications/${id}/approve`, { method: "POST" }),
   adminReject: (id: string, note: string) =>
     api<unknown>(`/admin/education/applications/${id}/reject`, { method: "POST", body: json({ note }) }),
+  billing: (c: string) => api<Billing>(`/education/centers/${c}/billing`),
+  adminPlans: () => api<PlanInfo[]>("/admin/education/plans"),
+  adminUpdatePlan: (id: string, body: Partial<Pick<PlanInfo, "name" | "max_students" | "max_staff" | "features" | "price_monthly_uzs" | "is_active">>) =>
+    api<PlanInfo>(`/admin/education/plans/${id}`, { method: "PATCH", body: json(body) }),
+  adminSubscription: (c: string) => api<Subscription | null>(`/admin/education/centers/${c}/subscription`),
+  adminSetSubscription: (c: string, body: { plan_slug: string; status: string; current_period_end: string | null; grace_days: number }) =>
+    api<Subscription>(`/admin/education/centers/${c}/subscription`, { method: "PUT", body: json(body) }),
   adminCenters: () => api<AdminCenter[]>("/admin/education/centers"),
   adminUpdateCenter: (id: string, body: { status?: string; max_students?: number | null }) =>
     api<unknown>(`/admin/education/centers/${id}`, { method: "PATCH", body: json(body) }),

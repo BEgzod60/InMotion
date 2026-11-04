@@ -29,6 +29,11 @@ from app.main import app
 async def _prepare_db():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+    from app.core.database import AsyncSessionLocal
+    from app.services.entitlements import seed_default_plans
+
+    async with AsyncSessionLocal() as db:
+        await seed_default_plans(db)
     yield
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)

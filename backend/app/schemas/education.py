@@ -134,6 +134,8 @@ class AdminCenterUpdate(BaseModel):
 class AdminCenterOut(CenterOut):
     max_students: Optional[int]
     member_count: int
+    plan_slug: Optional[str] = None
+    subscription_status: Optional[str] = None
 
 
 class DashboardOut(BaseModel):
@@ -207,7 +209,7 @@ class UserSearchOut(BaseModel):
 
 class InvitationIn(BaseModel):
     user_ids: list[str] = Field(min_length=1, max_length=200)
-    role: Literal["student", "teacher"] = "student"
+    role: Literal["student", "teacher", "group_manager", "admin"] = "student"
     group_id: Optional[str] = None
     expires_in_days: int = Field(default=7, ge=1, le=60)
 
@@ -219,7 +221,7 @@ class InvitationResultOut(BaseModel):
 
 
 class LinkInvitationIn(BaseModel):
-    role: Literal["student", "teacher"] = "student"
+    role: Literal["student", "teacher", "group_manager", "admin"] = "student"
     group_id: Optional[str] = None
     expires_in_days: int = Field(default=7, ge=1, le=60)
 

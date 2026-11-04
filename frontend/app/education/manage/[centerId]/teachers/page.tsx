@@ -11,11 +11,13 @@ import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useAsync } from "@/lib/hooks/useAsync";
+import { useCenter } from "@/components/education/CenterContext";
 import { eduApi, errorText } from "@/lib/educationApi";
 
 export default function TeachersPage() {
   const { centerId } = useParams<{ centerId: string }>();
   const toast = useToast();
+  const me = useCenter();
   const { t } = useLanguage();
   const confirm = useConfirm();
   const [invite, setInvite] = useState(false);
@@ -37,7 +39,7 @@ export default function TeachersPage() {
 
   return (
     <div>
-      <PageHeader icon="GraduationCap" title={t("edu.nav.teachers")} actions={<button type="button" className="btn-primary focusable" onClick={() => setInvite(true)}><UserPlus className="h-4 w-4" /> {t("edu.tc.invite")}</button>} />
+      <PageHeader icon="GraduationCap" title={t("edu.tc.title")} actions={<button type="button" className="btn-primary focusable" onClick={() => setInvite(true)}><UserPlus className="h-4 w-4" /> {t("edu.tc.invite")}</button>} />
       <ErrorBox message={members.error} />
       {members.loading && !members.data ? (
         <RowsSkeleton />
@@ -51,12 +53,12 @@ export default function TeachersPage() {
                 <Avatar name={m.name} src={m.avatar_url} className="h-10 w-10 rounded-full" textClassName="text-sm" />
                 <span><span className="block font-medium text-ink">{m.name ?? t("edu.unnamed")}</span><span className="block text-xs text-muted">{t(ROLE_KEY[m.role])} · {m.email_masked}</span></span>
               </span>
-              {m.role === "teacher" && <button type="button" className="focusable rounded text-sm text-red-500 hover:underline" onClick={() => remove(m.user_id, m.name)}>{t("edu.tc.remove")}</button>}
+              {m.role !== "owner" && (m.role !== "admin" || me.my_role === "owner") && <button type="button" className="focusable rounded text-sm text-red-500 hover:underline" onClick={() => remove(m.user_id, m.name)}>{t("edu.tc.remove")}</button>}
             </div>
           ))}
         </div>
       )}
-      {invite && <InviteModal centerId={centerId} role="teacher" groups={groups.data ?? []} onClose={() => setInvite(false)} onDone={() => members.reload()} />}
+      {invite && <InviteModal centerId={centerId} role="teacher" staffRoles={me.my_role === "owner" ? ["teacher", "group_manager", "admin"] : ["teacher", "group_manager"]} groups={groups.data ?? []} onClose={() => setInvite(false)} onDone={() => members.reload()} />}
     </div>
   );
 }

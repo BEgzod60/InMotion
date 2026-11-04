@@ -10,7 +10,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useAsync } from "@/lib/hooks/useAsync";
-import { eduApi, errorText, type Group, type Member } from "@/lib/educationApi";
+import { eduApi, errorText, isManager, type Group, type Member } from "@/lib/educationApi";
 
 function GroupForm({ centerId, group, teachers, onClose, onSaved }: { centerId: string; group?: Group; teachers: Member[]; onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
@@ -111,7 +111,7 @@ export default function GroupsPage() {
   const { centerId } = useParams<{ centerId: string }>();
   const center = useCenter();
   const { t } = useLanguage();
-  const isOwner = center.my_role === "owner";
+  const isOwner = isManager(center.my_role); // owner or center admin
   const groups = useAsync(() => eduApi.groups(centerId), [centerId]);
   const [teachers, setTeachers] = useState<Member[]>([]);
   const [form, setForm] = useState<{ group?: Group } | null>(null);

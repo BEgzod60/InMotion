@@ -43,7 +43,8 @@ from app.services.ai_import import extraction, parsing, validation
 from app.services.ai_import.ai_client import get_ai_client
 from app.services.ai_import.service import _ai_extract_all
 from app.services import demo as demo_service
-from app.services.education import StaffAccess, assigned_user_ids, audit, visible_student_ids
+from app.services import entitlements
+from app.services.education import ContentAccess, StaffAccess, assigned_user_ids, audit, visible_student_ids
 from app.services.rate_limit import enforce_rate_limit
 
 router = APIRouter(prefix="/education", tags=["education-tools"])
@@ -105,6 +106,7 @@ async def bulk_invite(
     group_id: Optional[str] = Form(None),
     expires_in_days: int = Form(7, ge=1, le=60),
 ) -> BulkInviteOut:
+    await entitlements.require_writable(db, access)
     await demo_service.forbid_demo(db, access.user)
     await enforce_rate_limit(request, "edu_bulk", limit=5, window_seconds=600, key=access.user.id)
     group = await _check_invite_scope(db, access, role, group_id or None)
@@ -142,9 +144,10 @@ def _draft_to_question(draft: dict) -> tuple[Optional[QuestionIn], list[str]]:
 
 
 @router.post("/centers/{center_id}/tests/import", response_model=ImportDraftOut)
-async def import_test_file(request: Request, access: StaffAccess, db: DbSession, file: UploadFile = File(...)) -> ImportDraftOut:
+async def import_test_file(request: Request, access: ContentAccess, db: DbSession, file: UploadFile = File(...)) -> ImportDraftOut:
     """Reads a PDF/DOCX into question drafts for the test builder. Nothing is
     saved: the editor reviews the drafts and creates the test as usual."""
+    await entitlements.require_feature(db, access, "ai_import")
     await enforce_rate_limit(request, "edu_import", limit=10, window_seconds=3600, key=access.user.id)
     name = (file.filename or "").lower()
     if not name.endswith((".pdf", ".docx")):
@@ -195,8 +198,9 @@ async def import_test_file(request: Request, access: StaffAccess, db: DbSession,
 
 
 @router.post("/centers/{center_id}/tests/generate", response_model=ImportDraftOut)
-async def generate_questions(body: GenerateIn, request: Request, access: StaffAccess, db: DbSession) -> ImportDraftOut:
+async def generate_questions(body: GenerateIn, request: Request, access: ContentAccess, db: DbSession) -> ImportDraftOut:
     """AI-written draft questions for the builder. Always flagged for review."""
+    await entitlements.require_feature(db, access, "ai_import")
     await enforce_rate_limit(request, "edu_generate", limit=10, window_seconds=3600, key=access.user.id)
     items = await get_ai_client().generate_questions(body.topic, body.count, body.difficulty)
     if not items:
@@ -248,6 +252,7 @@ def _avg(values: list[float]) -> Optional[float]:
 
 @router.get("/centers/{center_id}/analytics", response_model=AnalyticsOut)
 async def analytics(access: StaffAccess, db: DbSession, days: int = Query(30, ge=7, le=365)) -> AnalyticsOut:
+    await entitlements.require_feature(db, access, "analytics", write=False)
     cid = access.center.id
     since = utcnow() - timedelta(days=days)
     visible = await visible_student_ids(db, access)
@@ -264,7 +269,7 @@ async def analytics(access: StaffAccess, db: DbSession, days: int = Query(30, ge
     for gid, uid in (await db.execute(select(GroupStudent.group_id, GroupStudent.user_id).where(GroupStudent.center_id == cid))).all():
         members[gid].add(uid)
     gq = select(CenterGroup).where(CenterGroup.center_id == cid, CenterGroup.status == "active")
-    if not access.is_owner:
+    if not access.is_full_scope:
         gq = gq.where(CenterGroup.teacher_id == access.user.id)
     group_avgs = []
     for g in (await db.execute(gq)).scalars():
@@ -366,6 +371,7 @@ async def export_results(
     subject: Optional[str] = Query(None, max_length=64),
     date_from: Optional[datetime] = None, date_to: Optional[datetime] = None,
 ) -> Response:
+    await entitlements.require_feature(db, access, "export", write=False)
     page = await list_results(access, db, group_id=group_id, test_id=test_id, user_id=user_id, subject=subject,
                               date_from=date_from, date_to=date_to, limit=5000, offset=0)
     head = ["O'quvchi", "Guruh", "Test", "Natija (%)", "To'g'ri", "Noto'g'ri", "Jami", "Vaqt (daqiqa)", "Topshirilgan"]

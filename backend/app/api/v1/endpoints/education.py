@@ -50,8 +50,10 @@ from app.schemas.education import (
     UserSearchOut,
 )
 from app.services import demo as demo_service
+from app.services import entitlements
 from app.services.education import (
     AnyMember,
+    ManagerAccess,
     OwnerAccess,
     StaffAccess,
     audit,
@@ -224,7 +226,7 @@ async def list_members(
 
 
 @router.delete("/centers/{center_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def remove_member(user_id: str, access: OwnerAccess, db: DbSession) -> None:
+async def remove_member(user_id: str, access: ManagerAccess, db: DbSession) -> None:
     member = (
         await db.execute(
             select(CenterMember).where(
@@ -238,6 +240,8 @@ async def remove_member(user_id: str, access: OwnerAccess, db: DbSession) -> Non
         raise HTTPException(status.HTTP_404_NOT_FOUND, "A'zo topilmadi")
     if member.role == "owner":
         raise HTTPException(status.HTTP_409_CONFLICT, "Markaz egasini o'chirib bo'lmaydi")
+    if member.role == "admin" and not access.is_owner:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Adminni faqat markaz egasi chiqara oladi")
     member.status = "removed"
     cid = access.center.id
     await db.execute(
@@ -260,7 +264,7 @@ async def _load_group(db: DbSession, access, group_id: str, *, manage: bool = Tr
     group = await db.get(CenterGroup, group_id)
     if group is None or group.center_id != access.center.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Guruh topilmadi")
-    if not access.is_owner and group.teacher_id != access.user.id:
+    if not access.is_full_scope and group.teacher_id != access.user.id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Bu guruh sizga biriktirilmagan")
     return group
 
@@ -273,7 +277,7 @@ async def _check_teacher(db: DbSession, center_id: str, teacher_id: Optional[str
             select(CenterMember.id).where(
                 CenterMember.center_id == center_id,
                 CenterMember.user_id == teacher_id,
-                CenterMember.role.in_(("teacher", "owner")),
+                CenterMember.role.in_(("teacher", "group_manager", "admin", "owner")),
                 CenterMember.status == "active",
             )
         )
@@ -320,14 +324,14 @@ async def list_groups(
     where = [CenterGroup.center_id == access.center.id]
     if not include_archived:
         where.append(CenterGroup.status == "active")
-    if not access.is_owner:
+    if not access.is_full_scope:
         where.append(CenterGroup.teacher_id == access.user.id)
     groups = (await db.execute(select(CenterGroup).where(*where).order_by(CenterGroup.name).limit(500))).scalars().all()
     return await _group_out(db, list(groups))
 
 
 @router.post("/centers/{center_id}/groups", response_model=GroupOut, status_code=status.HTTP_201_CREATED)
-async def create_group(body: GroupIn, access: OwnerAccess, db: DbSession) -> GroupOut:
+async def create_group(body: GroupIn, access: ManagerAccess, db: DbSession) -> GroupOut:
     await _check_teacher(db, access.center.id, body.teacher_id)
     group = CenterGroup(center_id=access.center.id, **body.model_dump())
     db.add(group)
@@ -342,7 +346,7 @@ async def create_group(body: GroupIn, access: OwnerAccess, db: DbSession) -> Gro
 
 
 @router.patch("/centers/{center_id}/groups/{group_id}", response_model=GroupOut)
-async def update_group(group_id: str, body: GroupUpdate, access: OwnerAccess, db: DbSession) -> GroupOut:
+async def update_group(group_id: str, body: GroupUpdate, access: ManagerAccess, db: DbSession) -> GroupOut:
     group = await _load_group(db, access, group_id)
     data = body.model_dump(exclude_unset=True)
     if "teacher_id" in data:
@@ -495,8 +499,9 @@ async def _question_counts(db: DbSession, tests: list[CenterTest]) -> dict[str, 
 
 
 def _invitation_message(center: EducationCenter, group: Optional[CenterGroup], tests, counts, role: str) -> str:
-    if role == "teacher":
-        return f"{center.name} sizni o'qituvchi sifatida taklif qildi.\n\nTaklifni qabul qilasizmi?"
+    if role != "student":
+        label = {"teacher": "o'qituvchi", "group_manager": "guruh menejeri", "admin": "administrator"}.get(role, role)
+        return f"{center.name} sizni {label} sifatida taklif qildi.\n\nTaklifni qabul qilasizmi?"
     head = f"{center.name} sizni {group.name} guruhiga taklif qildi." if group else f"{center.name} sizni o'z markaziga taklif qildi."
     if tests:
         t = tests[0]
@@ -514,8 +519,10 @@ async def _check_invite_scope(db: DbSession, access, role: str, group_id: Option
         if group is None or group.center_id != access.center.id:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Guruh topilmadi")
     # A teacher may only invite students into a group they teach.
-    if not access.is_owner and (role != "student" or group is None or group.teacher_id != access.user.id):
+    if not access.is_full_scope and (role != "student" or group is None or group.teacher_id != access.user.id):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Faqat o'z guruhingizga o'quvchi taklif qila olasiz")
+    if role == "admin" and not access.is_owner:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Admin taklif qilish faqat markaz egasiga ruxsat")
     return group
 
 
@@ -555,6 +562,7 @@ async def search_users(
 async def invite_users(
     body: InvitationIn, request: Request, access: StaffAccess, db: DbSession
 ) -> InvitationResultOut:
+    await entitlements.require_writable(db, access)
     await demo_service.forbid_demo(db, access.user)
     await enforce_rate_limit(request, "edu_invite", limit=20, window_seconds=600, key=access.user.id)
     group = await _check_invite_scope(db, access, body.role, body.group_id)
@@ -610,7 +618,7 @@ async def send_invitations(db: DbSession, access, raw_user_ids: list[str], role:
     for uid in user_ids:
         member = members.get(uid)
         already = member is not None and (
-            role == "teacher" or group is None or uid in in_group
+            role != "student" or group is None or uid in in_group
         )
         if uid not in existing_users or uid in pending or already:
             skipped += 1
@@ -637,9 +645,9 @@ async def send_invitations(db: DbSession, access, raw_user_ids: list[str], role:
             action_url=f"/education?invitation={inv.id}",
             params={
                 "center": center.name, "role": role, "group": group.name if group else None,
-                "test": tests[0].title if tests and role != "teacher" else None,
-                "questions": counts.get(tests[0].id, 0) if tests and role != "teacher" else None,
-                "minutes": tests[0].duration_minutes if tests and role != "teacher" else None,
+                "test": tests[0].title if tests and role == "student" else None,
+                "questions": counts.get(tests[0].id, 0) if tests and role == "student" else None,
+                "minutes": tests[0].duration_minutes if tests and role == "student" else None,
             },
         )
         created.append(inv.id)
@@ -652,6 +660,7 @@ async def send_invitations(db: DbSession, access, raw_user_ids: list[str], role:
 async def create_invite_link(
     body: LinkInvitationIn, request: Request, access: StaffAccess, db: DbSession
 ) -> LinkInvitationOut:
+    await entitlements.require_writable(db, access)
     await demo_service.forbid_demo(db, access.user)
     await enforce_rate_limit(request, "edu_invite_link", limit=10, window_seconds=600, key=access.user.id)
     group = await _check_invite_scope(db, access, body.role, body.group_id)
@@ -720,7 +729,7 @@ async def list_center_invitations(
     offset: int = Query(0, ge=0),
 ) -> InvitationPage:
     where = [CenterInvitation.center_id == access.center.id]
-    if not access.is_owner:
+    if not access.is_full_scope:
         where.append(CenterInvitation.created_by == access.user.id)
     now = utcnow()
     if status_filter == "expired":
@@ -741,7 +750,7 @@ async def list_center_invitations(
 @router.post("/centers/{center_id}/invitations/{invitation_id}/cancel", response_model=dict)
 async def cancel_invitation(invitation_id: str, access: StaffAccess, db: DbSession) -> dict:
     inv = await db.get(CenterInvitation, invitation_id)
-    if inv is None or inv.center_id != access.center.id or (not access.is_owner and inv.created_by != access.user.id):
+    if inv is None or inv.center_id != access.center.id or (not access.is_full_scope and inv.created_by != access.user.id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Taklif topilmadi")
     result = await db.execute(
         update(CenterInvitation)
@@ -788,18 +797,7 @@ async def _join_center(db: DbSession, inv: CenterInvitation, user: User) -> bool
     ).scalar_one_or_none()
     was_member = member is not None and member.status == "active"
     if member is None or member.status != "active":
-        if inv.role == "student" and center.max_students is not None:
-            count = (
-                await db.execute(
-                    select(func.count(CenterMember.id)).where(
-                        CenterMember.center_id == center.id,
-                        CenterMember.role == "student",
-                        CenterMember.status == "active",
-                    )
-                )
-            ).scalar_one()
-            if count >= center.max_students:
-                raise HTTPException(status.HTTP_409_CONFLICT, "Markazda o'quvchilar limiti to'lgan")
+        await entitlements.check_seat(db, center, inv.role)
         if member is None:
             db.add(CenterMember(center_id=center.id, user_id=user.id, role=inv.role))
         else:
@@ -812,7 +810,7 @@ async def _join_center(db: DbSession, inv: CenterInvitation, user: User) -> bool
         ).first()
         if not exists:
             db.add(GroupStudent(center_id=center.id, group_id=inv.group_id, user_id=user.id))
-    if inv.group_id and inv.role == "teacher":
+    if inv.group_id and inv.role in ("teacher", "group_manager"):
         await db.execute(
             update(CenterGroup)
             .where(CenterGroup.id == inv.group_id, CenterGroup.teacher_id.is_(None))

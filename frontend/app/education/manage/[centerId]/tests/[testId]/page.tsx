@@ -11,7 +11,7 @@ import { ErrorBox, Modal, RowsSkeleton, StatusBadge } from "@/components/educati
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useAsync } from "@/lib/hooks/useAsync";
-import { dateTime, eduApi, errorText, type CenterTest, type Group, type Member } from "@/lib/educationApi";
+import { dateTime, eduApi, errorText, isManager, type CenterTest, type Group, type Member } from "@/lib/educationApi";
 
 function AssignModal({ centerId, test, groups, onClose, onDone }: { centerId: string; test: CenterTest; groups: Group[]; onClose: () => void; onDone: () => void }) {
   const toast = useToast();
@@ -48,7 +48,7 @@ function AssignModal({ centerId, test, groups, onClose, onDone }: { centerId: st
     <Modal title={t("edu.td.assignTitle")} onClose={onClose}>
       <ErrorBox message={error} />
       <div className="mb-4 flex flex-wrap gap-2" role="tablist">
-        {([["group", t("edu.td.toGroup")], ["user", t("edu.td.toStudents")], ...(center.my_role === "owner" ? [["center", t("edu.td.toCenter")]] : [])] as [typeof type, string][]).map(([k, label]) => (
+        {([["group", t("edu.td.toGroup")], ["user", t("edu.td.toStudents")], ...(isManager(center.my_role) ? [["center", t("edu.td.toCenter")]] : [])] as [typeof type, string][]).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={type === k} onClick={() => switchType(k)} className={`focusable rounded-xl px-3.5 py-2 text-sm font-semibold ${type === k ? "bg-primary text-on-primary" : "bg-card-hover text-muted"}`}>{label}</button>
         ))}
       </div>
