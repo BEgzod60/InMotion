@@ -295,3 +295,64 @@ class CenterSubscription(Base):
     grace_until: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class GuardianInvite(Base):
+    """A one-time secret that lets someone ask to be linked to a student.
+
+    kind=child_code: made by the student, a short code the parent types in.
+    kind=center_link: made by center staff for one of the center's students, a
+    long URL token. Only the SHA-256 is stored; both expire and work once."""
+
+    __tablename__ = "guardian_invites"
+    __table_args__ = (
+        Index("ix_guardian_invites_token", "token_hash", unique=True),
+        CheckConstraint("kind in ('child_code','center_link')", name="ck_guardian_invite_kind"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    kind: Mapped[str] = mapped_column(String(16))
+    student_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), index=True)
+    center_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("education_centers.id"), nullable=True)
+    created_by: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"))
+    token_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    used_by: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class GuardianLink(Base):
+    """Verified parent/guardian <-> student relationship.
+
+    pending               child-code path: waiting for the student to confirm
+    verification_required center path: waiting for center staff to confirm
+    active                the guardian may see the allowed data
+    revoked / rejected    ended by either side / refused (can be re-requested)
+
+    `center_id` set = access limited to that center; NULL = every active center
+    the student belongs to. Nobody gets access from a name or phone number: the
+    link only becomes active through the confirmation of the student or of the
+    center that vouched for it."""
+
+    __tablename__ = "guardian_links"
+    __table_args__ = (
+        UniqueConstraint("guardian_id", "student_id", name="uq_guardian_student"),
+        CheckConstraint(
+            "status in ('pending','verification_required','active','revoked','rejected')", name="ck_guardian_link_status"
+        ),
+        CheckConstraint("method in ('child_code','center_invite')", name="ck_guardian_link_method"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    guardian_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), index=True)
+    student_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), index=True)
+    status: Mapped[str] = mapped_column(String(24), default="pending")
+    method: Mapped[str] = mapped_column(String(16))
+    center_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("education_centers.id"), nullable=True, index=True)
+    relationship_kind: Mapped[str] = mapped_column(String(16), default="guardian")  # father | mother | guardian | other
+    decided_by: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("users.id"), nullable=True)
+    decided_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_by: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("users.id"), nullable=True)
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
