@@ -37,6 +37,8 @@ export function Avatar({
       <img
         src={src}
         alt=""
+        // Google answers 429 (an HTML page the browser blocks) when the request carries a Referer.
+        referrerPolicy="no-referrer"
         onError={() => setFailedSrc(src)}
         className={`shrink-0 object-cover ${className}`}
       />
