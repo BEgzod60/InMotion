@@ -32,8 +32,8 @@ async def link_by_code(client, student_h, guardian_h, relationship="mother") -> 
     return r.json()["link_id"]
 
 
-async def take_test(client, cid, owner_h, student_id, student_h, title="Math", show_results=True, answer="B"):
-    ct = await make_test(client, cid, owner_h, title=title, show_results=show_results)
+async def take_test(client, cid, owner_h, student_id, student_h, title="Math", show_results=True, answer="B", subject=None):
+    ct = await make_test(client, cid, owner_h, title=title, show_results=show_results, subject=subject)
     assert (await client.post(f"{API}/education/centers/{cid}/tests/{ct}/assignments", json={"target_type": "user", "target_ids": [student_id]}, headers=owner_h)).status_code == 201
     run = (await client.post(f"{API}/education/tests/{ct}/start", headers=student_h)).json()
     q = run["questions"][0]["id"]

@@ -29,7 +29,7 @@ from app.schemas.education import (
     MyExamOut,
 )
 from app.services import exams as exam_service
-from app.services import entitlements
+from app.services import entitlements, parent_notifications
 from app.services.education import (
     AnyMember,
     ContentAccess,
@@ -115,6 +115,10 @@ async def create_exam(body: ExamIn, access: ContentAccess, db: DbSession) -> Exa
                f"{access.center.name} imtihon e'lon qildi.\n\nBoshlanishi: {tashkent_text(exam.start_at)}\nDavomiyligi: {ct.duration_minutes} daqiqa",
                related_type="exam", related_id=exam.id, action_url=f"/education/{access.center.id}",
                params={"title": exam.title, "center": access.center.name, "start": tashkent_text(exam.start_at), "minutes": ct.duration_minutes})
+        await parent_notifications.safe_emit(
+            db, "exam_scheduled", uid, center_id=access.center.id, object_id=exam.id,
+            params={"title": exam.title, "date": tashkent_text(exam.start_at)},
+        )
     audit(db, access.user.id, "education.exam.create", "exam", exam.id, participants=len(people))
     await db.commit()
     return (await _exam_out(db, [exam]))[0]
@@ -250,6 +254,7 @@ async def create_announcement(body: AnnouncementIn, request: Request, access: St
     for uid in people:
         notify(db, uid, "teacher_announcement", body.title, body.body[:400] or f"{access.center.name} e'lon qildi.",
                related_type="announcement", related_id=item.id, action_url=f"/education/{access.center.id}")
+        await parent_notifications.safe_emit(db, "announcement", uid, center_id=access.center.id, object_id=item.id, params={})
     audit(db, access.user.id, "education.announcement.create", "announcement", item.id, recipients=len(people))
     await db.commit()
     return AnnouncementOut(id=item.id, title=item.title, body=item.body, author_name=access.user.name, group_ids=item.group_ids,

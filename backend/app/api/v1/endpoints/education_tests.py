@@ -54,7 +54,7 @@ from app.schemas.education import (
     TestCreate,
     TestUpdate,
 )
-from app.services import entitlements
+from app.services import entitlements, parent_notifications
 from app.services.education import (
     CenterAccess,
     ContentAccess,
@@ -436,6 +436,10 @@ async def _finalize(db: DbSession, attempt: CenterAttempt, ct: CenterTest, extra
             duration_seconds=max(0, int((submitted_at - as_aware(attempt.started_at)).total_seconds())),
         )
     )
+    if result.rowcount == 1:  # only the request that closed the attempt tells the parents, in the same transaction
+        await parent_notifications.emit_attempt_closed(
+            db, attempt, ct, round(100 * correct / total, 1) if total else 0.0
+        )
     await db.commit()
     return result.rowcount == 1
 

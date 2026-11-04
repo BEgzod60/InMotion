@@ -16,6 +16,7 @@ from app.models.education import (
 )
 from app.models.user import AuthIdentity, User
 from app.services.education import active_student_ids
+from app.services import parent_notifications
 from app.services.notification_text import render_notification
 from app.services.notifications import notify
 
@@ -88,6 +89,10 @@ async def housekeeping(db: AsyncSession) -> dict:
                        f"{title} imtihoni {start.astimezone(TASHKENT).strftime('%H:%M')} da boshlanadi.",
                        related_type="exam", related_id=exam_id, action_url=f"/education/{center_id}",
                        params={"title": title, "time": start.astimezone(TASHKENT).strftime('%H:%M')})
+                await parent_notifications.safe_emit(
+                    db, "exam_reminder", uid, center_id=center_id, object_id=exam_id,
+                    params={"title": title, "time": start.astimezone(TASHKENT).strftime('%H:%M')},
+                )
             soon += 1
 
         if exam.notified_end_at is None and now >= end:
@@ -133,6 +138,8 @@ async def deliver_telegram(db: AsyncSession, send) -> int:
                 Notification.telegram_sent_at.is_(None),
                 Notification.created_at >= cutoff,
                 User.telegram_notifications.is_(True),
+                # parent_* items go through their own opt-in queue (parent_notifications)
+                Notification.type.notlike("parent\\_%", escape="\\"),
             )
             .limit(200)
         )

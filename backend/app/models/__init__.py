@@ -24,8 +24,10 @@ from app.models.education import (
     EducationCenter,
     ExamParticipant,
     GroupStudent,
+    GuardianDelivery,
     GuardianInvite,
     GuardianLink,
+    GuardianPreference,
     TestAssignment,
 )
 from app.models.event import Event

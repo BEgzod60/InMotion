@@ -356,3 +356,51 @@ class GuardianLink(Base):
     revoked_by: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("users.id"), nullable=True)
     revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class GuardianPreference(Base):
+    """What a guardian wants to receive. Everything outgoing is opt-in:
+    Telegram is off until the guardian turns it on (and has linked the bot),
+    scores are left out of Telegram unless `include_scores`, and the weekly
+    report is `off` until chosen. The category switches apply to the portal
+    feed as well as Telegram."""
+
+    __tablename__ = "guardian_preferences"
+    __table_args__ = (CheckConstraint("weekly_report in ('off','weekly','monthly')", name="ck_guardian_pref_weekly"),)
+
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), primary_key=True)
+    telegram_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    include_scores: Mapped[bool] = mapped_column(Boolean, default=False)
+    notify_exams: Mapped[bool] = mapped_column(Boolean, default=True)  # exam scheduled / reminder
+    notify_results: Mapped[bool] = mapped_column(Boolean, default=True)  # test completed / result released
+    notify_announcements: Mapped[bool] = mapped_column(Boolean, default=True)
+    weekly_report: Mapped[str] = mapped_column(String(8), default="off")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class GuardianDelivery(Base):
+    """Outgoing Telegram message queue for guardians.
+
+    `dedupe_key` is unique, so the same event can never be queued twice.
+    status: queued -> sending -> sent | failed (gave up) | skipped (opted out,
+    expired). Retries use exponential backoff via `next_attempt_at`."""
+
+    __tablename__ = "guardian_deliveries"
+    __table_args__ = (
+        Index("ix_guardian_deliveries_due", "status", "next_attempt_at"),
+        UniqueConstraint("dedupe_key", name="uq_guardian_delivery_dedupe"),
+        CheckConstraint("status in ('queued','sending','sent','failed','skipped')", name="ck_guardian_delivery_status"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    guardian_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), index=True)
+    student_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"))
+    event: Mapped[str] = mapped_column(String(32))
+    dedupe_key: Mapped[str] = mapped_column(String(160))
+    params: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(10), default="queued")
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_error: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    sent_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
