@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { UserPlus } from "lucide-react";
+import { Copy, UserPlus } from "lucide-react";
 import { useConfirm, useToast } from "@/components/admin/AdminProviders";
 import { useCenter } from "@/components/education/CenterContext";
 import { InviteModal } from "@/components/education/InviteModal";
-import { ErrorBox, Pager, ROLE_KEY, RowsSkeleton, StatusBadge, inputCls } from "@/components/education/ui";
+import { ErrorBox, Modal, Pager, ROLE_KEY, RowsSkeleton, StatusBadge, inputCls } from "@/components/education/ui";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -25,6 +25,7 @@ export default function StudentsPage() {
   const [q, setQ] = useState("");
   const [offset, setOffset] = useState(0);
   const [invite, setInvite] = useState(false);
+  const [parentInvite, setParentInvite] = useState<{ id: string; name: string | null; url: string | null } | null>(null);
   const members = useAsync(() => eduApi.members(centerId, { role: "student", q: q || undefined, limit: PAGE, offset }), [centerId, q, offset]);
   const groups = useAsync(() => eduApi.groups(centerId), [centerId]);
   const invitations = useAsync(() => eduApi.centerInvitations(centerId, { status: "pending", limit: 10 }), [centerId]);
@@ -38,6 +39,16 @@ export default function StudentsPage() {
       members.reload();
     } catch (e) {
       toast.error(errorText(e));
+    }
+  };
+  const makeParentLink = async (id: string, name: string | null) => {
+    setParentInvite({ id, name, url: null });
+    try {
+      const r = await eduApi.centerGuardianInvite(centerId, id);
+      setParentInvite({ id, name, url: `${window.location.origin}/parent/join/${r.token}` });
+    } catch (e) {
+      toast.error(errorText(e));
+      setParentInvite(null);
     }
   };
   const cancel = async (id: string) => {
@@ -69,7 +80,7 @@ export default function StudentsPage() {
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
-              <tr><th className="px-4 py-3">{t("edu.st.colStudent")}</th><th className="px-4 py-3">{t("edu.st.colGroups")}</th><th className="px-4 py-3">{t("edu.st.colJoined")}</th>{isOwner && <th className="px-4 py-3" />}</tr>
+              <tr><th className="px-4 py-3">{t("edu.st.colStudent")}</th><th className="px-4 py-3">{t("edu.st.colGroups")}</th><th className="px-4 py-3">{t("edu.st.colJoined")}</th><th className="px-4 py-3" /></tr>
             </thead>
             <tbody className="divide-y divide-line">
               {members.data?.items.map((m) => (
@@ -82,7 +93,7 @@ export default function StudentsPage() {
                   </td>
                   <td className="px-4 py-3 text-muted">{m.groups.join(", ") || "—"}</td>
                   <td className="px-4 py-3 text-muted">{dateTime(m.joined_at)}</td>
-                  {isOwner && <td className="px-4 py-3 text-right"><button type="button" className="focusable rounded text-sm text-red-500 hover:underline" onClick={() => remove(m.user_id, m.name)}>{t("edu.tc.remove")}</button></td>}
+                  <td className="px-4 py-3 text-right"><span className="inline-flex items-center gap-3"><button type="button" className="focusable rounded text-sm text-primary hover:underline" onClick={() => makeParentLink(m.user_id, m.name)}>{t("edu.cp.invite")}</button>{isOwner && <button type="button" className="focusable rounded text-sm text-red-500 hover:underline" onClick={() => remove(m.user_id, m.name)}>{t("edu.tc.remove")}</button>}</span></td>
                 </tr>
               ))}
             </tbody>
@@ -106,6 +117,17 @@ export default function StudentsPage() {
             ))}
           </div>
         </section>
+      )}
+      {parentInvite && (
+        <Modal title={t("edu.cp.inviteTitle", { name: parentInvite.name ?? t("edu.unnamed") })} onClose={() => setParentInvite(null)}>
+          <p className="text-sm text-muted">{t("edu.cp.inviteHint")}</p>
+          {parentInvite.url ? (
+            <div className="mt-3 rounded-xl bg-card-hover p-3">
+              <p className="break-all text-sm text-ink">{parentInvite.url}</p>
+              <button type="button" className="btn-ghost focusable mt-2" onClick={async () => { await navigator.clipboard.writeText(parentInvite.url ?? ""); toast.success(t("edu.copied")); }}><Copy className="h-4 w-4" aria-hidden /> {t("edu.copy")}</button>
+            </div>
+          ) : <div className="skeleton mt-3 h-16 w-full" />}
+        </Modal>
       )}
       {invite && <InviteModal centerId={centerId} role="student" groups={groups.data ?? []} onClose={() => setInvite(false)} onDone={() => { invitations.reload(); members.reload(); }} />}
     </div>

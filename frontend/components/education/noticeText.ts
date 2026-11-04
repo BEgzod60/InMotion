@@ -48,6 +48,18 @@ export function noticeText(n: Pick<Notice, "type" | "title" | "message" | "param
       return { title: t("edu.ntf.paySuccess", v), message: t("edu.ntf.paySuccessMsg", v) };
     case "payment_refunded":
       return { title: t("edu.ntf.payRefund"), message: t("edu.ntf.payRefundMsg", v) };
+    case "guardian_request":
+      return { title: t("edu.ntf.gRequest"), message: t("edu.ntf.gRequestMsg", { guardian: v.guardian ?? t("edu.st.user") }) };
+    case "guardian_active":
+      return { title: t("edu.ntf.gActive"), message: t("edu.ntf.gActiveMsg", { student: v.student ?? t("edu.st.student") }) };
+    case "guardian_rejected":
+      return { title: t("edu.ntf.gRejected"), message: t("edu.ntf.gRejectedMsg") };
+    case "guardian_revoked":
+      return { title: t("edu.ntf.gRevoked"), message: t("edu.ntf.gRevokedMsg", { name: v.name ?? t("edu.st.user") }) };
+    case "guardian_confirm_needed":
+      return { title: t("edu.ntf.gConfirm"), message: t("edu.ntf.gConfirmMsg", { guardian: v.guardian ?? t("edu.st.user"), student: v.student ?? t("edu.st.student") }) };
+    case "guardian_linked":
+      return { title: t("edu.ntf.gLinked"), message: t("edu.ntf.gLinkedMsg") };
     default:
       return stored;
   }
