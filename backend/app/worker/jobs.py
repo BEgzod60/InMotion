@@ -121,3 +121,50 @@ async def deliver_telegram_notifications(ctx) -> int:
 
     async with AsyncSessionLocal() as db:
         return await deliver_telegram(db, send)
+
+
+async def send_parent_telegram(chat_id: str, text: str) -> bool:
+    """Sender for the guardian queue: raises instead of returning False so the
+    queue can tell "never again" (blocked bot) from "try later"."""
+    from aiogram import Bot
+    from aiogram.exceptions import TelegramForbiddenError, TelegramNetworkError, TelegramRetryAfter
+    from aiogram.exceptions import TelegramBadRequest
+
+    from app.core.config import get_settings
+    from app.services.parent_notifications import NotConfigured, PermanentDeliveryError, RetryAfter
+
+    settings = get_settings()
+    if not settings.telegram_bot_token:
+        raise NotConfigured()
+    bot = Bot(token=settings.telegram_bot_token)
+    try:
+        await bot.send_message(chat_id=chat_id, text=text, disable_web_page_preview=True)
+        return True
+    except TelegramRetryAfter as exc:
+        raise RetryAfter(int(exc.retry_after)) from exc
+    except TelegramForbiddenError as exc:  # the guardian blocked or removed the bot
+        raise PermanentDeliveryError(str(exc)[:120]) from exc
+    except TelegramBadRequest as exc:
+        if "chat not found" in str(exc).lower() or "user is deactivated" in str(exc).lower():
+            raise PermanentDeliveryError(str(exc)[:120]) from exc
+        raise
+    except TelegramNetworkError:
+        raise
+    finally:
+        await bot.session.close()
+
+
+async def deliver_parent_telegram_job(ctx) -> dict:
+    """Every minute: sends queued guardian messages (retry/backoff/caps inside)."""
+    from app.services import parent_notifications
+
+    async with AsyncSessionLocal() as db:
+        return await parent_notifications.deliver_due(db, send_parent_telegram)
+
+
+async def send_weekly_reports_job(ctx) -> int:
+    """Mondays: weekly/monthly reports for guardians who chose them."""
+    from app.services import parent_notifications
+
+    async with AsyncSessionLocal() as db:
+        return await parent_notifications.send_weekly_reports(db)

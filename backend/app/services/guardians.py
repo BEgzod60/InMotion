@@ -170,3 +170,10 @@ def expired(at: datetime) -> bool:
     from app.core.time import as_aware
 
     return as_aware(at) <= utcnow()
+
+
+async def live_guardian_links(db: AsyncSession, guardian_id: str) -> list[GuardianLink]:
+    """Active links of this guardian."""
+    return list(
+        (await db.execute(select(GuardianLink).where(GuardianLink.guardian_id == guardian_id, GuardianLink.status == "active"))).scalars().all()
+    )
