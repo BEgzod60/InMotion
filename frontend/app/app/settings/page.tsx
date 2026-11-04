@@ -70,6 +70,14 @@ export default function SettingsPage() {
 
       <section className="card flex flex-wrap items-center justify-between gap-3 p-4 sm:gap-4 sm:p-6">
         <div>
+          <h2 className="font-bold text-ink">{t("edu.gd.title")}</h2>
+          <p className="mt-1 text-sm text-muted">{t("edu.gd.sub")}</p>
+        </div>
+        <Link href="/app/guardians" className="btn-ghost focusable">{t("edu.gd.title")}</Link>
+      </section>
+
+      <section className="card flex flex-wrap items-center justify-between gap-3 p-4 sm:gap-4 sm:p-6">
+        <div>
           <h2 className="font-bold text-ink">{t("set.appearance")}</h2>
           <p className="mt-1 text-sm text-muted">
             {t("set.currentTheme", { mode: theme === "dark" ? t("set.dark") : t("set.light") })}

@@ -86,6 +86,64 @@ export interface Subscription {
   grace_until: string | null;
 }
 
+export type LinkStatus = "pending" | "verification_required" | "active" | "revoked" | "rejected";
+export type Relationship = "father" | "mother" | "guardian" | "other";
+export interface Child {
+  link_id: string;
+  student_id: string;
+  name: string | null;
+  avatar_url: string | null;
+  relationship: Relationship;
+  status: LinkStatus;
+  method: string;
+  centers: string[];
+  tests_completed: number | null;
+  average_percentage: number | null;
+  next_exam: string | null;
+}
+export interface ChildResult {
+  test_title: string;
+  subject: string | null;
+  center_name: string;
+  submitted_at: string | null;
+  released: boolean;
+  percentage: number | null;
+  passed: boolean | null;
+}
+export interface ChildDetail {
+  student_id: string;
+  name: string | null;
+  avatar_url: string | null;
+  relationship: Relationship;
+  centers: { id: string; name: string; logo_url: string | null }[];
+  tests_completed: number;
+  average_percentage: number | null;
+  results: ChildResult[];
+  upcoming: { title: string; center_name: string; start_at: string; end_at: string; duration_minutes: number }[];
+  trend: { date: string; average: number; attempts: number }[];
+}
+export interface StudentGuardian {
+  link_id: string;
+  guardian_name: string | null;
+  guardian_email_masked: string;
+  guardian_avatar_url: string | null;
+  relationship: Relationship;
+  status: LinkStatus;
+  method: string;
+  center_name: string | null;
+  created_at: string;
+}
+export interface CenterGuardianLink {
+  link_id: string;
+  student_id: string;
+  student_name: string | null;
+  guardian_name: string | null;
+  guardian_email_masked: string;
+  relationship: Relationship;
+  status: LinkStatus;
+  created_at: string;
+}
+
 export interface Member {
   user_id: string;
   name: string | null;
@@ -474,6 +532,26 @@ export const eduApi = {
   adminApprove: (id: string) => api<AdminCenter>(`/admin/education/applications/${id}/approve`, { method: "POST" }),
   adminReject: (id: string, note: string) =>
     api<unknown>(`/admin/education/applications/${id}/reject`, { method: "POST", body: json({ note }) }),
+  // parent portal
+  children: () => api<Child[]>("/parent/children"),
+  child: (studentId: string) => api<ChildDetail>(`/parent/children/${studentId}`),
+  redeemCode: (code: string, relationship: Relationship) =>
+    api<{ link_id: string; status: LinkStatus }>("/parent/links/redeem", { method: "POST", body: json({ code, relationship }) }),
+  guardianRevoke: (linkId: string) => api<unknown>(`/parent/links/${linkId}/revoke`, { method: "POST" }),
+  invitePreview: (token: string) =>
+    api<{ center_name: string; student_first_name: string; expires_at: string }>(`/parent/invites/${encodeURIComponent(token)}`),
+  inviteAccept: (token: string, relationship: Relationship) =>
+    api<{ link_id: string; status: LinkStatus }>(`/parent/invites/${encodeURIComponent(token)}/accept`, { method: "POST", body: json({ relationship }) }),
+  // student
+  myGuardians: () => api<StudentGuardian[]>("/me/guardians"),
+  makeGuardianCode: () => api<{ code: string; expires_at: string }>("/me/guardians/code", { method: "POST" }),
+  guardianAct: (linkId: string, act: "confirm" | "reject" | "revoke") => api<unknown>(`/me/guardians/${linkId}/${act}`, { method: "POST" }),
+  // center
+  centerGuardianInvite: (c: string, studentId: string) =>
+    api<{ token: string; expires_at: string }>(`/education/centers/${c}/students/${studentId}/guardian-invites`, { method: "POST" }),
+  centerGuardianLinks: (c: string) => api<CenterGuardianLink[]>(`/education/centers/${c}/guardian-links`),
+  centerGuardianAct: (c: string, linkId: string, act: "confirm" | "reject" | "revoke") =>
+    api<unknown>(`/education/centers/${c}/guardian-links/${linkId}/${act}`, { method: "POST" }),
   billing: (c: string) => api<Billing>(`/education/centers/${c}/billing`),
   adminPlans: () => api<PlanInfo[]>("/admin/education/plans"),
   adminUpdatePlan: (id: string, body: Partial<Pick<PlanInfo, "name" | "max_students" | "max_staff" | "features" | "price_monthly_uzs" | "is_active">>) =>

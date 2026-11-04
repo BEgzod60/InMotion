@@ -15,6 +15,7 @@ import {
   Moon,
   Search,
   Settings,
+  ShieldCheck,
   Sun,
   User,
 } from "lucide-react";
@@ -492,6 +493,7 @@ export function AppHeader({
                 {[
                   { href: "/app/profile", icon: User, label: t("user.profile") },
                   { href: "/education", icon: GraduationCap, label: t("edu.hd.long") },
+                  { href: "/parent", icon: ShieldCheck, label: t("edu.hd.parent") },
                   { href: "/app/settings", icon: Settings, label: t("user.settings") },
                   ...(user?.role === "admin" || user?.role === "content_editor"
                     ? [{ href: "/admin", icon: Crown, label: t("user.admin") }]

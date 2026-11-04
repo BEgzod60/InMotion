@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { Bell, CalendarClock, ClipboardList, FolderKanban, GraduationCap, LayoutDashboard, Megaphone, Menu, Settings, TrendingUp, UserCog, Users, X, BarChart3, CreditCard } from "lucide-react";
+import { Bell, CalendarClock, ClipboardList, FolderKanban, GraduationCap, LayoutDashboard, Megaphone, Menu, Settings, TrendingUp, UserCog, Users, X, BarChart3, CreditCard, ShieldCheck } from "lucide-react";
 import { CenterProvider } from "@/components/education/CenterContext";
 import { CenterLogo, ErrorBox, ROLE_KEY } from "@/components/education/ui";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -23,6 +23,7 @@ const NAV = [
   { slug: "results", label: "edu.nav.results" as MessageKey, icon: BarChart3, roles: STAFF },
   { slug: "analytics", label: "edu.nav.analytics" as MessageKey, icon: TrendingUp, roles: STAFF },
   { slug: "announcements", label: "edu.nav.news" as MessageKey, icon: Megaphone, roles: STAFF },
+  { slug: "parents", label: "edu.nav.parents" as MessageKey, icon: ShieldCheck, roles: STAFF },
   { slug: "billing", label: "edu.nav.billing" as MessageKey, icon: CreditCard, roles: ["owner", "admin"] },
   { slug: "settings", label: "edu.nav.settings" as MessageKey, icon: Settings, roles: ["owner"] },
 ];
