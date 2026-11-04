@@ -41,6 +41,7 @@ export function ExamList({
     return (
       <EmptyState
         icon="ClipboardList"
+        image="/images/oylanib-turgan.webp"
         title={emptyTitle ?? t("tests.empty")}
         description={emptyDescription ?? t("tests.emptyHint")}
       />

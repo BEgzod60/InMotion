@@ -165,7 +165,8 @@ async def _build_center(db: AsyncSession, owner: User, teacher: User, student: U
                               body="Bu Demo Academy: barcha imkoniyatlarni sinab ko'rishingiz mumkin.", group_ids=None))
     notify(db, student.id, "test_assigned", "Yangi test: Demo mock: Matematika",
            f"{CENTER_NAME} sizga testni tayinladi.\n\nSavollar: 10 ta\nDavomiyligi: 20 daqiqa",
-           related_type="center_test", related_id=ct.id, action_url=f"/education/{center.id}")
+           related_type="center_test", related_id=ct.id, action_url=f"/education/{center.id}",
+           params={"title": "Demo mock: Matematika", "center": CENTER_NAME, "questions": 10, "minutes": 20})
 
 
 async def demo_center_id(db: AsyncSession) -> Optional[str]:

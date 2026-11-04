@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ExamTimer } from "@/components/education/ExamTimer";
 import { useConfirm, useToast } from "@/components/admin/AdminProviders";
 import { ErrorBox, inputCls } from "@/components/education/ui";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { ApiError } from "@/lib/studentApi";
 import { useServerTimer } from "@/lib/useServerTimer";
 import { eduApi, errorText, type Run } from "@/lib/educationApi";
@@ -20,6 +21,7 @@ const SAVE_DELAY_MS = 800;
 export default function ExamPage() {
   const { centerId, attemptId } = useParams<{ centerId: string; attemptId: string }>();
   const router = useRouter();
+  const { t } = useLanguage();
   const toast = useToast();
   const confirm = useConfirm();
   const [run, setRun] = useState<Run | null>(null);
@@ -114,9 +116,9 @@ export default function ExamPage() {
   const onSubmitClick = async () => {
     const left = (run?.questions.length ?? 0) - answered;
     const ok = await confirm({
-      title: "Testni yakunlaysizmi?",
-      message: left > 0 ? `${left} ta savolga javob bermadingiz. Yakunlagandan keyin o'zgartirib bo'lmaydi.` : "Yakunlagandan keyin javoblarni o'zgartirib bo'lmaydi.",
-      confirmLabel: "Yakunlash",
+      title: t("edu.ex.finishTitle"),
+      message: left > 0 ? t("edu.ex.unanswered", { n: left }) : t("edu.ex.noChange"),
+      confirmLabel: t("edu.ex.finish"),
     });
     if (ok) await submit();
   };
@@ -133,14 +135,14 @@ export default function ExamPage() {
         <div className="min-w-0">
           <p className="truncate font-bold text-ink">{run.test_title}</p>
           <p className="text-xs text-muted">
-            Javob berildi: {answered}/{total} ·{" "}
-            {saveState === "saving" ? "Saqlanmoqda…" : saveState === "error" ? "Saqlab bo'lmadi, qayta urinilmoqda" : "Saqlandi"}
+            {t("edu.ex.answered", { a: answered, n: total })} ·{" "}
+            {saveState === "saving" ? t("edu.saving") : saveState === "error" ? t("edu.ex.saveError") : t("edu.ex.saved")}
           </p>
         </div>
         <div className="flex items-center gap-3">
           <ExamTimer remainingMs={remaining} totalMs={new Date(run.deadline).getTime() - new Date(run.started_at).getTime()} />
           <button type="button" className="btn-primary focusable" disabled={submitting} onClick={onSubmitClick}>
-            {submitting ? "Yuborilmoqda…" : "Yakunlash"}
+            {submitting ? t("edu.ex.sending") : t("edu.ex.finish")}
           </button>
         </div>
       </div>
@@ -150,7 +152,7 @@ export default function ExamPage() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_220px]">
         <div key={q.id} className="card edu-pop p-5 sm:p-6">
-          <p className="mb-3 text-sm font-semibold text-muted">Savol {index + 1} / {total}</p>
+          <p className="mb-3 text-sm font-semibold text-muted">{t("edu.ex.qOf", { i: index + 1, n: total })}</p>
           {q.passage && <p className="mb-4 whitespace-pre-line rounded-xl bg-card-hover p-4 text-sm text-ink">{q.passage}</p>}
           <p className="whitespace-pre-line text-lg font-medium text-ink">{q.prompt}</p>
           <div className="mt-5 space-y-2.5">
@@ -173,28 +175,28 @@ export default function ExamPage() {
                 );
               })
             ) : (
-              <input className={inputCls} value={answers[q.id] ?? ""} maxLength={255} placeholder="Javobingizni yozing" onChange={(e) => choose(q.id, e.target.value)} />
+              <input className={inputCls} value={answers[q.id] ?? ""} maxLength={255} placeholder={t("edu.ex.typeAnswer")} onChange={(e) => choose(q.id, e.target.value)} />
             )}
           </div>
           <div className="mt-6 flex justify-between">
             <button type="button" className="btn-ghost focusable" disabled={index === 0} onClick={() => setIndex(index - 1)}>
-              <ChevronLeft className="h-4 w-4" /> Oldingi
+              <ChevronLeft className="h-4 w-4" /> {t("edu.prev")}
             </button>
             <button type="button" className="btn-ghost focusable" disabled={index === total - 1} onClick={() => setIndex(index + 1)}>
-              Keyingi <ChevronRight className="h-4 w-4" />
+              {t("edu.next")} <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        <nav aria-label="Savollar" className="card h-fit p-4">
-          <p className="mb-3 text-sm font-semibold text-ink">Savollar</p>
+        <nav aria-label={t("edu.ex.questions")} className="card h-fit p-4">
+          <p className="mb-3 text-sm font-semibold text-ink">{t("edu.ex.questions")}</p>
           <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8 lg:grid-cols-4">
             {run.questions.map((item, i) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setIndex(i)}
-                aria-label={`${i + 1}-savol${answers[item.id] ? ", javob berilgan" : ""}`}
+                aria-label={answers[item.id] ? t("edu.ex.qNavAnswered", { i: i + 1 }) : t("edu.ex.qNav", { i: i + 1 })}
                 aria-current={i === index}
                 className={`focusable h-9 rounded-lg text-sm font-semibold ${i === index ? "bg-primary text-on-primary" : answers[item.id] ? "tint-blue" : "bg-card-hover text-muted"}`}
               >

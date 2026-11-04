@@ -19,6 +19,7 @@ def notify(
     related_type: Optional[str] = None,
     related_id: Optional[str] = None,
     action_url: Optional[str] = None,
+    params: Optional[dict] = None,
 ) -> Notification:
     item = Notification(
         user_id=user_id,
@@ -28,6 +29,7 @@ def notify(
         related_type=related_type,
         related_id=related_id,
         action_url=action_url,
+        params=params,
     )
     db.add(item)
     return item

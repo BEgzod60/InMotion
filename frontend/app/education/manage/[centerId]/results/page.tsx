@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { Download } from "lucide-react";
 import { useCenter } from "@/components/education/CenterContext";
 import { ErrorBox, Pager, RowsSkeleton, StatCard, inputCls } from "@/components/education/ui";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useAsync } from "@/lib/hooks/useAsync";
@@ -14,6 +15,7 @@ const PAGE = 20;
 const mmss = (s: number | null) => (s === null ? "—" : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`);
 
 export default function ResultsPage() {
+  const { t } = useLanguage();
   const { centerId } = useParams<{ centerId: string }>();
   useCenter();
   const [f, setF] = useState({ group_id: "", test_id: "", date_from: "", date_to: "" });
@@ -35,26 +37,26 @@ export default function ResultsPage() {
 
   return (
     <div>
-      <PageHeader icon="TrendingUp" title="Natijalar" description="Faqat sizga ruxsat berilgan o'quvchilar natijalari"
+      <PageHeader icon="TrendingUp" title={t("edu.nav.results")} description={t("edu.re.sub")}
         actions={<div className="flex gap-2">{(["xlsx", "pdf"] as const).map((fmt) => (
           <a key={fmt} className="btn-ghost focusable" download href={eduApi.exportUrl(centerId, fmt, { group_id: f.group_id || undefined, test_id: f.test_id || undefined, date_from: f.date_from ? new Date(f.date_from).toISOString() : undefined, date_to: f.date_to ? new Date(`${f.date_to}T23:59:59`).toISOString() : undefined })}>
             <Download className="h-4 w-4" /> {fmt === "xlsx" ? "Excel" : "PDF"}
           </a>))}</div>} />
       <ErrorBox message={error} />
       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <select className={inputCls} aria-label="Guruh" value={f.group_id} onChange={set("group_id")}><option value="">Barcha guruhlar</option>{groups.data?.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
-        <select className={inputCls} aria-label="Test" value={f.test_id} onChange={set("test_id")}><option value="">Barcha testlar</option>{tests.data?.items.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</select>
-        <input type="date" className={inputCls} aria-label="Boshlanish sanasi" value={f.date_from} onChange={set("date_from")} />
-        <input type="date" className={inputCls} aria-label="Tugash sanasi" value={f.date_to} onChange={set("date_to")} />
+        <select className={inputCls} aria-label={t("edu.re.group")} value={f.group_id} onChange={set("group_id")}><option value="">{t("edu.re.allGroups")}</option>{groups.data?.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
+        <select className={inputCls} aria-label={t("edu.re.cTest")} value={f.test_id} onChange={set("test_id")}><option value="">{t("edu.re.allTests")}</option>{tests.data?.items.map((it) => <option key={it.id} value={it.id}>{it.title}</option>)}</select>
+        <input type="date" className={inputCls} aria-label={t("edu.re.from")} value={f.date_from} onChange={set("date_from")} />
+        <input type="date" className={inputCls} aria-label={t("edu.re.to")} value={f.date_to} onChange={set("date_to")} />
       </div>
 
       {s && (
         <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard index={0} label="Urinishlar" value={s.attempts} />
-          <StatCard index={1} label="O'rtacha natija" value={pct(s.average_percentage)} hint={`Eng yuqori: ${pct(s.highest)} · eng past: ${pct(s.lowest)}`} />
-          <StatCard index={2} label="O'tganlar ulushi" value={pct(s.pass_rate)} />
-          <div className="card flex flex-col justify-center p-5" aria-label="O'rtacha natija diagrammasi">
-            <p className="mb-2 text-sm text-muted">Natijalar oralig&apos;i</p>
+          <StatCard index={0} label={t("edu.re.attempts")} value={s.attempts} />
+          <StatCard index={1} label={t("edu.db.avg")} value={pct(s.average_percentage)} hint={t("edu.re.hint", { hi: pct(s.highest), lo: pct(s.lowest) })} />
+          <StatCard index={2} label={t("edu.re.passRate")} value={pct(s.pass_rate)} />
+          <div className="card flex flex-col justify-center p-5" aria-label={t("edu.re.chartAria")}>
+            <p className="mb-2 text-sm text-muted">{t("edu.re.range")}</p>
             <div className="relative h-3 rounded-full bg-card-hover">
               {s.lowest !== null && s.highest !== null && <div className="absolute h-3 rounded-full bg-primary/40" style={{ left: `${s.lowest}%`, width: `${Math.max(2, s.highest - s.lowest)}%` }} />}
               {s.average_percentage !== null && <div className="absolute top-[-3px] h-[18px] w-1 rounded bg-primary" style={{ left: `${s.average_percentage}%` }} />}
@@ -64,17 +66,17 @@ export default function ResultsPage() {
       )}
 
       {loading && !data ? <RowsSkeleton /> : data && data.items.length === 0 ? (
-        <EmptyState icon="TrendingUp" title="Natijalar yo'q" description="O'quvchilar test topshirgach, natijalar shu yerda paydo bo'ladi." />
+        <EmptyState icon="TrendingUp" title={t("edu.re.none")} description={t("edu.re.noneHint")} />
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
-              <tr><th className="px-4 py-3">O&apos;quvchi</th><th className="px-4 py-3">Guruh</th><th className="px-4 py-3">Test</th><th className="px-4 py-3">Natija</th><th className="px-4 py-3">To&apos;g&apos;ri / Noto&apos;g&apos;ri</th><th className="px-4 py-3">Vaqt</th><th className="px-4 py-3">Topshirilgan</th></tr>
+              <tr><th className="px-4 py-3">{t("edu.xb.colStudent")}</th><th className="px-4 py-3">{t("edu.xb.colGroup")}</th><th className="px-4 py-3">{t("edu.re.cTest")}</th><th className="px-4 py-3">{t("edu.xb.colResult")}</th><th className="px-4 py-3">{t("edu.re.cCorrect")}</th><th className="px-4 py-3">{t("edu.re.cTime")}</th><th className="px-4 py-3">{t("edu.re.cSubmitted")}</th></tr>
             </thead>
             <tbody className="divide-y divide-line">
               {data?.items.map((r) => (
                 <tr key={r.attempt_id}>
-                  <td className="px-4 py-3 font-medium text-ink">{r.student_name ?? "Ismsiz"}</td>
+                  <td className="px-4 py-3 font-medium text-ink">{r.student_name ?? t("edu.unnamed")}</td>
                   <td className="px-4 py-3 text-muted">{r.groups.join(", ") || "—"}</td>
                   <td className="px-4 py-3 text-ink">{r.test_title}</td>
                   <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${r.passed ? "tint-green" : "tint-pink"}`}>{r.percentage}%</span></td>

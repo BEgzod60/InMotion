@@ -176,7 +176,7 @@ export function ExamCardGrid({
         ))}
 
         {exams.length === 0 && (
-          <EmptyState icon="ClipboardList" title={emptyTitle ?? t("exam.noPublished")} description={emptyDescription ?? t("exam.noPublishedHint")} />
+          <EmptyState icon="ClipboardList" image="/images/oylanib-turgan.webp" title={emptyTitle ?? t("exam.noPublished")} description={emptyDescription ?? t("exam.noPublishedHint")} />
         )}
       </div>
     </>

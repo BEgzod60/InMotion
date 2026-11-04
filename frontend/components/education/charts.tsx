@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 /** Small dependency-free SVG/CSS charts with entrance animations. */
 
@@ -8,14 +9,15 @@ export function HBars({
   rows,
   unit = "%",
   max = 100,
-  empty = "Ma'lumot yo'q",
+  empty,
 }: {
   rows: { label: string; value: number; hint?: string }[];
   unit?: string;
   max?: number;
   empty?: string;
 }) {
-  if (rows.length === 0) return <p className="py-6 text-center text-sm text-muted">{empty}</p>;
+  const { t } = useLanguage();
+  if (rows.length === 0) return <p className="py-6 text-center text-sm text-muted">{empty ?? t("edu.ch.empty")}</p>;
   return (
     <ul className="space-y-3">
       {rows.map((r, i) => (
@@ -36,9 +38,10 @@ export function HBars({
 }
 
 export function Histogram({ bars }: { bars: { label: string; count: number }[] }) {
+  const { t } = useLanguage();
   const peak = Math.max(1, ...bars.map((b) => b.count));
   return (
-    <div className="flex h-44 items-end gap-3" role="img" aria-label="Natijalar taqsimoti">
+    <div className="flex h-44 items-end gap-3" role="img" aria-label={t("edu.ch.dist")}>
       {bars.map((b, i) => (
         <div key={b.label} className="flex h-full flex-1 flex-col justify-end text-center">
           <span className="mb-1 text-xs font-semibold tabular-nums text-ink">{b.count}</span>
@@ -51,7 +54,8 @@ export function Histogram({ bars }: { bars: { label: string; count: number }[] }
 }
 
 export function TrendLine({ points }: { points: { date: string; average: number; attempts: number }[] }) {
-  if (points.length === 0) return <p className="py-6 text-center text-sm text-muted">Ma&apos;lumot yo&apos;q</p>;
+  const { t } = useLanguage();
+  if (points.length === 0) return <p className="py-6 text-center text-sm text-muted">{t("edu.ch.empty")}</p>;
   const W = 600;
   const H = 180;
   const pad = 24;
@@ -61,7 +65,7 @@ export function TrendLine({ points }: { points: { date: string; average: number;
   const area = `${line} L${xs[xs.length - 1].toFixed(1)},${H - pad} L${xs[0].toFixed(1)},${H - pad} Z`;
   const len = Math.ceil(points.length * 140);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-48 w-full" role="img" aria-label="O'rtacha natija dinamikasi">
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-48 w-full" role="img" aria-label={t("edu.ch.trend")}>
       <defs>
         <linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="rgb(var(--primary))" stopOpacity="0.28" />
