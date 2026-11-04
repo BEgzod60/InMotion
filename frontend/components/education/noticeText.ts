@@ -1,0 +1,54 @@
+import type { Notice } from "@/lib/educationApi";
+import type { MessageKey } from "@/lib/i18n/messages";
+
+type T = (key: MessageKey, vars?: Record<string, string | number>) => string;
+
+/**
+ * Title and body of a server notification in the reader's language. The server
+ * stores Uzbek text plus `params`; rows without params (older ones) and types
+ * that carry user-written text (announcements) show the stored text.
+ */
+export function noticeText(n: Pick<Notice, "type" | "title" | "message" | "params">, t: T): { title: string; message: string } {
+  const p = n.params;
+  const stored = { title: n.title, message: n.message };
+  if (!p) return stored;
+  const v: Record<string, string | number> = {};
+  for (const [k, val] of Object.entries(p)) if (val !== null && typeof val !== "boolean") v[k] = val;
+
+  switch (n.type) {
+    case "center_approved":
+      return { title: t("edu.ntf.centerApproved"), message: t("edu.ntf.centerApprovedMsg", v) };
+    case "center_rejected":
+      return { title: t("edu.ntf.centerRejected"), message: p.note ? t("edu.ntf.centerRejectedNote", v) : t("edu.ntf.centerRejectedNoNote") };
+    case "exam_announced":
+      return { title: t("edu.ntf.examAnnounced", v), message: t("edu.ntf.examAnnouncedMsg", v) };
+    case "exam_cancelled":
+      return { title: t("edu.ntf.examCancelled", v), message: t("edu.ntf.examCancelledMsg") };
+    case "center_invitation":
+    case "group_invitation": {
+      const head = p.role === "teacher" ? t("edu.ntf.invTeacher", v) : p.group ? t("edu.ntf.invGroup", v) : t("edu.ntf.invCenter", v);
+      const test = p.test ? t("edu.ntf.invTest", v) : "";
+      return { title: t("edu.ntf.invTitle", v), message: head + test + t("edu.ntf.invAsk") };
+    }
+    case "invitation_accepted":
+      return { title: t("edu.ntf.accepted", { name: v.name ?? t("edu.st.user") }), message: t("edu.ntf.acceptedMsg", v) };
+    case "test_assigned":
+      return { title: t("edu.ntf.testAssigned", v), message: t("edu.ntf.testAssignedMsg", v) };
+    case "result_published":
+      return { title: t("edu.ntf.result", v), message: t("edu.ntf.resultMsg", v) + (p.percentage != null ? t("edu.ntf.resultPct", v) : "") };
+    case "exam_starting_soon":
+      return { title: t("edu.ntf.soon", v), message: t("edu.ntf.soonMsg", v) };
+    case "exam_finished":
+      if (p.kind === "results_ready") return { title: t("edu.ntf.ready", v), message: t("edu.ntf.readyMsg") };
+      return {
+        title: t("edu.ntf.finished", v),
+        message: t("edu.ntf.finishedMsg", v) + (p.percentage != null ? t("edu.ntf.finishedPct", v) : p.missed ? t("edu.ntf.finishedMissed") : ""),
+      };
+    case "payment_success":
+      return { title: t("edu.ntf.paySuccess", v), message: t("edu.ntf.paySuccessMsg", v) };
+    case "payment_refunded":
+      return { title: t("edu.ntf.payRefund"), message: t("edu.ntf.payRefundMsg", v) };
+    default:
+      return stored;
+  }
+}

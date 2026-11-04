@@ -3,6 +3,8 @@ const nextConfig = {
   reactStrictMode: true,
   // Self-contained server bundle for the Docker image (frontend/Dockerfile).
   output: "standalone",
+  // A second dev server (e.g. the public tunnel) needs its own build folder.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // The courses section was removed; keep old links and bookmarks working.
   async redirects() {
     return [

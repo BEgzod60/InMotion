@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, Text, func
+from sqlalchemy import JSON, DateTime, ForeignKey, Index, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -29,6 +29,8 @@ class Notification(Base):
     related_type: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     related_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
     action_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    # Values the client needs to render `type` in the reader's language; None on old rows.
+    params: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
     read_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     telegram_sent_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

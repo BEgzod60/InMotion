@@ -2,6 +2,8 @@
  * Interface texts, one row per key: [Uzbek, English, Russian]. Uzbek is the
  * source language; add a row here and use it with `t("key")`.
  */
+import { EDU } from "./education";
+
 export type Lang = "uz" | "en" | "ru";
 
 export const LANGS: { code: Lang; flag: string; short: string; name: string }[] = [
@@ -51,6 +53,10 @@ const T = {
   "tests.subscribe": ["Obuna", "Subscribe", "Подписка"],
   "tests.minutes": ["{n} daqiqa", "{n} min", "{n} мин"],
   "tests.questions": ["{n} savol", "{n} questions", "{n} вопросов"],
+  "nf.title": ["Sahifa topilmadi", "Page not found", "Страница не найдена"],
+  "nf.hint": ["Afsuski, siz qidirayotgan sahifa mavjud emas yoki o'chirilgan bo'lishi mumkin.", "Sorry, the page you are looking for does not exist or may have been removed.", "К сожалению, такой страницы нет или она была удалена."],
+  "nf.home": ["Bosh sahifaga qaytish", "Back to home", "На главную"],
+  "nf.back": ["Orqaga qaytish", "Go back", "Назад"],
   "tests.back": ["Orqaga", "Back", "Назад"],
   "tests.topics": ["Mavzular", "Topics", "Темы"],
   "tests.empty": ["Hozircha test yo'q", "No tests yet", "Пока тестов нет"],
@@ -467,6 +473,7 @@ const T = {
   "theme.label": ["Ko'rinish", "Appearance", "Оформление"],
   "theme.light": ["Yorug'", "Light", "Светлая"],
   "theme.dark": ["Qorong'i", "Dark", "Тёмная"],
+  ...EDU,
 } as const satisfies Record<string, readonly [string, string, string]>;
 
 export type MessageKey = keyof typeof T;

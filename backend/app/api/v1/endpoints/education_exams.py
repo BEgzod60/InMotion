@@ -110,7 +110,8 @@ async def create_exam(body: ExamIn, access: StaffAccess, db: DbSession) -> ExamO
         db.add(ExamParticipant(exam_id=exam.id, center_id=access.center.id, user_id=uid))
         notify(db, uid, "exam_announced", f"Yangi imtihon: {exam.title}",
                f"{access.center.name} imtihon e'lon qildi.\n\nBoshlanishi: {tashkent_text(exam.start_at)}\nDavomiyligi: {ct.duration_minutes} daqiqa",
-               related_type="exam", related_id=exam.id, action_url=f"/education/{access.center.id}")
+               related_type="exam", related_id=exam.id, action_url=f"/education/{access.center.id}",
+               params={"title": exam.title, "center": access.center.name, "start": tashkent_text(exam.start_at), "minutes": ct.duration_minutes})
     audit(db, access.user.id, "education.exam.create", "exam", exam.id, participants=len(people))
     await db.commit()
     return (await _exam_out(db, [exam]))[0]
@@ -182,7 +183,8 @@ async def cancel_exam(exam_id: str, access: StaffAccess, db: DbSession) -> dict:
         raise HTTPException(status.HTTP_409_CONFLICT, "Imtihon allaqachon bekor qilingan")
     for uid in (await db.execute(select(ExamParticipant.user_id).where(ExamParticipant.exam_id == exam.id))).scalars().all():
         notify(db, uid, "exam_cancelled", f"Imtihon bekor qilindi: {exam.title}", "Imtihon markaz tomonidan bekor qilindi.",
-               related_type="exam", related_id=exam.id, action_url=f"/education/{access.center.id}")
+               related_type="exam", related_id=exam.id, action_url=f"/education/{access.center.id}",
+               params={"title": exam.title})
     audit(db, access.user.id, "education.exam.cancel", "exam", exam.id)
     await db.commit()
     return {"status": "cancelled"}

@@ -67,6 +67,7 @@ async def grant(db: AsyncSession, payment: Payment) -> None:
         db, payment.user_id, "payment_success", f"{payment.plan_name} obunasi faollashdi",
         f"To'lov qabul qilindi. Obuna {tashkent_text(expires)[:10]} gacha amal qiladi.",
         related_type="payment", related_id=payment.id, action_url="/app/payments",
+        params={"plan": payment.plan_name, "date": tashkent_text(expires)[:10]},
     )
 
 
@@ -79,6 +80,7 @@ async def revoke(db: AsyncSession, payment: Payment) -> None:
         db, payment.user_id, "payment_refunded", "To'lov qaytarildi",
         f"{payment.plan_name} obunasi uchun to'lov qaytarildi.",
         related_type="payment", related_id=payment.id, action_url="/app/payments",
+        params={"plan": payment.plan_name},
     )
 
 

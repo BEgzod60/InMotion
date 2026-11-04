@@ -321,6 +321,7 @@ async def assign_test(ct_id: str, body: AssignmentIn, access: StaffAccess, db: D
             db, uid, "test_assigned", f"Yangi test: {ct.title}",
             f"{access.center.name} sizga {ct.title} testini tayinladi.\n\nSavollar: {count} ta\nDavomiyligi: {ct.duration_minutes} daqiqa",
             related_type="center_test", related_id=ct.id, action_url=f"/education/{cid}",
+            params={"title": ct.title, "center": access.center.name, "questions": count, "minutes": ct.duration_minutes},
         )
     audit(db, access.user.id, "education.test.assign", "center_test", ct.id, created=created, notified=len(new_users))
     await db.commit()
@@ -591,6 +592,7 @@ async def submit_attempt(attempt_id: str, user: CurrentUser, db: DbSession, body
                 f"{ct.title} testi yakunlandi." + (f" Natija: {attempt.percentage}%" if ct.show_results else ""),
                 related_type="center_attempt", related_id=attempt.id,
                 action_url=f"/education/{ct.center_id}/result/{attempt.id}",
+                params={"title": ct.title, "percentage": attempt.percentage if ct.show_results else None},
             )
             await db.commit()
     return await _result(db, attempt, ct)

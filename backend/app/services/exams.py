@@ -85,7 +85,8 @@ async def housekeeping(db: AsyncSession) -> dict:
             for uid in (await db.execute(members)).scalars().all():
                 notify(db, uid, "exam_starting_soon", f"Imtihon tez orada: {title}",
                        f"{title} imtihoni {start.astimezone(TASHKENT).strftime('%H:%M')} da boshlanadi.",
-                       related_type="exam", related_id=exam_id, action_url=f"/education/{center_id}")
+                       related_type="exam", related_id=exam_id, action_url=f"/education/{center_id}",
+                       params={"title": title, "time": start.astimezone(TASHKENT).strftime('%H:%M')})
             soon += 1
 
         if exam.notified_end_at is None and now >= end:
@@ -101,13 +102,16 @@ async def housekeeping(db: AsyncSession) -> dict:
                         text += f" Natijangiz: {attempt.percentage}%."
                     elif attempt is None:
                         text += " Siz imtihonda qatnashmadingiz."
+                    shown = bool(attempt and attempt.status == "submitted" and ct and ct.show_results)
                     notify(db, uid, "exam_finished", f"Imtihon yakunlandi: {title}", text,
+                           params={"title": title, "percentage": attempt.percentage if shown else None, "missed": attempt is None},
                            related_type="exam", related_id=exam_id,
                            action_url=f"/education/{center_id}/result/{attempt.id}" if attempt and attempt.status == "submitted" else f"/education/{center_id}")
                 creator = exam.created_by
                 notify(db, creator, "exam_finished", f"Natijalar tayyor: {title}",
                        "Imtihon yakunlandi, natijalar avtomatik hisoblandi.",
-                       related_type="exam", related_id=exam_id, action_url=f"/education/manage/{center_id}/exams/{exam_id}")
+                       related_type="exam", related_id=exam_id, action_url=f"/education/manage/{center_id}/exams/{exam_id}",
+                       params={"title": title, "kind": "results_ready"})
                 ended += 1
         await db.commit()
     return {"soon": soon, "ended": ended}
