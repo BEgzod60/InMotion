@@ -41,7 +41,7 @@ Qaror kerak: yosh chegarasi (masalan 14/16/18) va ostida kim rozilik beradi; mar
 ## 4. Mahsulotdagi bo'shliqlar (yurist qaroridan keyin quriladi)
 | Bo'shliq | Hozir | Taklif |
 |---|---|---|
-| **Hisobni o'chirish / ma'lumotni yuklab olish** | Endpoint **yo'q** (`/me` faqat o'qiydi) | `DELETE /me` (anonimlashtirish: ism/email/telefon tozalanadi, natijalar markaz hisobotida anonim qoladi) va `GET /me/export` |
+| Hisobni o'chirish / ma'lumotni yuklab olish | **Qilingan** (kodda): `GET /users/me/export`, `DELETE /users/me` (qator anonimlashtiriladi; kirish usullari, bildirishnomalar, ota-ona bog'lanishlari, markaz a'zoliklari o'chadi; to'lov yozuvlari va auditdagi yozuvlar qoladi). UI: Sozlamalar sahifasi | Qaysi ma'lumot qancha saqlanishini yurist belgilaydi; faol markaz egasi va adminlar o'zini o'chira olmaydi (409) |
 | Maxfiylik siyosati / shartlar sahifalari | Frontend'da **yo'q** | `/privacy`, `/terms` (uz/en/ru) + ro'yxatdan o'tishda rozilik belgisi + rozilik vaqti/versiyasi saqlanadi |
 | Rozilik yozuvi | Faqat Telegram nusxasi uchun bayroq (`users`) | `consents` jadvali: kim, nima, qaysi matn versiyasi, qachon |
 | Saqlash muddati | Belgilanmagan; Telegram navbati 24 soatdan keyin eskirgan yozuvni tashlaydi, qolgani doimiy | Siyosat: faol bo'lmagan hisob N oydan keyin, o'chirilgan markaz natijalari N yildan keyin |
