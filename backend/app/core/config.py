@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Optional
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -81,6 +81,20 @@ class Settings(BaseSettings):
     rw_hard_threshold: int = 18  # out of 27
     math_hard_threshold: int = 15  # out of 22
 
+
+    @model_validator(mode="after")
+    def _production_must_be_hardened(self) -> "Settings":
+        """Refuse to boot in prod with development defaults: a guessable
+        JWT secret lets anyone mint an admin session, and a non-Secure
+        cookie travels over plain http."""
+        if self.environment != "prod":
+            return self
+        weak = {"", "change-me", "changeme", "secret", "dev", "test"}
+        if self.jwt_secret.lower() in weak or len(self.jwt_secret) < 32:
+            raise ValueError("ENVIRONMENT=prod requires JWT_SECRET of at least 32 random characters")
+        if not self.cookie_secure:
+            raise ValueError("ENVIRONMENT=prod requires COOKIE_SECURE=true (HTTPS only)")
+        return self
 
     @property
     def demo_accounts_on(self) -> bool:
