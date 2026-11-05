@@ -39,7 +39,20 @@ jobs:
     env:
       REF: ${{ github.event_name == 'workflow_dispatch' && inputs.ref != '' && inputs.ref || 'main' }}
     steps:
+      - name: Is a server configured?
+        id: cfg
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [ -z "$HOST" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::DEPLOY_* secrets are not set yet - CI passed, deploy skipped (see docs/DEPLOY.md section 7)"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy over SSH
+        if: steps.cfg.outputs.configured == 'true'
         env:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
@@ -54,6 +67,7 @@ jobs:
             "$USER_NAME@$HOST" "cd '$APP_DIR' && ./scripts/deploy.sh '$REF'"
 
       - name: Check the live site from outside
+        if: steps.cfg.outputs.configured == 'true'
         env:
           URL: ${{ secrets.DEPLOY_URL }}   # e.g. https://test.upscore.uz
         run: |

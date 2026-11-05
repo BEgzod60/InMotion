@@ -91,10 +91,12 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - name: Type check
-        run: npx tsc --noEmit
+      # Build first: Next 16 generates .next/types, which next-env.d.ts imports,
+      # so a type check before the build fails on a clean checkout.
       - name: Production build
         run: npm run build
+      - name: Type check
+        run: npx tsc --noEmit
 
   config:
     # Cheap guards for the files that are only exercised on the server.

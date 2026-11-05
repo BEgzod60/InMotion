@@ -6,7 +6,7 @@ Batafsil: `DEPLOY.md`, `PHASE-E-SECURITY.md`, `LOAD-TEST.md`, `LEGAL-PRIVACY.md`
 ## Bloklovchi (bularsiz chiqmang)
 | | Vazifa |
 |---|---|
-| ⬜ | **Next.js yangilash** (14.2.x da kritik `npm audit` topilmalari; `next@16` major) → UI'ni qayta tekshirish |
+| ✅ | **Next.js 16.4.5 + React 19** (`npm audit --omit=dev`: 0 zaiflik, build o'tdi). Haqiqiy brauzerda sahifalarni ko'zdan kechirish tavsiya etiladi |
 | ⬜ | Haqiqiy **domen va server** (hosting joyi huquqiy mahalliylashtirish talabiga mos ekanini yurist bilan tasdiqlang) |
 | ⬜ | **HTTPS**: avval HTTP shablon bilan sertifikat, so'ng `nginx/https.conf.template.example` (DEPLOY.md §4) |
 | ⬜ | Maxfiylik siyosati + shartlar + rozilik (yurist) va hisobni o'chirish/eksport |
