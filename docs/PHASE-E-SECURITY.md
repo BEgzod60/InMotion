@@ -26,7 +26,7 @@ Cheklov: `/education/tests/{id}/start`, `/education/attempts/{id}/*` kabi **foyd
 ## Ochiq (siz hal qilasiz)
 | # | Xavf | Tavsiya |
 |---|---|---|
-| 1 | **Next.js 14.2.x da kritik zaifliklar** (`npm audit`: DoS, `rewrites` orqali SSRF/request smuggling, cache poisoning; tuzatish `next@16` — major). `/api` proksi aynan `rewrites` orqali ishlaydi | Prod'dan oldin Next'ni yangilang (alohida vazifa, UI'ni qayta tekshirish kerak). Vaqtincha: nginx `/api/` ni to'g'ridan-to'g'ri `api`ga yo'naltiradi (shunday), `rewrites` faqat dev'da kerak |
+| 1 | ~~Next.js 14.2.x kritik zaifliklari~~ | **Hal qilindi**: Next 16.4.5 + React 19; `npm audit --omit=dev` → 0 zaiflik; build va jonli smoke-test o'tdi. `next lint` va eslint olib tashlandi (Next 16 da yo'q) |
 | 2 | Rate limiter **jarayon xotirasida**. Hozir 1 uvicorn worker, shuning uchun to'g'ri. Worker soni oshsa limit ko'paya boradi | Workerlarni ko'paytirishdan oldin Redis hisoblagichiga o'tkazing |
 | 3 | `X-Forwarded-For` ga ishonish faqat nginx ortida xavfsiz (nginx uni *ustidan yozadi*). `api` porti compose'da tashqariga ochilmagan | `api` ni hech qachon `ports:` bilan ochmang |
 | 4 | CSP yo'q | Avval `Content-Security-Policy-Report-Only` bilan yoqing (Next inline skriptlari uchun nonce kerak) |
