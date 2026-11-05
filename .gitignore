@@ -29,3 +29,10 @@ images for page/olimpiada.png
 
 # Database backups
 backend/backups/
+
+# second dev server behind the public tunnel
+.next-tunnel/
+
+# Server-side deploy artefacts
+.deploy.lock
+deploy.log

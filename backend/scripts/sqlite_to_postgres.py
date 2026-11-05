@@ -28,6 +28,10 @@ from app.core.database import Base
 
 BATCH = 500
 
+# Tables an Alembic migration fills with default rows. They are expected in a
+# freshly migrated target and are replaced by the SQLite copy (same transaction).
+SEEDED_BY_MIGRATIONS = {"center_plans"}
+
 
 def _fix_row(table, row: dict) -> dict:
     """asyncpg rejects naive datetimes for timestamptz; SQLite stores them naive (UTC)."""
@@ -55,10 +59,13 @@ async def main(source_url: str, target_url: str) -> int:
     try:
         async with src.connect() as sconn, dst.begin() as dconn:
             existing = await _counts(dconn, tables)
-            filled = {name: n for name, n in existing.items() if n}
+            filled = {name: n for name, n in existing.items() if n and name not in SEEDED_BY_MIGRATIONS}
             if filled:
                 print(f"Maqsad baza bo'sh emas, to'xtatildi: {filled}")
                 return 1
+            for table in reversed(tables):  # children first
+                if table.name in SEEDED_BY_MIGRATIONS and existing[table.name]:
+                    await dconn.execute(table.delete())
 
             for table in tables:
                 result = await sconn.stream(select(table))

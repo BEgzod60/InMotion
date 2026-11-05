@@ -1,0 +1,66 @@
+name: Deploy
+
+# main  -> CI -> deploy to the server.
+# "Run workflow" with a ref (commit SHA, tag or branch) -> deploy exactly that:
+# this is also the ROLLBACK button (pick the last good commit).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit SHA, tag or branch to deploy (empty = main)"
+        required: false
+        default: ""
+      skip_ci:
+        description: "Skip CI (emergency rollback only)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false   # never interrupt a deploy that is already running
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_ci) }}
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    # Run when CI passed, or when CI was deliberately skipped.
+    if: ${{ !cancelled() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      REF: ${{ github.event_name == 'workflow_dispatch' && inputs.ref != '' && inputs.ref || 'main' }}
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER_NAME: ${{ secrets.DEPLOY_USER }}
+          APP_DIR: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 \
+            "$USER_NAME@$HOST" "cd '$APP_DIR' && ./scripts/deploy.sh '$REF'"
+
+      - name: Check the live site from outside
+        env:
+          URL: ${{ secrets.DEPLOY_URL }}   # e.g. https://test.upscore.uz
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS --max-time 10 "$URL/api/health" | grep -q '"status":"ok"'; then
+              echo "live: $URL/api/health OK"; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::$URL/api/health did not answer OK after the deploy"; exit 1
