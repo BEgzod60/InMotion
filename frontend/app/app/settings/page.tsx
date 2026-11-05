@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { useTheme } from "@/lib/hooks/useTheme";
-import { api, logout, type UserOut } from "@/lib/studentApi";
+import { api, ApiError, logout, type UserOut } from "@/lib/studentApi";
 
 export default function SettingsPage() {
   const { t } = useLanguage();
@@ -20,6 +20,38 @@ export default function SettingsPage() {
   const [linking, setLinking] = useState(false);
   const [linkUrl, setLinkUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [dataMsg, setDataMsg] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  async function exportData() {
+    setDataMsg(null);
+    try {
+      const data = await api<unknown>("/users/me/export");
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "upscore-my-data.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setDataMsg(t("set.exportFail"));
+    }
+  }
+
+  async function deleteAccount() {
+    setDeleting(true);
+    setDataMsg(null);
+    try {
+      await api<void>("/users/me", { method: "DELETE", body: JSON.stringify({ confirm: "DELETE" }) });
+      router.replace("/");
+    } catch (e) {
+      setDataMsg(e instanceof ApiError && e.status === 409 ? t("set.deleteOwner") : t("set.deleteFail"));
+      setDeleting(false);
+    }
+  }
 
   async function linkTelegram() {
     setLinking(true);
@@ -116,6 +148,65 @@ export default function SettingsPage() {
         )}
       </section>
       )}
+
+      <section className="card p-4 sm:p-6">
+        <h2 className="font-bold text-ink">{t("set.data")}</h2>
+        <p className="mt-1 text-sm text-muted">{t("set.dataHint")}</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button type="button" onClick={exportData} className="btn-ghost focusable">
+            {t("set.export")}
+          </button>
+          {!confirming && (
+            <button
+              type="button"
+              onClick={() => setConfirming(true)}
+              className="btn focusable border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
+            >
+              {t("set.delete")}
+            </button>
+          )}
+        </div>
+        {confirming && (
+          <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/5 p-4">
+            <p className="text-sm text-rose-200">{t("set.deleteHint")}</p>
+            <label className="mt-3 block text-xs text-muted" htmlFor="delete-confirm">
+              {t("set.deleteType")}
+            </label>
+            <input
+              id="delete-confirm"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              autoComplete="off"
+              className="mt-1 w-full max-w-xs rounded-lg border border-line bg-transparent px-3 py-2 text-sm text-ink focusable"
+            />
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={deleteAccount}
+                disabled={typed !== "DELETE" || deleting}
+                className="btn focusable border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 disabled:opacity-50"
+              >
+                {t("set.deleteConfirm")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirming(false);
+                  setTyped("");
+                }}
+                className="btn-ghost focusable"
+              >
+                {t("set.deleteCancel")}
+              </button>
+            </div>
+          </div>
+        )}
+        {dataMsg && (
+          <p role="alert" className="mt-3 text-sm text-rose-300">
+            {dataMsg}
+          </p>
+        )}
+      </section>
 
       <section className="card flex flex-wrap items-center justify-between gap-3 p-4 sm:gap-4 sm:p-6">
         <div>
