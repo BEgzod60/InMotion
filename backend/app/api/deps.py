@@ -63,6 +63,10 @@ async def get_current_user(
     user = await db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Foydalanuvchi topilmadi")
+    # Self-deleted accounts keep their row (anonymised) but must never act again,
+    # even with an access token issued before the deletion.
+    if user.role == "deleted":
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Akkaunt o'chirilgan")
 
     return user
 
