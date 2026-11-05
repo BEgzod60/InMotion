@@ -42,7 +42,9 @@ async def upload_import(
         if module is None or module.test_id != test_id:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Modul topilmadi")
 
-    file_bytes = await file.read()
+    # Read one byte past the limit so an oversized upload is rejected without
+    # ever holding the whole body in memory.
+    file_bytes = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(file_bytes) > MAX_UPLOAD_BYTES:
         raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Fayl juda katta")
 
