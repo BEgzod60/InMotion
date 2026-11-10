@@ -5,9 +5,14 @@ import "./globals.css";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
 
 export const metadata: Metadata = {
-  title: "UPscore — Imtihonlarga tayyorgarlik",
+  title: "UPScore",
   description:
     "SAT, IELTS, Milliy sertifikat va boshqa imtihonlarga bitta platformada tayyorlaning.",
+  icons: {
+    icon: "/site-logo-rgb.png",
+    shortcut: "/site-logo-rgb.png",
+    apple: "/site-logo-rgb.png",
+  },
 };
 
 // viewport-fit=cover lets the bottom tab bar use the phone's safe-area inset.
