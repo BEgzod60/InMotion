@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@types/katex": "^0.16.8",
-    "katex": "^0.19.0",
+    "katex": "^0.19.1",
     "lucide-react": "^1.64.0",
     "mathjs": "^15.2.0",
     "next": "^16.4.5",
