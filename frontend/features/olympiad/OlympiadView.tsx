@@ -121,7 +121,7 @@ export function OlympiadView({ detail }: { detail: CategoryDetail }) {
         >
           <div className="animate-mascot-hover">
             <Image
-              src="/images/olimpiada-mascot.png"
+              src="/images/olimpiada.png"
               alt=""
               width={520}
               height={520}

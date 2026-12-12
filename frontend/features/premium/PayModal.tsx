@@ -121,10 +121,10 @@ export function PayModal({ plan, onClose }: { plan: Plan; onClose: () => void })
               </ul>
             </div>
             <Image
-              src="/images/tolov-logo.webp"
+              src="/images/tolov-logo-hero.png"
               alt="InMotion maskoti bank kartasini ko'tarib turibdi"
-              width={720}
-              height={711}
+              width={600}
+              height={600}
               priority
               className="animate-float -mb-3 -mr-2 h-[158px] w-auto shrink-0 drop-shadow-[0_14px_18px_rgb(0_0_40/0.35)]"
             />

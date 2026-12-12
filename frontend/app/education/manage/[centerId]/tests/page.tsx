@@ -33,7 +33,7 @@ export default function TestsPage() {
         </select>
       </div>
       {loading && !data ? <RowsSkeleton /> : data && data.items.length === 0 ? (
-        <EmptyState icon="ClipboardList" image="/images/oylanib-turgan.webp" title={t("edu.ts.none")} description={t("edu.ts.noneHint")} action={<Link href={`${base}/new`} className="btn-primary focusable mt-2">{t("edu.ts.create")}</Link>} />
+        <EmptyState icon="ClipboardList" image="/images/oylanib-turgan-2.png" title={t("edu.ts.none")} description={t("edu.ts.noneHint")} action={<Link href={`${base}/new`} className="btn-primary focusable mt-2">{t("edu.ts.create")}</Link>} />
       ) : (
         <div className="card divide-y divide-line">
           {data?.items.map((it) => (

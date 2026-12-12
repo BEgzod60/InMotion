@@ -40,6 +40,8 @@ class AIClient(Protocol):
 
     async def generate_questions(self, topic: str, count: int, difficulty: str) -> Optional[list]: ...
 
+    async def chat(self, system: str, messages: list[dict]) -> Optional[str]: ...
+
 
 class NullAIClient:
     """No GEMINI_API_KEY configured. AI-assist is skipped (those blocks
@@ -68,6 +70,9 @@ class NullAIClient:
         return None
 
     async def generate_questions(self, topic: str, count: int, difficulty: str) -> Optional[list]:
+        return None
+
+    async def chat(self, system: str, messages: list[dict]) -> Optional[str]:
         return None
 
 
@@ -297,6 +302,34 @@ class GeminiAIClient:
             return items if isinstance(items, list) else None
         except (httpx.HTTPError, KeyError, IndexError, json.JSONDecodeError) as exc:
             logger.warning("Gemini extract_questions_from_image failed: %s", type(exc).__name__)
+            return None
+
+    async def chat(self, system: str, messages: list[dict]) -> Optional[str]:
+        """Multi-turn support chat: a system instruction plus the recent
+        conversation. Returns None on any upstream problem so the caller can
+        fall back to its offline answer instead of showing a raw error."""
+        contents = [
+            {"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]}
+            for m in messages
+            if m.get("content")
+        ]
+        if not contents:
+            return None
+        payload = {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": contents,
+            "generationConfig": {"temperature": 0.45, "topP": 0.95, "maxOutputTokens": 900},
+        }
+        try:
+            data = await self._call(payload)
+            candidates = data.get("candidates") or []
+            if not candidates:
+                return None
+            parts = (candidates[0].get("content") or {}).get("parts") or []
+            text = "".join(p.get("text", "") for p in parts).strip()
+            return text or None
+        except (httpx.HTTPError, KeyError, IndexError, TypeError) as exc:
+            logger.warning("Gemini chat failed: %s", type(exc).__name__)
             return None
 
     async def _generate_text(self, prompt: str) -> str:

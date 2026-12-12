@@ -5,6 +5,7 @@ from app.api.v1.endpoints import (
     admin_catalog,
     admin_education,
     admin_imports,
+    assistant,
     attempts,
     auth,
     catalog,
@@ -35,6 +36,7 @@ api_router.include_router(me.router)
 api_router.include_router(plans.router)
 api_router.include_router(reviews.router)
 api_router.include_router(reviews.admin_router)
+api_router.include_router(assistant.router)
 api_router.include_router(tests.router)
 api_router.include_router(attempts.router)
 api_router.include_router(education.router)

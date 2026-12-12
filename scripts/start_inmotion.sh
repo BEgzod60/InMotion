@@ -3,7 +3,7 @@ set -e
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-echo "Starting InMotion Backend on port 8002..."
+echo "Starting InMotion Backend on port 8003..."
 cd "$DIR/backend"
 if [ -d ".venv" ]; then
     source .venv/bin/activate
@@ -11,7 +11,7 @@ elif [ -d "venv" ]; then
     source venv/bin/activate
 fi
 
-nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 8002 > "$DIR/backend.log" 2>&1 &
+nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 8003 > "$DIR/backend.log" 2>&1 &
 BACKEND_PID=$!
 echo "Backend started (PID: $BACKEND_PID)"
 
@@ -25,6 +25,13 @@ nohup npm run dev -- -p 3001 > "$DIR/frontend.log" 2>&1 &
 FRONTEND_PID=$!
 echo "Frontend started (PID: $FRONTEND_PID)"
 
+echo "Starting InMotion Telegram bot..."
+cd "$DIR/backend"
+nohup python -m bot.main > "$DIR/bot.log" 2>&1 &
+BOT_PID=$!
+echo "Bot started (PID: $BOT_PID)"
+
 echo "InMotion successfully started in background!"
 echo "Backend logs: $DIR/backend.log"
 echo "Frontend logs: $DIR/frontend.log"
+echo "Bot logs: $DIR/bot.log"

@@ -20,7 +20,7 @@ export function PaymentBanner({ compact = false }: { compact?: boolean }) {
         }`}
       >
         <Image
-          src="/images/tolov-qismi.webp"
+          src="/images/tolov-page-bg-pict.png"
           alt="InMotion maskoti telefon yonida: obunani Click yoki Payme orqali to'lash"
           fill
           priority
