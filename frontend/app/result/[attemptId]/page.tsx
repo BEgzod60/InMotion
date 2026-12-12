@@ -68,7 +68,7 @@ function ScoreRing({ score }: { score: number | null }) {
         />
         <defs>
           <linearGradient id="result-ring" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#8DCFF8" />
+            <stop offset="0%" stopColor="#D8B4FE" />
             <stop offset="100%" stopColor="#A78BFA" />
           </linearGradient>
         </defs>
@@ -172,10 +172,10 @@ export default function ResultPage() {
     <div className="min-h-screen bg-bg">
       <header className="border-b border-line bg-bg/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1000px] items-center justify-between px-4 sm:px-6">
-          <Link href="/app" className="focusable flex items-center gap-2 rounded-xl" aria-label="UPscore">
+          <Link href="/app" className="focusable flex items-center gap-2 rounded-xl" aria-label="InMotion">
             <Image src="/images/logo.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
             <span className="text-lg font-extrabold tracking-tight text-ink">
-              <span className="text-primary">UP</span>score
+              <span className="text-primary">In</span>Motion
             </span>
           </Link>
           <Link href="/app" className="focusable rounded-lg px-3 py-2 text-base font-medium text-muted hover:text-ink">
@@ -189,7 +189,7 @@ export default function ResultPage() {
         <section className="relative isolate overflow-hidden rounded-3xl bg-navy">
           <Image src="/images/hero-bg.png" alt="" fill priority sizes="1000px" className="-z-20 object-cover" />
           <div
-            className="absolute inset-0 -z-10 bg-[radial-gradient(800px_420px_at_85%_10%,rgba(21,101,232,0.45)_0%,rgba(10,53,127,0.88)_48%,rgba(3,27,83,0.96)_100%)]"
+            className="absolute inset-0 -z-10 bg-[radial-gradient(800px_420px_at_85%_10%,rgba(168,85,247,0.45)_0%,rgba(76,29,149,0.88)_48%,rgba(46,16,101,0.96)_100%)]"
             aria-hidden
           />
           <div className="flex flex-col items-center gap-8 px-6 py-10 text-center sm:px-10 md:flex-row md:text-left">
@@ -253,7 +253,7 @@ export default function ResultPage() {
                 score={data.attempt.score_rw}
                 right={rw.filter((q) => q.correct).length}
                 total={rw.length}
-                gradient="from-[#0165FE] to-[#6D4AEC]"
+                gradient="from-[#EC4899] to-[#6D4AEC]"
               />
             </Reveal>
             <Reveal delay={90}>
@@ -274,7 +274,7 @@ export default function ResultPage() {
         {/* Level */}
         {stats.data && (
           <section className="card flex flex-wrap items-center gap-6 p-6">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0165FE] to-[#8B5CF6] text-white">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#EC4899] to-[#8B5CF6] text-white">
               <Zap className="h-7 w-7" aria-hidden />
             </span>
             <div className="min-w-[220px] flex-1">
@@ -283,7 +283,7 @@ export default function ResultPage() {
               </p>
               <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-line">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#0165FE] to-[#8B5CF6]"
+                  className="h-full rounded-full bg-gradient-to-r from-[#EC4899] to-[#8B5CF6]"
                   style={{ width: `${level.percent}%` }}
                 />
               </div>

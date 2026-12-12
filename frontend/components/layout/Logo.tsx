@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/app" className="focusable flex items-center gap-2.5 rounded-xl" aria-label="UPscore">
+    <Link href="/app" className="focusable flex items-center gap-2.5 rounded-xl" aria-label="InMotion">
       <Image
         src="/images/logo.png"
         alt=""
@@ -14,7 +14,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       />
       {!compact && (
         <span className="text-xl font-extrabold tracking-tight text-ink">
-          <span className="text-primary">UP</span>score
+          <span className="text-primary">In</span>Motion
         </span>
       )}
     </Link>

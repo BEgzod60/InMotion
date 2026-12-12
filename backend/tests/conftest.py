@@ -1,6 +1,6 @@
 import os
 
-os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./test_upscore.db")
+os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./test_inmotion.db")
 os.environ.setdefault("ENVIRONMENT", "test")
 
 # Settings reads the repo-root .env as well as backend/.env, so a developer

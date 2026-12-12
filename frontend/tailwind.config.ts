@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Royal Blue + White — the palette the approved design is built on.
+ * Pink + Purple — the palette the approved design is built on.
  * Everything is a CSS variable so the optional dark variant (toggled via
  * `data-theme="dark"` on <html>) swaps values without a second class tree.
  */
@@ -30,9 +30,9 @@ const config: Config = {
         sky: "rgb(var(--sky) / <alpha-value>)",
         // The exam screen is a deliberate white, College-Board-like replica.
         brand: {
-          DEFAULT: "#0165FE",
-          dark: "#004FD6",
-        },
+          DEFAULT: "#EC4899",
+          dark: "#DB2777",
+        }
       },
       borderRadius: {
         xl: "0.875rem",
@@ -102,12 +102,12 @@ const config: Config = {
         },
         "neon-glow": {
           "0%, 100%": {
-            textShadow: "0 0 4px #7cc0ff, 0 0 10px #2f8cff, 0 0 22px #0165fe",
-            boxShadow: "0 0 10px rgba(47,140,255,0.55), inset 0 0 10px rgba(47,140,255,0.25)",
+            textShadow: "0 0 4px #f9a8d4, 0 0 10px #ec4899, 0 0 22px #db2777",
+            boxShadow: "0 0 10px rgba(236,72,153,0.55), inset 0 0 10px rgba(236,72,153,0.25)",
           },
           "50%": {
-            textShadow: "0 0 6px #b5dbff, 0 0 16px #4aa0ff, 0 0 34px #1a74ff",
-            boxShadow: "0 0 18px rgba(47,140,255,0.85), inset 0 0 14px rgba(47,140,255,0.4)",
+            textShadow: "0 0 6px #fbcfe8, 0 0 16px #f472b6, 0 0 34px #be185d",
+            boxShadow: "0 0 18px rgba(244,114,182,0.85), inset 0 0 14px rgba(236,72,153,0.4)",
           },
         },
         // Yellow neon variant for the greeting bubble.

@@ -109,7 +109,7 @@ jobs:
           POSTGRES_PASSWORD: ci
           JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
           FRONTEND_ORIGIN: https://example.com
-          UPSCORE_DOMAIN: example.com
+          INMOTION_DOMAIN: example.com
         run: docker compose --profile prod config -q
       - name: shell scripts parse
         run: for f in scripts/*.sh; do bash -n "$f"; done

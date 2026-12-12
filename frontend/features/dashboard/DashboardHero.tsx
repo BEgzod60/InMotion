@@ -123,7 +123,7 @@ export function DashboardHero({
         className="-z-20 object-cover object-center"
       />
       <div
-        className="absolute inset-0 -z-10 bg-[radial-gradient(1000px_520px_at_80%_20%,rgba(21,101,232,0.4)_0%,rgba(10,53,127,0.86)_45%,rgba(3,27,83,0.96)_100%)]"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(1000px_520px_at_80%_20%,rgba(168,85,247,0.4)_0%,rgba(76,29,149,0.86)_45%,rgba(46,16,101,0.96)_100%)]"
         aria-hidden
       />
 

@@ -13,6 +13,7 @@ escalation path for messy blocks and the quality of auto-written
 explanations.
 """
 
+import base64
 import json
 import logging
 from typing import Optional, Protocol
@@ -34,6 +35,8 @@ class AIClient(Protocol):
     async def improve_question(self, question: dict, mode: str) -> Optional[dict]: ...
 
     async def extract_questions(self, text: str) -> Optional[list]: ...
+
+    async def extract_questions_from_image(self, image_bytes: bytes, mime_type: str) -> Optional[list]: ...
 
     async def generate_questions(self, topic: str, count: int, difficulty: str) -> Optional[list]: ...
 
@@ -59,6 +62,9 @@ class NullAIClient:
         return None
 
     async def extract_questions(self, text: str) -> Optional[list]:
+        return None
+
+    async def extract_questions_from_image(self, image_bytes: bytes, mime_type: str) -> Optional[list]:
         return None
 
     async def generate_questions(self, topic: str, count: int, difficulty: str) -> Optional[list]:
@@ -235,6 +241,63 @@ class GeminiAIClient:
             return None
         items = data.get("questions")
         return items if isinstance(items, list) else None
+
+    async def extract_questions_from_image(self, image_bytes: bytes, mime_type: str) -> Optional[list]:
+        """Extract exam questions from an image using Gemini multimodal vision.
+        Supports photos of printed exams, screenshots, scanned documents, etc."""
+        schema = {
+            "type": "object",
+            "properties": {
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "type": {"type": "string", "enum": ["mcq", "spr"]},
+                            "passage": {"type": "string"},
+                            "prompt": {"type": "string"},
+                            "options": {
+                                "type": "object",
+                                "properties": {k: {"type": "string"} for k in "ABCD"},
+                            },
+                            "answer": {"type": "string"},
+                            "domain": {"type": "string"},
+                        },
+                        "required": ["type", "prompt"],
+                    },
+                }
+            },
+            "required": ["questions"],
+        }
+        b64 = base64.b64encode(image_bytes).decode()
+        payload = {
+            "contents": [{
+                "parts": [
+                    {"text": (
+                        "Bu rasmda imtihon savollari bor. BARCHA savollarni aniq ko'chirib ol. "
+                        "Matnni o'zgartirma — aynan ko'chirib yoz. "
+                        "type 'mcq' — agar A-D variantlari bo'lsa, aks holda 'spr'. "
+                        "Javob faqat faylda belgilangan bo'lsa 'answer' ga yoz, bo'lmasa bo'sh qoldir. "
+                        "Agar bir nechta savol umumiy matn (passage) ga ega bo'lsa, 'passage' ga yoz."
+                    )},
+                    {"inline_data": {"mime_type": mime_type, "data": b64}},
+                ],
+            }],
+            "generationConfig": {
+                "responseMimeType": "application/json",
+                "responseSchema": schema,
+                "temperature": 0,
+            },
+        }
+        try:
+            data = await self._call(payload)
+            text = data["candidates"][0]["content"]["parts"][0]["text"]
+            result = json.loads(text)
+            items = result.get("questions")
+            return items if isinstance(items, list) else None
+        except (httpx.HTTPError, KeyError, IndexError, json.JSONDecodeError) as exc:
+            logger.warning("Gemini extract_questions_from_image failed: %s", type(exc).__name__)
+            return None
 
     async def _generate_text(self, prompt: str) -> str:
         data = await self._call({"contents": [{"parts": [{"text": prompt}]}]})

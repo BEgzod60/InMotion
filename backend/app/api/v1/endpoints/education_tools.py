@@ -120,7 +120,7 @@ async def bulk_invite(
     result = await send_invitations(db, access, list(by_email.values()), role, group, expires_in_days)
     return BulkInviteOut(
         created=result.created, skipped=result.skipped, total_rows=len(emails),
-        not_found=[e for e in emails if e not in by_email][:100],  # these people have no UPscore account yet
+        not_found=[e for e in emails if e not in by_email][:100],  # these people have no InMotion account yet
     )
 
 
@@ -143,25 +143,66 @@ def _draft_to_question(draft: dict) -> tuple[Optional[QuestionIn], list[str]]:
     return QuestionIn(type="spr", prompt=prompt[:5000], passage=(draft.get("passage") or None), answer=answer[:255]), reasons
 
 
+def _vision_to_drafts(items: Optional[list]) -> list[dict]:
+    """Convert AI vision output to draft dicts."""
+    drafts: list[dict] = []
+    for item in items or []:
+        prompt = str(item.get("prompt") or "").strip()
+        if not prompt:
+            continue
+        options = {k: str(v).strip() for k, v in (item.get("options") or {}).items() if k in "ABCD" and v}
+        answer = str(item.get("answer") or "").strip()
+        is_mcq = item.get("type") == "mcq" and len(options) >= 2
+        drafts.append({
+            "source_lines": [],
+            "raw_text": prompt,
+            "type": "mcq" if is_mcq else "spr",
+            "prompt": prompt,
+            "passage": (item.get("passage") or None),
+            "options": options if is_mcq else {},
+            "answer": answer.upper() if is_mcq else answer,
+            "domain": item.get("domain") or None,
+            "source": "ai_vision",
+        })
+    return drafts
+
+
 @router.post("/centers/{center_id}/tests/import", response_model=ImportDraftOut)
 async def import_test_file(request: Request, access: ContentAccess, db: DbSession, file: UploadFile = File(...)) -> ImportDraftOut:
-    """Reads a PDF/DOCX into question drafts for the test builder. Nothing is
-    saved: the editor reviews the drafts and creates the test as usual."""
+    """Reads a PDF/DOCX/TXT/image into question drafts for the test builder.
+    Nothing is saved: the editor reviews the drafts and creates the test as usual."""
     await entitlements.require_feature(db, access, "ai_import")
     await enforce_rate_limit(request, "edu_import", limit=10, window_seconds=3600, key=access.user.id)
     name = (file.filename or "").lower()
-    if not name.endswith((".pdf", ".docx")):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Faqat .pdf yoki .docx fayl yuklang")
+    image_exts = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".heic", ".heif")
+    allowed_exts = (".pdf", ".docx", ".txt", ".md") + image_exts
+    if not name.endswith(allowed_exts):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "Qabul qilinadigan formatlar: PDF, Word, TXT, rasm (JPG, PNG, WebP)"
+        )
     data = await _read_limited(file, MAX_IMPORT)
-    try:
-        lines = (await run_in_threadpool(parsing.extract_pdf if name.endswith(".pdf") else parsing.extract_document, data))[0]
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
-    except Exception as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Faylni o'qib bo'lmadi") from exc
+
+    is_image = name.endswith(image_exts)
+    lines: list[str] = []
+    if is_image:
+        # Images go straight to AI vision
+        pass
+    else:
+        try:
+            if name.endswith(".pdf"):
+                lines = (await run_in_threadpool(parsing.extract_pdf, data))[0]
+            elif name.endswith((".txt", ".md")):
+                lines = (await run_in_threadpool(parsing.extract_text_file, data))[0]
+            else:
+                lines = (await run_in_threadpool(parsing.extract_document, data))[0]
+        except ValueError as exc:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Faylni o'qib bo'lmadi") from exc
 
     client = get_ai_client()
-    blocks = extraction.split_blocks(lines)
+    blocks = extraction.split_blocks(lines) if lines else []
     drafts: list[dict] = []
     if blocks:
         for block in blocks[:MAX_QUESTIONS]:
@@ -172,11 +213,27 @@ async def import_test_file(request: Request, access: ContentAccess, db: DbSessio
                     d = extraction.apply_ai_result(d, ai)
             drafts.append(d)
     else:
-        drafts = (await _ai_extract_all(client, lines))[:MAX_QUESTIONS]
+        # Text-based AI extraction
+        if lines:
+            drafts = (await _ai_extract_all(client, lines))[:MAX_QUESTIONS]
+        # Image / scanned PDF fallback: AI vision
+        if not drafts and is_image:
+            mime_ext = "." + name.rsplit(".", 1)[-1]
+            mime_map = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+                        ".webp": "image/webp", ".gif": "image/gif", ".bmp": "image/bmp"}
+            mime = mime_map.get(mime_ext, "image/jpeg")
+            vision_items = await client.extract_questions_from_image(data, mime)
+            drafts = _vision_to_drafts(vision_items)[:MAX_QUESTIONS]
+        if not drafts and name.endswith(".pdf") and not lines:
+            vision_items = await client.extract_questions_from_image(data, "application/pdf")
+            drafts = _vision_to_drafts(vision_items)[:MAX_QUESTIONS]
+
     if not drafts:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
-            "Fayldan savol topilmadi. Savollar «1.» yoki «1)» bilan raqamlanishi, variantlar «A)» ko'rinishida va «Javob: B» qatori bo'lishi kerak.",
+            "Fayldan savol topilmadi. Savollar «1.» yoki «1)» bilan raqamlanishi, "
+            "variantlar «A)» ko'rinishida bo'lishi kerak. "
+            "Rasm yuklagan bo'lsangiz, rasmda savollar aniq ko'rinishi kerak.",
         )
     questions: list[QuestionIn] = []
     flagged: list[dict] = []
@@ -421,7 +478,7 @@ async def export_results(
     data = [[_pdf_text(h) for h in head]] + [[_pdf_text(c) for c in r] for r in table]
     t = Table(data, repeatRows=1)
     t.setStyle(TableStyle([("FONTNAME", (0, 0), (-1, -1), font), ("FONTSIZE", (0, 0), (-1, -1), 8),
-                           ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0165FE")), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                           ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EC4899")), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F1F6FF")]),
                            ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#CBD5E1")), ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
     story.append(t)

@@ -1,4 +1,4 @@
-"""UPscore Education: applications, centers, members, groups, invitations.
+"""InMotion Education: applications, centers, members, groups, invitations.
 
 Tests, the exam runner and results live in `education_tests.py`; Super Admin
 review lives in `admin_education.py`. Every route that takes a `center_id`

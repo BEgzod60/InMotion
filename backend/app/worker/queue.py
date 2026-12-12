@@ -14,7 +14,7 @@ from arq.connections import RedisSettings
 
 from app.core.config import get_settings
 
-logger = logging.getLogger("upscore.worker")
+logger = logging.getLogger("inmotion.worker")
 
 _pool: Optional[ArqRedis] = None
 _pool_failed = False

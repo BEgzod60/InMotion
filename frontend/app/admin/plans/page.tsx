@@ -178,11 +178,11 @@ export default function AdminPlansPage() {
         </div>
         <div className="flex flex-wrap items-center gap-5 md:col-span-2 xl:col-span-4">
           <label className="flex items-center gap-2 text-sm text-ink">
-            <input type="checkbox" checked={form.is_recommended} onChange={(e) => set("is_recommended", e.target.checked)} className="h-4 w-4 accent-[#0165FE]" />
+            <input type="checkbox" checked={form.is_recommended} onChange={(e) => set("is_recommended", e.target.checked)} className="h-4 w-4 accent-[#EC4899]" />
             “Sizga tavsiya etamiz” deb belgilash
           </label>
           <label className="flex items-center gap-2 text-sm text-ink">
-            <input type="checkbox" checked={form.is_active} onChange={(e) => set("is_active", e.target.checked)} className="h-4 w-4 accent-[#0165FE]" />
+            <input type="checkbox" checked={form.is_active} onChange={(e) => set("is_active", e.target.checked)} className="h-4 w-4 accent-[#EC4899]" />
             Saytda ko&apos;rsatish
           </label>
           <div className="ml-auto flex gap-2">
@@ -222,7 +222,7 @@ export default function AdminPlansPage() {
                 </div>
 
                 <label className="flex items-center gap-2 text-xs text-muted">
-                  <input type="checkbox" checked={plan.is_active} onChange={() => toggleActive(plan)} className="h-4 w-4 accent-[#0165FE]" />
+                  <input type="checkbox" checked={plan.is_active} onChange={() => toggleActive(plan)} className="h-4 w-4 accent-[#EC4899]" />
                   Faol
                 </label>
                 <button

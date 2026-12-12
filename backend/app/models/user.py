@@ -29,6 +29,9 @@ class User(Base):
     points: Mapped[int] = mapped_column(Integer, default=0)
     # Consent for Telegram copies of in-app notifications (off until the user opts in).
     telegram_notifications: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    # 2FA (Google Authenticator TOTP) for admin/editor access
+    totp_secret: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    totp_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     auth_identities: Mapped[list["AuthIdentity"]] = relationship(back_populates="user")

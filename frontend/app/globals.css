@@ -3,32 +3,32 @@
 @tailwind utilities;
 
 /*
- * Royal Blue + White. Values are sampled from the approved landing-page
- * design: #0165FE primary, #031B53 hero navy, #E7F2FD tinted surfaces.
+ * Pink + Purple. Values are sampled from the approved landing-page
+ * design: #EC4899 primary, #3B0764 hero deep purple, #FCE7F3 tinted surfaces.
  * Every colour is a token so the optional dark variant swaps values rather
  * than duplicating the class tree.
  */
 :root,
 :root[data-theme="light"] {
   --bg: 255 255 255;
-  --surface: 247 250 255;
+  --surface: 253 244 255;
   --sidebar: 255 255 255;
   --card: 255 255 255;
-  --card-hover: 241 246 255;
-  --line: 226 234 248;
-  --ink: 10 28 61; /* #0A1C3D */
-  --muted: 94 112 143; /* #5E708F */
-  --primary: 1 101 254; /* #0165FE */
-  --primary-soft: 0 79 214; /* #004FD6 */
-  --primary-tint: 231 242 253; /* #E7F2FD */
+  --card-hover: 252 240 252;
+  --line: 242 226 245;
+  --ink: 42 18 54; /* #2A1236 */
+  --muted: 124 100 137; /* #7C6489 */
+  --primary: 236 72 153; /* #EC4899 */
+  --primary-soft: 219 39 119; /* #DB2777 */
+  --primary-tint: 252 231 243; /* #FCE7F3 */
   --on-primary: 255 255 255;
-  --navy: 3 27 83; /* #031B53 */
-  --sky: 141 207 248; /* #8DCFF8 */
+  --navy: 59 7 100; /* #3B0764 */
+  --sky: 216 180 254; /* #D8B4FE */
   --gold: 245 183 49;
 
   /* Pastel icon chips (bg / fg) and the accent each card glows with on
      hover. Dark values are deeper chips with brighter, neon-leaning accents. */
-  --tint-blue-bg: 227 237 255;   --tint-blue-fg: 1 101 254;    --acc-blue: 1 101 254;
+  --tint-blue-bg: 252 231 243;   --tint-blue-fg: 219 39 119;   --acc-blue: 236 72 153;
   --tint-pink-bg: 255 228 241;   --tint-pink-fg: 224 57 139;   --acc-pink: 224 57 139;
   --tint-green-bg: 221 246 238;  --tint-green-fg: 14 159 110;  --acc-green: 14 159 110;
   --tint-violet-bg: 233 230 254; --tint-violet-fg: 109 74 236; --acc-violet: 109 74 236;
@@ -39,23 +39,23 @@
    and surfaces step up in clear increments so cards still read as layers.
    Accents lean neon so they glow against it. */
 :root[data-theme="dark"] {
-  --bg: 14 22 46;
-  --surface: 19 29 58;
-  --sidebar: 16 25 52;
-  --card: 24 35 70;
-  --card-hover: 34 48 94;
-  --line: 54 71 120;
-  --ink: 236 242 255;
-  --muted: 163 177 210;
-  --primary: 86 146 255;
-  --primary-soft: 130 174 255;
-  --primary-tint: 26 40 84;
+  --bg: 22 13 32;
+  --surface: 29 17 42;
+  --sidebar: 26 15 38;
+  --card: 38 22 52;
+  --card-hover: 52 30 70;
+  --line: 74 48 92;
+  --ink: 245 235 250;
+  --muted: 182 160 196;
+  --primary: 244 114 182;
+  --primary-soft: 249 168 212;
+  --primary-tint: 61 25 56;
   --on-primary: 255 255 255;
-  --navy: 5 14 48;
-  --sky: 141 207 248;
+  --navy: 26 8 46;
+  --sky: 216 180 254;
   --gold: 250 204 92;
 
-  --tint-blue-bg: 28 50 110;     --tint-blue-fg: 125 170 255;  --acc-blue: 56 189 248;
+  --tint-blue-bg: 61 25 56;      --tint-blue-fg: 244 114 182;  --acc-blue: 236 72 153;
   --tint-pink-bg: 72 28 62;      --tint-pink-fg: 255 128 190;  --acc-pink: 244 114 182;
   --tint-green-bg: 14 60 52;     --tint-green-fg: 70 220 160;  --acc-green: 52 211 153;
   --tint-violet-bg: 46 36 98;    --tint-violet-fg: 175 150 255; --acc-violet: 167 139 250;
@@ -196,10 +196,10 @@ body {
   }
   :root:not([data-theme="dark"]) .hover-white:hover .hw-title,
   :root:not([data-theme="dark"]) .hover-white:active .hw-title,
-  :root:not([data-theme="dark"]) .hover-white:focus-visible .hw-title { color: #0a1c3d; }
+  :root:not([data-theme="dark"]) .hover-white:focus-visible .hw-title { color: #2A1236; }
   :root:not([data-theme="dark"]) .hover-white:hover .hw-sub,
   :root:not([data-theme="dark"]) .hover-white:active .hw-sub,
-  :root:not([data-theme="dark"]) .hover-white:focus-visible .hw-sub { color: #5e708f; }
+  :root:not([data-theme="dark"]) .hover-white:focus-visible .hw-sub { color: #7C6489; }
 
   :root[data-theme="dark"] .hover-white:hover,
   :root[data-theme="dark"] .hover-white:active,
@@ -352,10 +352,10 @@ select {
   background-repeat: no-repeat;
   background-position: right 0.85rem center;
   background-size: 1rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235E708F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C6489' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 :root[data-theme="dark"] select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A3B1D2' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B6A0C4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 select option {
   background-color: rgb(var(--card));
@@ -467,7 +467,7 @@ body {
 .btn-primary:active:not(:disabled), .btn-ghost:active:not(:disabled) { transform: scale(0.98); }
 
 /* Hero banner of /education: a calm blue field with two slow drifting orbs. */
-.edu-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #031B53 0%, #0A3FB8 60%, #0165FE 100%); }
+.edu-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #3B0764 0%, #7E22CE 60%, #EC4899 100%); }
 .edu-hero::before, .edu-hero::after { content: ""; position: absolute; border-radius: 9999px; filter: blur(40px); opacity: 0.35; animation: float 9s ease-in-out infinite; }
 .edu-hero::before { width: 240px; height: 240px; right: -60px; top: -80px; background: rgb(var(--sky)); }
 .edu-hero::after { width: 200px; height: 200px; left: 30%; bottom: -120px; background: rgb(var(--primary)); animation-delay: -4s; }

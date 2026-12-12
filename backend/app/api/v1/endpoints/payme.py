@@ -20,7 +20,7 @@ from app.core.config import get_settings
 from app.models.payment import Payment
 from app.services import payments as svc
 
-logger = logging.getLogger("upscore.payme")
+logger = logging.getLogger("inmotion.payme")
 router = APIRouter(prefix="/payments", tags=["payments"])
 
 TX_TIMEOUT_MS = 12 * 60 * 60 * 1000  # Payme cancels a created transaction after 12 hours

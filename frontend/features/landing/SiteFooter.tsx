@@ -25,9 +25,9 @@ const COLUMNS: { heading: MessageKey; links: { href: string; label: MessageKey }
 ];
 
 const CONTACTS = [
-  { icon: Send, label: "@UPscoree_bot", href: "https://t.me/UPscoree_bot" },
-  { icon: Mail, label: "info@upscore.uz", href: "mailto:info@upscore.uz" },
-  { icon: Phone, label: "+998 90 000 00 00", href: "tel:+998900000000" },
+  { icon: Send, label: "@InMotione_bot", href: "https://t.me/InMotione_bot" },
+  { icon: Mail, label: "info@inmotion.uz", href: "mailto:info@inmotion.uz" },
+  { icon: Phone, label: "+998 93 384 93 50", href: "tel:+998933849350" },
 ];
 
 /**
@@ -55,7 +55,7 @@ export function SiteFooter({ onSignIn }: { onSignIn?: () => void }) {
                 />
               </span>
               <span className="text-xl font-extrabold tracking-tight text-white">
-                UPscore
+                InMotion
               </span>
             </Link>
 
@@ -122,7 +122,7 @@ export function SiteFooter({ onSignIn }: { onSignIn?: () => void }) {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-[1320px] flex-col gap-3 px-4 py-6 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} UPscore. {t("footer.rights")}</p>
+          <p>© {new Date().getFullYear()} InMotion. {t("footer.rights")}</p>
           <p className="max-w-xl sm:text-right">
             SAT is a registered trademark of College Board, which is not affiliated
             with, and does not endorse, this platform.

@@ -36,3 +36,14 @@ backend/backups/
 # Server-side deploy artefacts
 .deploy.lock
 deploy.log
+
+# Local run logs
+*.log
+
+# Assistant worktrees / notes
+.claude/
+
+# Kept local on purpose: payment screenshots
+images for page/oylanib-turgan.png
+images for page/tolov-logo.png
+images for page/tolov-qismi.png

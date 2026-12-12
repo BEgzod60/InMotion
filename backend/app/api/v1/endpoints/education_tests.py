@@ -1,4 +1,4 @@
-"""UPscore Education: center tests, assignment, the exam runner, results.
+"""InMotion Education: center tests, assignment, the exam runner, results.
 
 Questions reuse the existing `tests`/`modules`/`questions` tables (one module,
 `Test.status == "center"`). Attempts use the lightweight `center_attempts`

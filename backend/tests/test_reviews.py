@@ -23,15 +23,15 @@ async def _sign_in(client, telegram_id: str, name: Optional[str] = None):
 
 
 def _headers(client):
-    return {"x-csrf-token": client.cookies.get("upscore_csrf") or ""}
+    return {"x-csrf-token": client.cookies.get("inmotion_csrf") or ""}
 
 
 def test_display_name_shortens_the_last_name():
     assert display_name("Madina Karimova") == "Madina K."
     assert display_name("Jasur") == "Jasur"
     assert display_name("Ali Valiyev Karim") == "Ali K."
-    assert display_name(None) == "UPscore o'quvchisi"
-    assert display_name("  ") == "UPscore o'quvchisi"
+    assert display_name(None) == "InMotion o'quvchisi"
+    assert display_name("  ") == "InMotion o'quvchisi"
 
 
 @pytest.mark.asyncio

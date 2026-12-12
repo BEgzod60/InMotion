@@ -7,7 +7,7 @@ Principles (see the Phase C notes in docs/):
 * The student and the guardian can end the link at any time.
 * A guardian sees only what a center teacher would call a progress report:
   center test results the center chose to release, the exam schedule and the
-  trend. Never answers, never questions, never the child's personal UPscore
+  trend. Never answers, never questions, never the child's personal InMotion
   tests, never other students.
 """
 

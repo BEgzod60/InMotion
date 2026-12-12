@@ -165,7 +165,7 @@ export default function ExamPage() {
                     type="button"
                     onClick={() => choose(q.id, o.key)}
                     aria-pressed={picked}
-                    className={`focusable flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-left transition-all duration-200 active:scale-[0.99] ${picked ? "border-primary bg-primary-tint text-ink" : "border-line bg-card hover:bg-card-hover"}`}
+                    className={`focusable flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-left transition-all duration-200 active:scale-[0.99] ${picked ? "border-primary bg-primary/10 shadow-[0_4px_18px_-4px_rgb(var(--primary)/0.3)] ring-1.5 ring-primary text-ink" : "border-line bg-card hover:border-primary/50 hover:bg-card-hover"}`}
                   >
                     <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${picked ? "bg-primary text-on-primary" : "bg-card-hover text-muted"}`}>
                       {String.fromCharCode(65 + i)}

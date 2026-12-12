@@ -72,10 +72,10 @@ export function MobileDrawer({
         }`}
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4">
-          <Link href={homeHref} onClick={onClose} className="focusable flex items-center gap-2 rounded-xl" aria-label="UPscore">
+          <Link href={homeHref} onClick={onClose} className="focusable flex items-center gap-2 rounded-xl" aria-label="InMotion">
             <Image src="/images/logo.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
             <span className="text-xl font-extrabold tracking-tight text-ink">
-              <span className="text-primary">UP</span>score
+              <span className="text-primary">In</span>Motion
             </span>
           </Link>
           <button

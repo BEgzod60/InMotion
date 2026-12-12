@@ -5,42 +5,134 @@ import "./globals.css";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
 
 export const metadata: Metadata = {
-  title: "UPScore",
+  metadataBase: new URL("https://inmotion.uz"),
+  title: {
+    default: "InMotion — Imtihonlarga tayyorgarlik (SAT, IELTS, Milliy sertifikat)",
+    template: "%s | InMotion",
+  },
   description:
-    "SAT, IELTS, Milliy sertifikat va boshqa imtihonlarga bitta platformada tayyorlaning.",
+    "SAT, IELTS, Milliy sertifikat, DTM va boshqa imtihonlarga onlayn tayyorlaning. Real testlar, mock imtihonlar, batafsil tahlil va natijalar.",
+  keywords: [
+    "InMotion",
+    "inmotion.uz",
+    "SAT tayyorgarlik",
+    "IELTS test",
+    "Milliy sertifikat",
+    "onlayn test",
+    "mock exam",
+    "imtihonlar",
+    "savollar banki",
+    "talaba",
+    "abituriyent",
+  ],
+  authors: [{ name: "InMotion", url: "https://inmotion.uz" }],
+  creator: "InMotion",
+  publisher: "InMotion",
+  alternates: {
+    canonical: "https://inmotion.uz",
+    languages: {
+      "uz": "https://inmotion.uz",
+    },
+  },
+  category: "education",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   icons: {
-    icon: "/site-logo-rgb.png",
-    shortcut: "/site-logo-rgb.png",
-    apple: "/site-logo-rgb.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/logo-u.png", type: "image/png" },
+      { url: "/icon.png", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/manifest.json",
+  openGraph: {
+    title: "InMotion — Imtihonlarga tayyorgarlik",
+    description:
+      "SAT, IELTS, Milliy sertifikat, DTM va boshqa imtihonlarga onlayn tayyorlaning. Real testlar, mock imtihonlar, batafsil tahlil va natijalar.",
+    url: "https://inmotion.uz",
+    siteName: "InMotion",
+    images: [
+      {
+        url: "/logo-u.png",
+        width: 106,
+        height: 85,
+        alt: "InMotion Logo",
+      },
+    ],
+    locale: "uz_UZ",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "InMotion — Imtihonlarga tayyorgarlik",
+    description:
+      "SAT, IELTS, Milliy sertifikat, DTM va boshqa imtihonlarga onlayn tayyorlaning. Real testlar, mock imtihonlar, batafsil tahlil va natijalar.",
+    images: ["/logo-u.png"],
   },
 };
 
-// viewport-fit=cover lets the bottom tab bar use the phone's safe-area inset.
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://inmotion.uz/#website",
+      "url": "https://inmotion.uz",
+      "name": "InMotion",
+      "description":
+        "SAT, IELTS, Milliy sertifikat va boshqa imtihonlarga bitta platformada tayyorlaning.",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://inmotion.uz/search?q={search_term_string}",
+        "query-input": "required name=search_term_string",
+      },
+      "inLanguage": "uz",
+    },
+    {
+      "@type": "EducationalOrganization",
+      "@id": "https://inmotion.uz/#organization",
+      "name": "InMotion",
+      "url": "https://inmotion.uz",
+      "logo": "https://inmotion.uz/logo-u.png",
+      "description":
+        "SAT, IELTS, Milliy sertifikat va boshqa imtihonlarga onlayn tayyorgarlik platformasi",
+      "sameAs": ["https://t.me/inmotion_uz"],
+    },
+  ],
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="uz" data-theme="light" suppressHydrationWarning>
       <head>
-        {/* Apply the saved theme before first paint so a dark-mode visitor
-            does not see a white flash while React hydrates. Static string,
-            no user input. */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{if(localStorage.getItem("upscore_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}',
+              'try{if(localStorage.getItem("inmotion_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}',
           }}
         />
-        {/* Scroll-revealed sections start hidden and are released by an
-            IntersectionObserver. With scripting off nothing would ever
-            release them, so show everything up front instead. */}
         <noscript>
           <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
         </noscript>
       </head>
       <body className="min-h-screen bg-bg text-base text-ink antialiased">
-        {/* Defines window.Telegram.WebApp inside the Telegram Mini App; a
-            harmless no-op in a normal browser. */}
         <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
         <LanguageProvider>{children}</LanguageProvider>
       </body>

@@ -259,7 +259,7 @@ export default function AdminCoursesPage() {
                     type="checkbox"
                     checked={course.is_published}
                     onChange={(e) => patch(course, { is_published: e.target.checked })}
-                    className="h-4 w-4 accent-[#0165FE]"
+                    className="h-4 w-4 accent-[#EC4899]"
                   />
                   Nashr qilingan
                 </label>

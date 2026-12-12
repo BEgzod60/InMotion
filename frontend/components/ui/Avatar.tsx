@@ -48,7 +48,7 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 select-none items-center justify-center bg-gradient-to-br from-[#0165FE] to-[#8B5CF6] font-extrabold tracking-wide text-white ${textClassName} ${className}`}
+      className={`flex shrink-0 select-none items-center justify-center bg-gradient-to-br from-[#EC4899] to-[#8B5CF6] font-extrabold tracking-wide text-white ${textClassName} ${className}`}
     >
       {initialsOf(name)}
     </span>

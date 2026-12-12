@@ -85,10 +85,10 @@ const ROWS: Key[][] = [
 
 const TONE: Record<NonNullable<Key["tone"]>, string> = {
   num: "bg-[#1a2a5c] text-white hover:bg-[#233671]",
-  op: "bg-[#24366f] text-[#cfdcff] hover:bg-[#2e437f]",
-  fn: "bg-[#102049] text-[#8fb4ff] hover:bg-[#182b60]",
+  op: "bg-[#3F2670] text-[#F5D0FE] hover:bg-[#2e437f]",
+  fn: "bg-[#102049] text-[#E9D5FF] hover:bg-[#182b60]",
   equals: "bg-[#fbc84e] text-[#2a1c05] hover:bg-[#ffd877] font-bold",
-  danger: "bg-[#0165FE] text-white hover:bg-[#2b7dff]",
+  danger: "bg-[#EC4899] text-white hover:bg-[#2b7dff]",
 };
 
 // Whole tokens that Backspace should remove in one press.
@@ -226,7 +226,7 @@ export function ScientificCalculator({ active }: { active: boolean }) {
     >
       <div className="flex min-w-0 flex-1 flex-col gap-2.5 md:max-w-[320px]">
         {/* display */}
-        <div className="rounded-xl bg-[#050d26] px-3 py-2 text-right ring-1 ring-[#2a3f7a]">
+        <div className="rounded-xl bg-[#050d26] px-3 py-2 text-right ring-1 ring-[#4C1D95]">
           <div className="flex items-center justify-between text-[11px] font-semibold">
             <div className="flex gap-1">
               {(["deg", "rad"] as AngleMode[]).map((m) => (
@@ -236,7 +236,7 @@ export function ScientificCalculator({ active }: { active: boolean }) {
                   onClick={() => setMode(m)}
                   aria-pressed={mode === m}
                   className={`rounded px-1.5 py-0.5 uppercase ${
-                    mode === m ? "bg-[#0165FE] text-white" : "text-[#8fa3d6] hover:bg-white/10"
+                    mode === m ? "bg-[#EC4899] text-white" : "text-[#C4B5FD] hover:bg-white/10"
                   }`}
                 >
                   {m}
@@ -247,7 +247,7 @@ export function ScientificCalculator({ active }: { active: boolean }) {
                 onClick={() => setInverse((v) => !v)}
                 aria-pressed={inverse}
                 className={`rounded px-1.5 py-0.5 ${
-                  inverse ? "bg-[#fbc84e] text-[#2a1c05]" : "text-[#8fa3d6] hover:bg-white/10"
+                  inverse ? "bg-[#fbc84e] text-[#2a1c05]" : "text-[#C4B5FD] hover:bg-white/10"
                 }`}
               >
                 2nd
@@ -255,7 +255,7 @@ export function ScientificCalculator({ active }: { active: boolean }) {
             </div>
           </div>
           <div
-            className="mt-1 min-h-[28px] overflow-x-auto whitespace-nowrap font-mono text-lg text-[#cfdcff]"
+            className="mt-1 min-h-[28px] overflow-x-auto whitespace-nowrap font-mono text-lg text-[#F5D0FE]"
             data-testid="calc-expr"
           >
             {expr || "0"}
@@ -267,7 +267,7 @@ export function ScientificCalculator({ active }: { active: boolean }) {
             aria-live="polite"
             data-testid="calc-result"
           >
-            {error ?? (result !== null ? `= ${result}` : preview ? <span className="text-[#6f86c4]">{preview}</span> : "")}
+            {error ?? (result !== null ? `= ${result}` : preview ? <span className="text-[#9A7BB8]">{preview}</span> : "")}
           </div>
         </div>
 
@@ -293,8 +293,8 @@ export function ScientificCalculator({ active }: { active: boolean }) {
       </div>
 
       {/* history */}
-      <div className="flex min-h-[120px] min-w-0 flex-1 flex-col rounded-xl bg-[#071130] p-2 ring-1 ring-[#2a3f7a] md:max-h-[420px]">
-        <div className="mb-1 flex items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-wide text-[#8fa3d6]">
+      <div className="flex min-h-[120px] min-w-0 flex-1 flex-col rounded-xl bg-[#100618] p-2 ring-1 ring-[#4C1D95] md:max-h-[420px]">
+        <div className="mb-1 flex items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-wide text-[#C4B5FD]">
           Tarix
           {history.length > 0 && (
             <button
@@ -308,7 +308,7 @@ export function ScientificCalculator({ active }: { active: boolean }) {
         </div>
         <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
           {history.length === 0 && (
-            <p className="px-1 py-3 text-xs text-[#6f86c4]">Hisoblashlar shu yerda saqlanadi.</p>
+            <p className="px-1 py-3 text-xs text-[#9A7BB8]">Hisoblashlar shu yerda saqlanadi.</p>
           )}
           {history.map((item, i) => (
             <button
@@ -320,7 +320,7 @@ export function ScientificCalculator({ active }: { active: boolean }) {
               }}
               className="block w-full rounded-lg px-2 py-1.5 text-right hover:bg-white/5"
             >
-              <span className="block truncate font-mono text-xs text-[#8fa3d6]">{item.expr}</span>
+              <span className="block truncate font-mono text-xs text-[#C4B5FD]">{item.expr}</span>
               <span className="block truncate font-mono text-sm font-semibold text-white">
                 = {item.result}
               </span>

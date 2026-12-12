@@ -81,7 +81,7 @@ async def approve_application(application_id: str, admin: AdminOnly, db: DbSessi
     db.add(CenterMember(center_id=center.id, user_id=application.applicant_id, role="owner"))
     notify(
         db, application.applicant_id, "center_approved", "O'quv markazingiz tasdiqlandi",
-        f"{center.name} UPscore Education'da faollashtirildi. Boshqaruv paneliga o'tishingiz mumkin.",
+        f"{center.name} InMotion Education'da faollashtirildi. Boshqaruv paneliga o'tishingiz mumkin.",
         related_type="center", related_id=center.id, action_url=f"/education/manage/{center.id}",
         params={"center": center.name},
     )

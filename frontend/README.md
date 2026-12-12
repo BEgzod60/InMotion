@@ -1,4 +1,4 @@
-# UPscore — frontend
+# InMotion — frontend
 
 Next.js (App Router, TypeScript, Tailwind) — B2C landing page, talaba
 kabineti, **to'liq SAT test ekrani**, natija sahifasi, Telegram mini app va

@@ -102,8 +102,8 @@ def extract_pdf(file_bytes: bytes) -> tuple:
 
     Only the text layer is read; figures are not extracted, so a question
     that depends on a picture is left for the editor to complete in the
-    review screen. A scanned PDF has no text layer at all — that is reported
-    as an error instead of silently importing zero questions.
+    review screen. A scanned PDF has no text layer at all — that case
+    returns empty lines so the caller can fall back to AI vision.
     """
     try:
         reader = PdfReader(BytesIO(file_bytes))
@@ -112,11 +112,54 @@ def extract_pdf(file_bytes: bytes) -> tuple:
         raise ValueError("PDF faylni o'qib bo'lmadi (buzilgan yoki parol bilan himoyalangan)") from exc
 
     lines = [line.strip() for page in pages for line in page.splitlines() if line.strip()]
-    if not lines:
-        raise ValueError(
-            "PDF ichida matn topilmadi. Skaner qilingan rasm bo'lishi mumkin — "
-            "matnli PDF yoki .docx yuklang."
-        )
+    # Don't raise on empty — let the caller try AI vision for scanned PDFs
+    return lines, []
+
+
+def extract_pdf_page_images(file_bytes: bytes) -> list:
+    """Extract page images from a PDF for AI vision processing.
+    Returns a list of (image_bytes, mime_type) tuples — one per page."""
+    try:
+        reader = PdfReader(BytesIO(file_bytes))
+    except Exception:
+        return []
+
+    page_images = []
+    for page in reader.pages:
+        # Try to extract embedded images from the page
+        if "/XObject" in (page.get("/Resources") or {}):
+            x_objects = page["/Resources"]["/XObject"].get_object()
+            for obj_name in x_objects:
+                x_obj = x_objects[obj_name].get_object()
+                if x_obj.get("/Subtype") == "/Image":
+                    try:
+                        data = x_obj.get_data()
+                        # Determine image format
+                        filt = x_obj.get("/Filter", "")
+                        if filt == "/DCTDecode":
+                            page_images.append((data, "image/jpeg"))
+                        elif filt == "/FlateDecode":
+                            # Raw pixel data — skip, too complex without PIL
+                            pass
+                        elif filt == "/JPXDecode":
+                            page_images.append((data, "image/jp2"))
+                    except Exception:
+                        pass
+    return page_images
+
+
+def extract_text_file(file_bytes: bytes) -> tuple:
+    """Extract lines from a plain text file (.txt, .md, etc.)."""
+    for encoding in ("utf-8", "utf-8-sig", "cp1251", "latin-1"):
+        try:
+            text = file_bytes.decode(encoding)
+            break
+        except (UnicodeDecodeError, ValueError):
+            continue
+    else:
+        text = file_bytes.decode("utf-8", errors="replace")
+
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
     return lines, []
 
 

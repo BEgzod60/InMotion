@@ -28,7 +28,7 @@ def telegram_bot(monkeypatch):
     from app.api.v1.endpoints import auth as auth_endpoints
 
     monkeypatch.setattr(auth_endpoints.settings, "telegram_bot_token", "123:TEST")
-    monkeypatch.setattr(auth_endpoints.settings, "telegram_bot_username", "UPscoreBot")
+    monkeypatch.setattr(auth_endpoints.settings, "telegram_bot_username", "InMotionBot")
 
 
 async def _start(client, next_path="/app"):
@@ -57,7 +57,7 @@ async def test_start_returns_a_tme_link_and_a_poll_token(client, telegram_bot):
     client.cookies.clear()
     body = await _start(client, "/app/tests")
 
-    assert body["deep_link"].startswith("https://t.me/UPscoreBot?start=login_")
+    assert body["deep_link"].startswith("https://t.me/InMotionBot?start=login_")
     assert len(body["poll_token"]) >= 32
     # The secret the browser polls with must not be the one in the link.
     assert body["poll_token"] not in body["deep_link"]

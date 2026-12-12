@@ -6,12 +6,12 @@ import { NextResponse, type NextRequest } from "next/server";
  * network round trip to wait for.
  *
  * "Signed in" here is only a routing hint: the backend sets the readable
- * `upscore_csrf` cookie at sign-in (30 days, path /) and clears it on logout
+ * `inmotion_csrf` cookie at sign-in (30 days, path /) and clears it on logout
  * and whenever a session turns out to be invalid. Real authorisation is still
  * enforced by the API — a stale hint just makes /app bounce back to the
  * sign-in modal, and that failed refresh clears the cookie.
  */
-const SESSION_HINT_COOKIE = "upscore_csrf";
+const SESSION_HINT_COOKIE = "inmotion_csrf";
 
 export function middleware(request: NextRequest) {
   const { searchParams } = request.nextUrl;

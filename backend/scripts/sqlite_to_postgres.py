@@ -3,11 +3,11 @@
 Usage (from backend/, venv active):
 
     # 1. empty target: create the schema with the real migrations
-    DATABASE_URL=postgresql+asyncpg://user:pass@host:5432/upscore alembic upgrade head
+    DATABASE_URL=postgresql+asyncpg://user:pass@host:5432/inmotion alembic upgrade head
 
-    # 2. copy the data (source defaults to ./upscore.db)
+    # 2. copy the data (source defaults to ./inmotion.db)
     python -m scripts.sqlite_to_postgres \\
-        --target postgresql+asyncpg://user:pass@host:5432/upscore
+        --target postgresql+asyncpg://user:pass@host:5432/inmotion
 
 The source file is only read, never modified. The script refuses to run when
 the target already holds rows (so it can never overwrite live data), copies
@@ -110,7 +110,7 @@ async def main(source_url: str, target_url: str) -> int:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--source", default="sqlite+aiosqlite:///./upscore.db")
+    parser.add_argument("--source", default="sqlite+aiosqlite:///./inmotion.db")
     parser.add_argument("--target", required=True)
     args = parser.parse_args()
     sys.exit(asyncio.run(main(args.source, args.target)))

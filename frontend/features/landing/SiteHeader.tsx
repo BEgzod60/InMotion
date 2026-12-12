@@ -38,7 +38,7 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
               priority
             />
             <span className="text-xl font-extrabold tracking-tight text-ink">
-              <span className="text-primary">UP</span>score
+              <span className="text-primary">In</span>Motion
             </span>
           </Link>
         </div>

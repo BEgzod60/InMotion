@@ -1,4 +1,4 @@
-"""UPscore Education: applications, RBAC, isolation, invitations, groups,
+"""InMotion Education: applications, RBAC, isolation, invitations, groups,
 test assignment, the exam runner (deadline, autosave, concurrency), results."""
 
 import asyncio

@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { translateContent } from "@/lib/i18n/content";
 import { message, type Lang, type MessageKey } from "@/lib/i18n/messages";
 
-const STORAGE_KEY = "upscore_lang";
+const STORAGE_KEY = "inmotion_lang";
 
 interface LanguageContextValue {
   lang: Lang;

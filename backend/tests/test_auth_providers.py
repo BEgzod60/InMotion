@@ -47,7 +47,7 @@ def telegram_bot(monkeypatch):
     from app.api.v1.endpoints import auth as auth_endpoints
 
     monkeypatch.setattr(auth_endpoints.settings, "telegram_bot_token", BOT_TOKEN)
-    monkeypatch.setattr(auth_endpoints.settings, "telegram_bot_username", "UPscoreBot")
+    monkeypatch.setattr(auth_endpoints.settings, "telegram_bot_username", "InMotionBot")
     return BOT_TOKEN
 
 
@@ -166,7 +166,7 @@ async def test_google_start_redirects_with_state_and_pkce(client, google_configu
     assert location.startswith("https://accounts.google.com/o/oauth2/v2/auth")
     assert "code_challenge_method=S256" in location
     assert "client_id=test-client-id" in location
-    assert "upscore_oauth" in resp.cookies
+    assert "inmotion_oauth" in resp.cookies
 
 
 @pytest.mark.asyncio
@@ -320,7 +320,7 @@ async def test_providers_endpoint_reports_configuration(client, telegram_bot):
     resp = await client.get("/api/v1/auth/providers")
     assert resp.status_code == 200
     assert resp.json()["telegram"] is True
-    assert resp.json()["telegram_bot"] == "UPscoreBot"
+    assert resp.json()["telegram_bot"] == "InMotionBot"
 
 
 @pytest.mark.asyncio

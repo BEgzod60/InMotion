@@ -88,7 +88,7 @@ function EducationHome() {
     <div className="mx-auto w-full max-w-5xl">
       <section className="edu-hero edu-rise mb-8 rounded-3xl p-6 text-white sm:p-9">
         <div className="relative z-10 max-w-xl">
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">UPscore Education</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">InMotion Education</h1>
           <p className="mt-2 text-white/80">{t("edu.home.heroText")}</p>
           {!pending && (
             <Link href="/education/apply" className="btn-gold focusable mt-5">

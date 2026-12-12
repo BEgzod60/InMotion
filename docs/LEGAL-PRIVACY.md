@@ -4,14 +4,14 @@
 > voyaga yetmaganlar roziligi matnlarini O'zbekiston qonunchiligini biladigan **yurist ko'rib chiqishi shart**.
 > Quyidagi qonuniy havolalar menga ma'lum bo'lgan umumiy tushunchalar; ularni yurist tasdiqlashi kerak.
 
-## 1. UPscore qanday shaxsiy ma'lumot yig'adi (kodga ko'ra)
+## 1. InMotion qanday shaxsiy ma'lumot yig'adi (kodga ko'ra)
 | Toifa | Ma'lumot | Qayerda |
 |---|---|---|
 | Hisob | ism, email, telefon (ixtiyoriy), til, Telegram id/chat id, Google id | `users` |
 | O'qish | urinishlar, javoblar, ballar, vaqt, leaderboard (ism qisqartirilgan: `public_name`) | `attempts`, `center_attempts` |
 | Markaz | a'zolik, guruh, rol, topshiriqlar, natijalar, e'lonlar | `education_*`, `center_*` |
 | **Ota-ona** | bog'lanish (guardian↔bola), munosabat, tasdiqlash holati, bildirishnoma sozlamalari, Telegram yetkazish navbati | `guardian_*` |
-| To'lov | to'lov yozuvlari (kartani UPscore saqlamaydi, Payme/Click qayta ishlaydi) | `payments` |
+| To'lov | to'lov yozuvlari (kartani InMotion saqlamaydi, Payme/Click qayta ishlaydi) | `payments` |
 | Audit | admin harakatlari | `audit_logs` |
 | Texnik | refresh-token **hash**i, IP (rate limit, xotirada) | `sessions` |
 
@@ -28,13 +28,13 @@ O'quvchilarning katta qismi 18 yoshdan kichik bo'lishi mumkin. Hozirgi holat:
 | Telegram orqali ota-onaga ballar | Faqat ota-ona o'zi yoqsa (`include_scores`); e'lon matni hech qachon Telegram'ga yuborilmaydi |
 | Bolaga oldindan ogohlantirish | Bog'lanish so'rovi bolada bildirishnoma + ota-ona ismi bilan ko'rinadi |
 
-Qaror kerak: yosh chegarasi (masalan 14/16/18) va ostida kim rozilik beradi; markaz bolaning ma'lumotini ota-onaga berishga huquqli ekanini shartnomada (markaz ↔ UPscore) qanday belgilash.
+Qaror kerak: yosh chegarasi (masalan 14/16/18) va ostida kim rozilik beradi; markaz bolaning ma'lumotini ota-onaga berishga huquqli ekanini shartnomada (markaz ↔ InMotion) qanday belgilash.
 
 ## 3. Yurist aniqlashi kerak bo'lgan masalalar
 1. **Shaxsiy ma'lumotlar to'g'risidagi qonun** (O'zbekiston, 2019-yil, ZRU-547) talablari: rozilik, maqsad, saqlash muddati, subyekt huquqlari.
 2. **Ma'lumotlarni mahalliylashtirish**: O'zbekiston fuqarolari ma'lumotlari O'zbekiston hududidagi serverlarda saqlanishi va bazani tegishli organda ro'yxatdan o'tkazish talabi bor deb tushunaman. Hosting joyini (hozir "haqiqiy domen/server" hali tanlanmagan) shunga qarab tanlang; chet eldagi Neon/AWS va h.k. mos kelmasligi mumkin.
 3. **Chegaralararo uzatish**: Google, Telegram, Gemini serverlari chet elda — roziliklarda ko'rsatilishi kerak.
-4. UPscore ↔ ta'lim markazi: kim "operator", kim "ishlovchi" — shartnoma (B2B shartlar).
+4. InMotion ↔ ta'lim markazi: kim "operator", kim "ishlovchi" — shartnoma (B2B shartlar).
 5. To'lov: oferta, qaytarish siyosati, Payme/Click talablari (ular ko'pincha ommaviy oferta va aloqa ma'lumotini talab qiladi).
 6. Saqlash muddati va o'chirish tartibi.
 
