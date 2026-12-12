@@ -47,7 +47,7 @@ export function SiteFooter({ onSignIn }: { onSignIn?: () => void }) {
                   than sitting invisibly on the black. */}
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white">
                 <Image
-                  src="/images/logo.png"
+                  src="/images/m-logo.png"
                   alt=""
                   width={28}
                   height={28}

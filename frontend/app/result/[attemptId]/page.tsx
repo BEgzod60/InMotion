@@ -173,7 +173,7 @@ export default function ResultPage() {
       <header className="border-b border-line bg-bg/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1000px] items-center justify-between px-4 sm:px-6">
           <Link href="/app" className="focusable flex items-center gap-2 rounded-xl" aria-label="InMotion">
-            <Image src="/images/logo.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
+            <Image src="/images/m-logo.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
             <span className="text-lg font-extrabold tracking-tight text-ink">
               <span className="text-primary">In</span>Motion
             </span>

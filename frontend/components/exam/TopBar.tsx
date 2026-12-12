@@ -64,7 +64,7 @@ export function TopBar({
       {/* brand bar */}
       <div className="flex h-14 items-center justify-between border-b border-line bg-bg/90 px-4 backdrop-blur xl:h-16 xl:px-8">
         <button type="button" onClick={onExit} className="focusable flex items-center gap-2 rounded-xl" aria-label="InMotion">
-          <Image src="/images/logo.png" alt="" width={34} height={34} className="h-8 w-8 object-contain" />
+          <Image src="/images/m-logo.png" alt="" width={34} height={34} className="h-8 w-8 object-contain" />
           <span className="text-xl font-extrabold tracking-tight text-ink">
             <span className="text-primary">In</span>Motion
           </span>

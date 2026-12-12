@@ -131,7 +131,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         >
           <div className="flex h-20 shrink-0 items-center justify-between px-5">
             <Link href="/admin" className="focusable flex items-center gap-3 rounded-xl">
-              <Image src="/images/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
+              <Image src="/images/m-logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
               <span className="text-lg font-extrabold tracking-tight text-ink">
                 <span className="text-primary">In</span>Motion
                 <span className="ml-2 rounded-md bg-primary-tint px-1.5 py-0.5 text-xs font-bold text-primary">
