@@ -1,4 +1,4 @@
-# UPscore — backend
+# InMotion — backend
 
 FastAPI + SQLAlchemy 2 (async) + Alembic + Pydantic v2. REST API, auth,
 test/taymer logikasi, adaptiv modul tanlash, ball tizimi, admin panel API,
@@ -47,7 +47,7 @@ source .venv/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env            # kerak bo'lsa qiymatlarni to'ldiring
 
-alembic upgrade head            # jadvallarni yaratadi (default: SQLite, upscore.db)
+alembic upgrade head            # jadvallarni yaratadi (default: SQLite, inmotion.db)
 python -m scripts.seed          # admin-dev/editor-dev akkauntlari + demo test
 
 uvicorn app.main:app --reload --port 8000   # http://localhost:8000/docs
@@ -258,7 +258,7 @@ keyingi qadam.
 
 ## PostgreSQL'ga o'tish (deploydan oldin)
 
-Dev'da SQLite (`upscore.db`) ishlatiladi. Production uchun PostgreSQL tayyor:
+Dev'da SQLite (`inmotion.db`) ishlatiladi. Production uchun PostgreSQL tayyor:
 `DATABASE_URL`ni o'zgartirish yetarli (`postgres://` va `postgresql://`
 ko'rinishlari ham qabul qilinadi), connection pool avtomatik sozlanadi.
 
@@ -266,12 +266,12 @@ ko'rinishlari ham qabul qilinadi), connection pool avtomatik sozlanadi.
    API ishlab turganda ham; PostgreSQL uchun `pg_dump -Fc`). Fayllar
    `backups/` ga tushadi (git'ga kirmaydi), oxirgi 14 tasi saqlanadi.
 2. **Bazani ko'taring:** repo ildizida `.env`ga `POSTGRES_PASSWORD` yozing va
-   `docker compose up -d db`. Ma'lumotlar `upscore_pgdata` volume'ida; port
+   `docker compose up -d db`. Ma'lumotlar `inmotion_pgdata` volume'ida; port
    faqat `127.0.0.1` ga ochiladi. **`docker compose down -v` ishlatmang** —
    u bazani o'chiradi.
-3. **Sxemani yarating:** `DATABASE_URL=postgresql+asyncpg://upscore:<parol>@127.0.0.1:5433/upscore alembic upgrade head`
+3. **Sxemani yarating:** `DATABASE_URL=postgresql+asyncpg://inmotion:<parol>@127.0.0.1:5433/inmotion alembic upgrade head`
 4. **Ma'lumotni ko'chiring:**
-   `python -m scripts.sqlite_to_postgres --target postgresql+asyncpg://upscore:<parol>@127.0.0.1:5433/upscore`
+   `python -m scripts.sqlite_to_postgres --target postgresql+asyncpg://inmotion:<parol>@127.0.0.1:5433/inmotion`
    Skript SQLite'ni faqat o'qiydi, bo'sh bo'lmagan bazaga yozishni rad etadi,
    hammasini bitta tranzaksiyada ko'chiradi va qatorlar sonini solishtiradi.
 5. `backend/.env`da `DATABASE_URL`ni yangilab, API va botni qayta ishga tushiring.

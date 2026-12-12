@@ -15,8 +15,8 @@ const EXIT_MS = 520;
 const ACCENTS = ["acc-blue", "acc-green", "acc-pink", "acc-violet", "acc-amber"];
 
 const GRADIENTS = [
-  "from-[#0165FE] to-[#6D4AEC]",
-  "from-[#0E9F6E] to-[#0165FE]",
+  "from-[#EC4899] to-[#6D4AEC]",
+  "from-[#0E9F6E] to-[#EC4899]",
   "from-[#E0398B] to-[#F5B731]",
   "from-[#C2820B] to-[#E0398B]",
 ];

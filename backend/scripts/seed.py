@@ -45,7 +45,7 @@ async def seed() -> None:
     async with AsyncSessionLocal() as db:
         await seed_staff(db)
 
-        test = Test(name="UPscore Demo Mock #1", status="published", price_type="free")
+        test = Test(name="InMotion Demo Mock #1", status="published", price_type="free")
         db.add(test)
         await db.flush()
 

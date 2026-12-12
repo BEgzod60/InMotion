@@ -90,7 +90,7 @@ export function DirectionHero({
         className="-z-20 animate-ken-burns object-cover object-center"
       />
       <div
-        className="absolute inset-0 -z-10 bg-[radial-gradient(900px_420px_at_85%_0%,rgba(21,101,232,0.45)_0%,rgba(10,53,127,0.86)_50%,rgba(3,27,83,0.96)_100%)]"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(900px_420px_at_85%_0%,rgba(168,85,247,0.45)_0%,rgba(76,29,149,0.86)_50%,rgba(46,16,101,0.96)_100%)]"
         aria-hidden
       />
 

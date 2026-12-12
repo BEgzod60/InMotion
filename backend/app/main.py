@@ -8,7 +8,7 @@ from app.services.media import MEDIA_ROOT
 
 settings = get_settings()
 
-app = FastAPI(title="UPscore API", version="0.1.0")
+app = FastAPI(title="InMotion API", version="0.1.0")
 
 # Session cookies are credentials, and a wildcard origin is rejected by the
 # browser on credentialed requests — so the allowed origins are explicit.

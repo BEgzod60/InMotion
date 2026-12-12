@@ -28,8 +28,8 @@ def main() -> int:
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
 
     if url.startswith("sqlite"):
-        path = Path(urlsplit(url.replace("sqlite+aiosqlite", "sqlite")).path.lstrip("/") or "upscore.db")
-        out = BACKUP_DIR / f"upscore-{stamp}.sqlite3"
+        path = Path(urlsplit(url.replace("sqlite+aiosqlite", "sqlite")).path.lstrip("/") or "inmotion.db")
+        out = BACKUP_DIR / f"inmotion-{stamp}.sqlite3"
         src, dst = sqlite3.connect(path), sqlite3.connect(out)
         with dst:
             src.backup(dst)
@@ -39,13 +39,13 @@ def main() -> int:
         if shutil.which("pg_dump") is None:
             print("pg_dump topilmadi (postgresql-client o'rnating).")
             return 1
-        out = BACKUP_DIR / f"upscore-{stamp}.dump"
+        out = BACKUP_DIR / f"inmotion-{stamp}.dump"
         pg_url = url.replace("postgresql+asyncpg://", "postgresql://")
         subprocess.run(["pg_dump", "-Fc", "-f", str(out), pg_url], check=True)
 
     print(f"Zaxira: {out} ({out.stat().st_size // 1024} KB)")
 
-    old = sorted(BACKUP_DIR.glob("upscore-*"))[:-KEEP]
+    old = sorted(BACKUP_DIR.glob("inmotion-*"))[:-KEEP]
     for f in old:
         f.unlink()
     return 0

@@ -201,7 +201,7 @@ export function GraphPanel({
           aria-pressed={showPoints}
           className={`h-8 w-8 rounded border text-sm shadow-sm ${
             showPoints
-              ? "border-[#0165FE] bg-[#0165FE] text-white"
+              ? "border-[#EC4899] bg-[#EC4899] text-white"
               : "border-gray-300 bg-white hover:bg-gray-50"
           }`}
           aria-label="Ildiz va kesishish nuqtalari"

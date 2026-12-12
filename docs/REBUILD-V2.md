@@ -1,8 +1,8 @@
-# UPscore V2 — saqlash inventari va qayta qurish hisoboti
+# InMotion V2 — saqlash inventari va qayta qurish hisoboti
 
 Sana: 2026-10-29 · Tarmoq: `master` · Zaxira: `backup/pre-v2-rebuild-20261029`
 
-> Mavzu: **Royal Blue + White** (`#0165FE`). Avvalgi emerald-dark variant
+> Mavzu: **Pink + Purple** (`#EC4899`). Avvalgi emerald-dark variant
 > butunlay almashtirildi — `app/globals.css` dagi tokenlar yagona manba.
 
 ## 1. Zaxira (PHASE 0)
@@ -12,11 +12,11 @@ Hech narsa o'chirilmadi. Buzuvchi amallardan oldin:
 | Nima | Qayerda |
 |------|---------|
 | Git branch | `backup/pre-v2-rebuild-20261029` (1344b13 commitida) |
-| To'liq repo bundle | `../UPscore-backup-20261029/upscore-repo.bundle` |
-| Frontend snapshot | `../UPscore-backup-20261029/frontend-snapshot.tar.gz` |
-| Backend snapshot | `../UPscore-backup-20261029/backend-snapshot.tar.gz` |
+| To'liq repo bundle | `../InMotion-backup-20261029/inmotion-repo.bundle` |
+| Frontend snapshot | `../InMotion-backup-20261029/frontend-snapshot.tar.gz` |
+| Backend snapshot | `../InMotion-backup-20261029/backend-snapshot.tar.gz` |
 
-Tiklash: `git bundle` dan `git clone upscore-repo.bundle` yoki
+Tiklash: `git bundle` dan `git clone inmotion-repo.bundle` yoki
 `git checkout backup/pre-v2-rebuild-20261029`.
 
 Bajarilmagan amallar: `rm -rf`, `git reset --hard`, `git clean -fd`,
@@ -101,8 +101,8 @@ modal (`features/auth/AuthModal.tsx`).
 
 Sessiya xavfsizligi:
 
-- `upscore_session` (access) va `upscore_refresh` — **HttpOnly**, `SameSite=Lax`
-- `upscore_csrf` — JS o'qiydi va `X-CSRF-Token` sarlavhasida qaytaradi
+- `inmotion_session` (access) va `inmotion_refresh` — **HttpOnly**, `SameSite=Lax`
+- `inmotion_csrf` — JS o'qiydi va `X-CSRF-Token` sarlavhasida qaytaradi
   (double-submit); faqat cookie bilan autentifikatsiya qilingan yozishlar uchun
 - **localStorage'da token yo'q**, URL'da token yo'q
 - `COOKIE_SECURE=true` productionda majburiy (HTTPS)
@@ -187,14 +187,14 @@ yetishmayotganini aniq yozadi.
    (prod: `https://<domen>/api/v1/auth/google/callback`)
 3. `.env` ga: `GOOGLE_CLIENT_SECRET=...` va kerak bo'lsa `GOOGLE_REDIRECT_URI=...`
 
-**Telegram kirish** ishlayapti (`UPscoree_bot`) va **domen talab qilmaydi**.
+**Telegram kirish** ishlayapti (`InMotione_bot`) va **domen talab qilmaydi**.
 
 Login Widget `localhost` da «Bot domain invalid» beradi, chunki u
 BotFather'da ro'yxatdan o'tgan domenni talab qiladi. Shuning uchun asosiy
 yo'l — **bot deep-link** (OAuth Device Flow namunasida):
 
 1. Brauzer `POST /auth/telegram/deep-link` qiladi
-2. `t.me/UPscoree_bot?start=login_<start_token>` ochiladi
+2. `t.me/InMotione_bot?start=login_<start_token>` ochiladi
 3. Foydalanuvchi botda **Start** bosadi → bot serverda tasdiqlaydi
 4. Sahifa `claim` ni poll qiladi va sessiya cookie'larini oladi
 

@@ -13,7 +13,7 @@ export default function NotFound() {
   const router = useRouter();
 
   return (
-    <main className="relative isolate flex min-h-screen w-full overflow-hidden bg-[#04185f] text-white">
+    <main className="relative isolate flex min-h-screen w-full overflow-hidden bg-[#2E1065] text-white">
       {/* Full-bleed backdrop. Mobile keeps the mascot in view; wide screens show the whole scene. */}
       <Image
         src="/images/404-bg.webp"
@@ -24,10 +24,10 @@ export default function NotFound() {
         className="-z-10 object-cover object-[18%_50%] md:object-left"
       />
       {/* Darkens the lower part on phones so the text stays readable over the picture. */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#04185f] via-[#04185f]/60 to-transparent md:hidden" aria-hidden />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#2E1065] via-[#2E1065]/60 to-transparent md:hidden" aria-hidden />
 
       <div className="ml-auto flex w-full flex-col items-center justify-end px-6 pb-12 text-center md:w-[52%] md:justify-center md:pb-0 md:pr-[6vw]">
-        <p className="bg-gradient-to-b from-[#9bd3ff] to-[#2a8cff] bg-clip-text text-[7rem] font-black leading-none text-transparent drop-shadow-[0_0_28px_rgb(60_150_255/0.6)] sm:text-[10rem] lg:text-[13rem]">
+        <p className="bg-gradient-to-b from-[#F0ABFC] to-[#2a8cff] bg-clip-text text-[7rem] font-black leading-none text-transparent drop-shadow-[0_0_28px_rgb(60_150_255/0.6)] sm:text-[10rem] lg:text-[13rem]">
           404
         </p>
         <h1 className="mt-1 text-3xl font-bold sm:text-4xl lg:text-5xl">{t("nf.title")}</h1>

@@ -7,7 +7,7 @@ Uzbek is the language the text is stored in, so it (and any row without
 from typing import Optional
 
 _EN = {
-    "center_approved": ("Your study center was approved", "{center} is now active in UPscore Education. You can open the dashboard."),
+    "center_approved": ("Your study center was approved", "{center} is now active in InMotion Education. You can open the dashboard."),
     "exam_announced": ("New exam: {title}", "{center} announced an exam.\n\nStarts: {start}\nDuration: {minutes} min"),
     "exam_cancelled": ("Exam cancelled: {title}", "The exam was cancelled by the center."),
     "invitation_accepted": ("{name} accepted the invitation", "Joined {center}."),
@@ -23,7 +23,7 @@ _EN = {
     "guardian_linked": ("A parent was linked", "Your parent can now see your results. You can end this at any time."),
 }
 _RU = {
-    "center_approved": ("Ваш учебный центр подтверждён", "{center} активирован в UPscore Education. Можно перейти в панель управления."),
+    "center_approved": ("Ваш учебный центр подтверждён", "{center} активирован в InMotion Education. Можно перейти в панель управления."),
     "exam_announced": ("Новый экзамен: {title}", "{center} объявил экзамен.\n\nНачало: {start}\nДлительность: {minutes} мин"),
     "exam_cancelled": ("Экзамен отменён: {title}", "Экзамен был отменён центром."),
     "invitation_accepted": ("{name} принял(а) приглашение", "Присоединился(ась) к центру {center}."),

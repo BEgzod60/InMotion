@@ -28,7 +28,7 @@ export function CategoryShowcase({
   const { t, tx } = useLanguage();
   return (
     <section className="relative z-10 mx-auto -mt-10 max-w-[1320px] px-4 sm:px-6 lg:-mt-16">
-      <Reveal className="rounded-3xl border border-line bg-card p-6 shadow-[0_18px_60px_-30px_rgba(3,27,83,0.45)] sm:p-8">
+      <Reveal className="rounded-3xl border border-line bg-card p-6 shadow-[0_18px_60px_-30px_rgba(46,16,101,0.45)] sm:p-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-semibold text-primary">{t("land.showcase.kicker")}</p>

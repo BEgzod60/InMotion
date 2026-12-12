@@ -87,7 +87,7 @@ async def test_starting_a_running_test_again_resumes_it(client):
     test_id = await _published_test_with_module("Resume Mock")
     client.cookies.clear()
     await client.post("/api/v1/auth/dev-login", params={"telegram_id": "resume-user"})
-    headers = {"x-csrf-token": client.cookies.get("upscore_csrf") or ""}
+    headers = {"x-csrf-token": client.cookies.get("inmotion_csrf") or ""}
 
     first = await client.post(f"/api/v1/tests/{test_id}/attempts", headers=headers)
     second = await client.post(f"/api/v1/tests/{test_id}/attempts", headers=headers)
@@ -110,7 +110,7 @@ async def test_an_expired_attempt_does_not_block_a_fresh_start(client):
     test_id = await _published_test_with_module("Expired Mock")
     client.cookies.clear()
     await client.post("/api/v1/auth/dev-login", params={"telegram_id": "expired-user"})
-    headers = {"x-csrf-token": client.cookies.get("upscore_csrf") or ""}
+    headers = {"x-csrf-token": client.cookies.get("inmotion_csrf") or ""}
 
     first = (await client.post(f"/api/v1/tests/{test_id}/attempts", headers=headers)).json()
     async with AsyncSessionLocal() as db:
@@ -175,7 +175,7 @@ async def test_continue_omits_attempts_with_no_answers(client):
     test_id = await _published_test_with_module("Empty Mock")
     client.cookies.clear()
     await client.post("/api/v1/auth/dev-login", params={"telegram_id": "empty-user"})
-    headers = {"x-csrf-token": client.cookies.get("upscore_csrf") or ""}
+    headers = {"x-csrf-token": client.cookies.get("inmotion_csrf") or ""}
     await client.post(f"/api/v1/tests/{test_id}/attempts", headers=headers)
 
     items = (await client.get("/api/v1/me/continue")).json()["exams"]

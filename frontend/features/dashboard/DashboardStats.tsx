@@ -23,7 +23,7 @@ export function DashboardStatsStrip({
   stacked?: boolean;
 }) {
   const { t, tx } = useLanguage();
-  // "SAT · UPscore Demo Mock #1" — where the best score was earned.
+  // "SAT · InMotion Demo Mock #1" — where the best score was earned.
   const bestWhere = [tx(stats?.best_score_category), stats?.best_score_test].filter(Boolean).join(" · ");
 
   const all = [

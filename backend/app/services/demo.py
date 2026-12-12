@@ -107,7 +107,7 @@ async def ensure_demo_data(db: AsyncSession) -> dict[str, User]:
 async def _build_center(db: AsyncSession, owner: User, teacher: User, student: User) -> None:
     center = EducationCenter(
         name=CENTER_NAME,
-        description="UPscore Education imkoniyatlarini ko'rsatish uchun namunaviy o'quv markaz. Ma'lumotlar xayoliy.",
+        description="InMotion Education imkoniyatlarini ko'rsatish uchun namunaviy o'quv markaz. Ma'lumotlar xayoliy.",
         status="active",
     )
     db.add(center)

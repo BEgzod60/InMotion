@@ -34,7 +34,7 @@ const METHODS: { id: Method; title: string; hint: string; badge: React.ReactNode
     title: "Bank kartasi",
     hint: "Uzcard · Humo · Visa · Mastercard",
     badge: (
-      <span className="flex h-11 w-[68px] items-center justify-center rounded-xl bg-gradient-to-br from-[#031B53] to-[#0165FE] text-white">
+      <span className="flex h-11 w-[68px] items-center justify-center rounded-xl bg-gradient-to-br from-[#3B0764] to-[#EC4899] text-white">
         <CreditCard className="h-6 w-6" aria-hidden />
       </span>
     ),
@@ -89,9 +89,9 @@ export function PayModal({ plan, onClose }: { plan: Plan; onClose: () => void })
         className="edu-pop max-h-[94vh] w-full overflow-y-auto rounded-t-[28px] border border-line bg-card shadow-lift sm:max-w-[460px] sm:rounded-[28px]"
       >
         {/* ---- hero ---- */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#031B53] via-[#0A3FB8] to-[#0165FE] px-6 pb-6 pt-6 text-white">
-          <div aria-hidden className="absolute -right-10 -top-16 h-52 w-52 rounded-full bg-[#8DCFF8]/35 blur-3xl" />
-          <div aria-hidden className="absolute -bottom-20 left-10 h-44 w-44 rounded-full bg-[#0165FE]/60 blur-3xl" />
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#3B0764] via-[#7E22CE] to-[#EC4899] px-6 pb-6 pt-6 text-white">
+          <div aria-hidden className="absolute -right-10 -top-16 h-52 w-52 rounded-full bg-[#D8B4FE]/35 blur-3xl" />
+          <div aria-hidden className="absolute -bottom-20 left-10 h-44 w-44 rounded-full bg-[#EC4899]/60 blur-3xl" />
           {/* little sparkles */}
           <span aria-hidden className="edu-tick absolute right-[46%] top-5 text-lg text-[#FACC5C]">✦</span>
           <span aria-hidden className="edu-tick absolute right-6 top-[55%] text-sm text-white/70" style={{ animationDelay: "0.5s" }}>✦</span>
@@ -122,7 +122,7 @@ export function PayModal({ plan, onClose }: { plan: Plan; onClose: () => void })
             </div>
             <Image
               src="/images/tolov-logo.webp"
-              alt="UPscore maskoti bank kartasini ko'tarib turibdi"
+              alt="InMotion maskoti bank kartasini ko'tarib turibdi"
               width={720}
               height={711}
               priority
@@ -191,7 +191,7 @@ export function PayModal({ plan, onClose }: { plan: Plan; onClose: () => void })
 
           <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-green-600" aria-hidden />
-            Karta ma&apos;lumotlari UPscore&apos;da saqlanmaydi: to&apos;lov Payme/Click himoyalangan sahifasida amalga oshadi.
+            Karta ma&apos;lumotlari InMotion&apos;da saqlanmaydi: to&apos;lov Payme/Click himoyalangan sahifasida amalga oshadi.
           </p>
         </div>
       </div>

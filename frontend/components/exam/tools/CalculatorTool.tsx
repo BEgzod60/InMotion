@@ -45,7 +45,7 @@ export function CalculatorTool({
     >
       <div className="flex h-full min-h-0 flex-col">
         {tabs.length > 1 && (
-          <div className="flex shrink-0 gap-1 border-b border-[#2a3f7a] bg-[#071130] px-2 pt-1.5">
+          <div className="flex shrink-0 gap-1 border-b border-[#4C1D95] bg-[#100618] px-2 pt-1.5">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -53,8 +53,8 @@ export function CalculatorTool({
                 aria-pressed={tab === t.id}
                 className={`rounded-t-lg px-3 py-1.5 text-sm font-semibold ${
                   tab === t.id
-                    ? "bg-[#0b1736] text-[#fbc84e]"
-                    : "text-[#8fa3d6] hover:text-white"
+                    ? "bg-[#150A22] text-[#fbc84e]"
+                    : "text-[#C4B5FD] hover:text-white"
                 }`}
               >
                 {t.label}

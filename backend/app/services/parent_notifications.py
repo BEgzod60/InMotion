@@ -36,7 +36,7 @@ from app.services import entitlements
 from app.services import guardians as g
 from app.services.notifications import notify
 
-logger = logging.getLogger("upscore.parent_notifications")
+logger = logging.getLogger("inmotion.parent_notifications")
 
 EVENT_CATEGORY = {
     "exam_scheduled": "exams",
@@ -165,11 +165,11 @@ async def emit_attempt_closed(db: AsyncSession, attempt: CenterAttempt, ct: Cent
 
 
 # ---------------------------------------------------------------- Telegram text
-_HEADER = {"uz": "UPscore — Ta'lim hisoboti", "en": "UPscore — Education report", "ru": "UPscore — Отчёт об обучении"}
+_HEADER = {"uz": "InMotion — Ta'lim hisoboti", "en": "InMotion — Education report", "ru": "InMotion — Отчёт об обучении"}
 _FOOTER = {
-    "uz": "Batafsil ma'lumotni UPscore Ota-ona kabinetida ko'rishingiz mumkin:\n{link}\n\nXabarlarni to'xtatish: /parent_off",
-    "en": "You can see the details in the UPscore Parent portal:\n{link}\n\nTo stop these messages: /parent_off",
-    "ru": "Подробности — в кабинете родителя UPscore:\n{link}\n\nЧтобы отключить сообщения: /parent_off",
+    "uz": "Batafsil ma'lumotni InMotion Ota-ona kabinetida ko'rishingiz mumkin:\n{link}\n\nXabarlarni to'xtatish: /parent_off",
+    "en": "You can see the details in the InMotion Parent portal:\n{link}\n\nTo stop these messages: /parent_off",
+    "ru": "Подробности — в кабинете родителя InMotion:\n{link}\n\nЧтобы отключить сообщения: /parent_off",
 }
 _BODY = {
     "exam_scheduled": {

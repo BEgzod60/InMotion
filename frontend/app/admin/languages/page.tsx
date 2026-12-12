@@ -163,7 +163,7 @@ export default function AdminLanguagesPage() {
                     type="checkbox"
                     checked={language.is_active}
                     onChange={(e) => patch(language, { is_active: e.target.checked })}
-                    className="h-4 w-4 accent-[#0165FE]"
+                    className="h-4 w-4 accent-[#EC4899]"
                   />
                   Faol
                 </label>

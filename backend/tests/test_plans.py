@@ -19,7 +19,7 @@ async def _sign_in(client, telegram_id: str, admin: bool = False):
 
 
 def _h(client):
-    return {"x-csrf-token": client.cookies.get("upscore_csrf") or ""}
+    return {"x-csrf-token": client.cookies.get("inmotion_csrf") or ""}
 
 
 BODY = {

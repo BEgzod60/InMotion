@@ -17,8 +17,8 @@ export function WheelWord({
   words,
   interval = 2200,
   className = "",
-  activeColor = "#0165FE",
-  idleColor = "#031B53",
+  activeColor = "#EC4899",
+  idleColor = "#3B0764",
   bandClassName = "border-white/60 bg-white/40",
 }: {
   words: string[];
@@ -54,7 +54,7 @@ export function WheelWord({
         style={{ height: `${LINE}em`, perspective: "26em" }}
       >
         {/* selection band, as on the iOS picker */}
-        <span className={`absolute -inset-x-[0.3em] inset-y-[0.04em] rounded-[0.4em] border ${bandClassName} shadow-[0_2px_10px_-4px_rgb(1_101_254/0.5)] backdrop-blur-[1px]`} />
+        <span className={`absolute -inset-x-[0.3em] inset-y-[0.04em] rounded-[0.4em] border ${bandClassName} shadow-[0_2px_10px_-4px_rgb(236_72_153/0.5)] backdrop-blur-[1px]`} />
 
         <span className="invisible block px-[0.1em] text-center leading-[1.2]" style={{ height: `${LINE}em` }}>
           {widest}

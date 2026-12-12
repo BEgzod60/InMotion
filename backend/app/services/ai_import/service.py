@@ -27,6 +27,50 @@ from app.services.ai_import.ai_client import NullAIClient, get_ai_client
 
 IMG_PLACEHOLDER = re.compile(r"\[IMG_(\d+)\]")
 
+# Supported image extensions for AI vision import
+IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".heic", ".heif")
+MIME_MAP = {
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+    ".webp": "image/webp", ".gif": "image/gif", ".bmp": "image/bmp",
+    ".heic": "image/heic", ".heif": "image/heif",
+}
+
+
+def _is_image_file(filename: str) -> bool:
+    return filename.lower().endswith(IMAGE_EXTS)
+
+
+def _image_mime(filename: str) -> str:
+    ext = "." + filename.rsplit(".", 1)[-1].lower()
+    return MIME_MAP.get(ext, "image/jpeg")
+
+
+async def _ai_extract_from_image(ai_client, image_bytes: bytes, mime_type: str) -> list:
+    """Draft dicts read by the AI from an image (photo, screenshot, scanned PDF)."""
+    items = await ai_client.extract_questions_from_image(image_bytes, mime_type)
+    drafts: list = []
+    for item in items or []:
+        prompt = str(item.get("prompt") or "").strip()
+        if not prompt:
+            continue
+        options = {k: str(v).strip() for k, v in (item.get("options") or {}).items() if k in "ABCD" and v}
+        answer = str(item.get("answer") or "").strip()
+        is_mcq = item.get("type") == "mcq" and len(options) >= 2
+        drafts.append(
+            {
+                "source_lines": [],
+                "raw_text": prompt,
+                "type": "mcq" if is_mcq else "spr",
+                "prompt": prompt,
+                "passage": (item.get("passage") or None),
+                "options": options if is_mcq else {},
+                "answer": answer.upper() if is_mcq else answer,
+                "domain": item.get("domain") or None,
+                "source": "ai_vision",
+            }
+        )
+    return drafts
+
 
 def _localize_images(draft: dict, document_images: list) -> dict:
     """Rewrites document-wide `[IMG_n]` placeholders to per-question numbering
@@ -146,17 +190,31 @@ async def import_docx(
 
     if filename.lower().endswith(".pdf"):
         lines, document_images = parsing.extract_pdf(file_bytes)
+    elif filename.lower().endswith(".txt") or filename.lower().endswith(".md"):
+        lines, document_images = parsing.extract_text_file(file_bytes)
+    elif _is_image_file(filename):
+        # Images go straight to AI vision — no text extraction
+        lines, document_images = [], []
     else:
         lines, document_images = parsing.extract_document(file_bytes)
-    blocks = extraction.split_blocks(lines)
+    blocks = extraction.split_blocks(lines) if lines else []
     ai_client = get_ai_client()
 
     # The numbering rules found nothing: let the AI read the whole file.
     ai_drafts: list = []
     if not blocks:
-        ai_drafts = await _ai_extract_all(ai_client, lines)
+        # First try text-based AI extraction if we have lines
+        if lines:
+            ai_drafts = await _ai_extract_all(ai_client, lines)
+        # If still nothing and it's an image — use AI vision
+        if not ai_drafts and _is_image_file(filename):
+            mime = _image_mime(filename)
+            ai_drafts = await _ai_extract_from_image(ai_client, file_bytes, mime)
+        # Scanned PDF fallback: no text found, try sending PDF page as image
+        if not ai_drafts and filename.lower().endswith(".pdf") and not lines:
+            ai_drafts = await _ai_extract_from_image(ai_client, file_bytes, "application/pdf")
         if not ai_drafts:
-            preview = " | ".join(lines[:3])[:160]
+            preview = " | ".join(lines[:3])[:160] if lines else "(rasm fayl)"
             raise ValueError(
                 "Fayldan savol topilmadi. Savollar «1.» yoki «1)» bilan raqamlanishi, "
                 "variantlar «A)» ko'rinishida bo'lishi kerak"

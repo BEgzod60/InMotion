@@ -1,4 +1,4 @@
-/** Types and calls for UPscore Education. Mirrors backend/app/schemas/education.py. */
+/** Types and calls for InMotion Education. Mirrors backend/app/schemas/education.py. */
 import { api, apiUpload } from "@/lib/studentApi";
 
 export type CenterRole = "owner" | "admin" | "teacher" | "group_manager" | "student";

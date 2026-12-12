@@ -40,7 +40,7 @@ export function ProfileHero({
         className="-z-20 animate-ken-burns object-cover object-center"
       />
       <div
-        className="absolute inset-0 -z-10 bg-[radial-gradient(1000px_520px_at_85%_10%,rgba(21,101,232,0.45)_0%,rgba(10,53,127,0.86)_48%,rgba(3,27,83,0.96)_100%)]"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(1000px_520px_at_85%_10%,rgba(168,85,247,0.45)_0%,rgba(76,29,149,0.86)_48%,rgba(46,16,101,0.96)_100%)]"
         aria-hidden
       />
 
@@ -49,7 +49,7 @@ export function ProfileHero({
           <Avatar
             name={user?.name}
             src={user?.avatar_url}
-            className="h-16 w-16 rounded-2xl shadow-[0_10px_40px_-8px_rgba(1,101,254,0.9)] ring-2 ring-white/30 sm:h-24 sm:w-24 sm:rounded-3xl sm:ring-4"
+            className="h-16 w-16 rounded-2xl shadow-[0_10px_40px_-8px_rgba(236,72,153,0.9)] ring-2 ring-white/30 sm:h-24 sm:w-24 sm:rounded-3xl sm:ring-4"
             textClassName="text-2xl sm:text-4xl"
           />
 

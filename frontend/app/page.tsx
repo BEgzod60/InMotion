@@ -154,7 +154,7 @@ function LandingContent() {
         <FaqSection />
 
         <section id="narxlar" className="mx-auto mt-16 max-w-[1320px] px-4 pb-20 sm:px-6">
-          <Reveal className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#3B82F6] via-[#5B6CF6] to-[#8B5CF6] px-6 py-12 text-center shadow-[0_24px_70px_-28px_rgba(91,108,246,0.75)] sm:px-12">
+          <Reveal className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#EC4899] via-[#C084FC] to-[#8B5CF6] px-6 py-12 text-center shadow-[0_24px_70px_-28px_rgba(91,108,246,0.75)] sm:px-12">
             {/* Soft glows in the corners give the flat gradient some depth. */}
             <div
               className="absolute -left-16 -top-20 -z-10 h-64 w-64 rounded-full bg-white/20 blur-3xl"
@@ -173,7 +173,7 @@ function LandingContent() {
             <button
               type="button"
               onClick={openAuth}
-              className="btn focusable mt-7 h-12 bg-white px-7 text-base text-[#3B4FD8] shadow-lift hover:-translate-y-0.5 hover:bg-white/95"
+              className="btn focusable mt-7 h-12 bg-white px-7 text-base text-[#A21CAF] shadow-lift hover:-translate-y-0.5 hover:bg-white/95"
             >
               {t("cta.button")}
             </button>

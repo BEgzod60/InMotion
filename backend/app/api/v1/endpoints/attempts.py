@@ -97,7 +97,13 @@ async def start_attempt(
 
     first_module = await _get_module(db, test_id, "rw", 1)
     if first_module is None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Testda modullar yo'q")
+        first_module = (
+            await db.execute(
+                select(Module).where(Module.test_id == test_id).order_by(Module.stage)
+            )
+        ).scalars().first()
+    if first_module is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Ushbu testda hali savollar yoki modullar mavjud emas")
 
     # Pressing "start" again on a test that is still running must resume it,
     # not pile up an empty second attempt next to the first. Only a session
@@ -187,8 +193,26 @@ async def get_current_module(attempt_id: str, user: CurrentUser, db: DbSession) 
     if attempt is None or attempt.user_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Urinish topilmadi")
 
+    if attempt.status == "completed":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Urinish allaqachon yakunlangan")
+
     session = await _current_session(db, attempt_id)
     if session is None:
+        all_modules = (
+            await db.execute(select(Module).where(Module.test_id == attempt.test_id))
+        ).scalars().all()
+        if not all_modules:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Testda savollar yoki modullar mavjud emas")
+
+        done_module_ids = set(
+            (await db.execute(select(ModuleSession.module_id).where(ModuleSession.attempt_id == attempt_id))).scalars().all()
+        )
+        has_remaining = any(m.id not in done_module_ids for m in all_modules)
+        if not has_remaining:
+            await _finalize_attempt(db, attempt)
+            await db.commit()
+            raise HTTPException(status.HTTP_409_CONFLICT, "Urinish yakunlangan")
+
         raise HTTPException(status.HTTP_409_CONFLICT, "Faol modul yo'q — test tugagan yoki tanaffusda")
 
     module = await db.get(Module, session.module_id)
@@ -320,10 +344,25 @@ async def submit_module(session_id: str, user: CurrentUser, db: DbSession) -> Su
         next_module = await _get_module(db, attempt.test_id, module.section, 2, difficulty)  # type: ignore[union-attr]
         if next_module:
             await _start_module_session(db, attempt, next_module)
+        else:
+            # Single-stage module: check if test has a subsequent section (e.g. math stage 1)
+            next_sec = await _get_module(db, attempt.test_id, "math", 1, "all") if module.section == "rw" else None
+            if next_sec:
+                awaiting_break = True
+                next_section = "math"
+                attempt.current_module_id = None
+            else:
+                await _finalize_attempt(db, attempt)
+                attempt_status = attempt.status
     elif module.section == "rw":  # type: ignore[union-attr]
-        awaiting_break = True
-        next_section = "math"
-        attempt.current_module_id = None
+        next_sec = await _get_module(db, attempt.test_id, "math", 1, "all")
+        if next_sec:
+            awaiting_break = True
+            next_section = "math"
+            attempt.current_module_id = None
+        else:
+            await _finalize_attempt(db, attempt)
+            attempt_status = attempt.status
     else:  # math stage 2 -> attempt complete
         await _finalize_attempt(db, attempt)
         attempt_status = attempt.status
@@ -349,21 +388,43 @@ async def _passes_threshold(db: DbSession, section: str, correct_count: int) -> 
 
 @router.post("/attempts/{attempt_id}/start-next-module", response_model=CurrentModuleOut)
 async def start_next_module(attempt_id: str, user: CurrentUser, db: DbSession) -> CurrentModuleOut:
-    """Called after the 10-minute break screen (spec: Math does not
-    auto-start — the student presses 'Darhol davom etish' or the break
-    timer runs out, and the client calls this explicitly)."""
     attempt = await db.get(Attempt, attempt_id)
     if attempt is None or attempt.user_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Urinish topilmadi")
-    if attempt.current_module_id is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Joriy modul allaqachon boshlangan")
+    if attempt.status == "completed":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Urinish allaqachon yakunlangan")
 
-    math_stage1 = await _get_module(db, attempt.test_id, "math", 1)
-    if math_stage1 is None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Math moduli topilmadi")
+    current_sess = await _current_session(db, attempt_id)
+    if current_sess is not None:
+        module = await db.get(Module, current_sess.module_id)
+        return await _build_current_module(db, attempt, current_sess, module)  # type: ignore[arg-type]
 
-    session = await _start_module_session(db, attempt, math_stage1)
-    return await _build_current_module(db, attempt, session, math_stage1)
+    all_modules = (
+        await db.execute(
+            select(Module)
+            .where(Module.test_id == attempt.test_id)
+            .order_by(Module.section.desc(), Module.stage)
+        )
+    ).scalars().all()
+
+    if not all_modules:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Testda savollar yoki modullar mavjud emas")
+
+    done_module_ids = set(
+        (await db.execute(
+            select(ModuleSession.module_id).where(ModuleSession.attempt_id == attempt_id)
+        )).scalars().all()
+    )
+
+    next_module = next((m for m in all_modules if m.id not in done_module_ids), None)
+
+    if next_module is None:
+        await _finalize_attempt(db, attempt)
+        await db.commit()
+        raise HTTPException(status.HTTP_409_CONFLICT, "Urinish yakunlangan")
+
+    session = await _start_module_session(db, attempt, next_module)
+    return await _build_current_module(db, attempt, session, next_module)
 
 
 async def _finalize_attempt(db: DbSession, attempt: Attempt) -> None:
@@ -469,6 +530,10 @@ async def get_result(attempt_id: str, user: CurrentUser, db: DbSession) -> Resul
     total = None
     if attempt.score_rw is not None and attempt.score_math is not None:
         total = attempt.score_rw + attempt.score_math
+    elif attempt.score_rw is not None:
+        total = attempt.score_rw
+    elif attempt.score_math is not None:
+        total = attempt.score_math
 
     return ResultOut(
         attempt=AttemptOut.model_validate(attempt),

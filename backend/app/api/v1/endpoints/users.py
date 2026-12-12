@@ -57,7 +57,7 @@ async def export_my_data(request: Request, user: CurrentUser, db: DbSession) -> 
     data = await account_data.export_user_data(db, user)
     return JSONResponse(
         data,
-        headers={"Content-Disposition": 'attachment; filename="upscore-my-data.json"', "Cache-Control": "no-store"},
+        headers={"Content-Disposition": 'attachment; filename="inmotion-my-data.json"', "Cache-Control": "no-store"},
     )
 
 

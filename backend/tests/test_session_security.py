@@ -182,7 +182,7 @@ async def test_failed_refresh_clears_the_session_cookies(client):
     """The landing page trusts the readable csrf cookie as a "signed in" hint,
     so a session the server rejects must take that cookie with it."""
     client.cookies.clear()
-    for cookies in ({"upscore_refresh": "bogus", CSRF_COOKIE_NAME: "x"}, {CSRF_COOKIE_NAME: "x"}):
+    for cookies in ({"inmotion_refresh": "bogus", CSRF_COOKIE_NAME: "x"}, {CSRF_COOKIE_NAME: "x"}):
         client.cookies.clear()
         for name, value in cookies.items():
             client.cookies.set(name, value)

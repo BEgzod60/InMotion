@@ -1,9 +1,9 @@
-# PostgreSQL for UPscore. Dev still defaults to SQLite; switch by pointing
+# PostgreSQL for InMotion. Dev still defaults to SQLite; switch by pointing
 # backend/.env at this database (see backend/README.md, "PostgreSQL'ga o'tish").
 #
 #   docker compose up -d db
 #
-# The data lives in the named volume `upscore_pgdata`, so it survives container
+# The data lives in the named volume `inmotion_pgdata`, so it survives container
 # restarts, image upgrades and `docker compose down`.
 # NEVER run `docker compose down -v` / `docker volume rm` here: that deletes
 # the database. Take a backup first (`pg_dump`, see backend/scripts/backup_db.py).
@@ -12,11 +12,11 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-upscore}
+      POSTGRES_USER: ${POSTGRES_USER:-inmotion}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD ni .env da belgilang}
-      POSTGRES_DB: ${POSTGRES_DB:-upscore}
+      POSTGRES_DB: ${POSTGRES_DB:-inmotion}
     volumes:
-      - upscore_pgdata:/var/lib/postgresql/data
+      - inmotion_pgdata:/var/lib/postgresql/data
     # Loopback only: the database must never be reachable from the internet.
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
@@ -33,7 +33,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
-      - upscore_redis:/data
+      - inmotion_redis:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -46,7 +46,7 @@ services:
     restart: unless-stopped
     environment: &backend_env
       ENVIRONMENT: prod
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-upscore}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-upscore}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-inmotion}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-inmotion}
       REDIS_URL: redis://redis:6379/0
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET ni .env da belgilang}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
@@ -74,7 +74,7 @@ services:
       && python -m scripts.seed_directions
       && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"
     volumes:
-      - upscore_media:/app/media
+      - inmotion_media:/app/media
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -92,7 +92,7 @@ services:
     environment: *backend_env
     command: ["arq", "app.worker.main.WorkerSettings"]
     volumes:
-      - upscore_media:/app/media
+      - inmotion_media:/app/media
     depends_on:
       api: { condition: service_healthy }
 
@@ -120,21 +120,21 @@ services:
     image: nginx:1.27-alpine
     restart: unless-stopped
     environment:
-      UPSCORE_DOMAIN: ${UPSCORE_DOMAIN:?UPSCORE_DOMAIN ni .env da belgilang}
+      INMOTION_DOMAIN: ${INMOTION_DOMAIN:?INMOTION_DOMAIN ni .env da belgilang}
     ports:
       - "80:80"
       - "443:443"
     volumes:
       - ./nginx/templates:/etc/nginx/templates:ro
-      - upscore_certbot_www:/var/www/certbot
-      - upscore_letsencrypt:/etc/letsencrypt
+      - inmotion_certbot_www:/var/www/certbot
+      - inmotion_letsencrypt:/etc/letsencrypt
     depends_on:
       - api
       - frontend
 
 volumes:
-  upscore_pgdata:
-  upscore_redis:
-  upscore_media:
-  upscore_certbot_www:
-  upscore_letsencrypt:
+  inmotion_pgdata:
+  inmotion_redis:
+  inmotion_media:
+  inmotion_certbot_www:
+  inmotion_letsencrypt:

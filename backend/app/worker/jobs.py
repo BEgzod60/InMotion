@@ -18,7 +18,7 @@ from app.core.database import AsyncSessionLocal
 from app.models.attempt import Answer
 from app.models.test import Question
 
-logger = logging.getLogger("upscore.worker")
+logger = logging.getLogger("inmotion.worker")
 
 MEDIAN_MIN_SAMPLES = 20  # tech spec: "Kamida 20 ta urinish yig'ilguncha bo'lim me'yori ishlatiladi"
 

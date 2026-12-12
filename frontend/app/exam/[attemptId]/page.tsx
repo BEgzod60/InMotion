@@ -121,12 +121,41 @@ export default function ExamPage() {
         router.replace(`/result/${attemptId}`);
         return;
       }
+
+      // Try starting next module or completing if no more modules
+      try {
+        await api(`/attempts/${attemptId}/start-next-module`, { method: "POST" });
+        await exam.reload();
+        setPhase("exam");
+        return;
+      } catch (err) {
+        if (err instanceof ApiError) {
+          if (
+            err.message.includes("yakunlangan") ||
+            err.message.includes("allaqachon") ||
+            err.status === 409
+          ) {
+            router.replace(`/result/${attemptId}`);
+            return;
+          }
+          if (
+            err.status === 404 ||
+            err.message.includes("mavjud emas") ||
+            err.message.includes("modullar yo'q")
+          ) {
+            setFatal(err.message || "Ushbu testda savollar mavjud emas");
+            setPhase("error");
+            return;
+          }
+        }
+      }
+
       setPhase("break");
     } catch (e) {
       setFatal(e instanceof ApiError ? e.message : t("ex.error"));
       setPhase("error");
     }
-  }, [attemptId, router]);
+  }, [attemptId, exam, router, t]);
 
   useEffect(() => {
     if (exam.loading) return;
@@ -234,7 +263,27 @@ export default function ExamPage() {
       await exam.reload();
       setPhase("exam");
     } catch (e) {
+      if (e instanceof ApiError) {
+        if (
+          e.message.includes("yakunlangan") ||
+          e.message.includes("allaqachon") ||
+          e.status === 409
+        ) {
+          router.replace(`/result/${attemptId}`);
+          return;
+        }
+        if (
+          e.status === 404 ||
+          e.message.includes("mavjud emas") ||
+          e.message.includes("modullar yo'q")
+        ) {
+          setFatal(e.message || "Ushbu testda savollar mavjud emas");
+          setPhase("error");
+          return;
+        }
+      }
       setFatal(e instanceof ApiError ? e.message : t("ex.startFail"));
+      setPhase("error");
     } finally {
       setSubmitting(false);
     }
@@ -245,10 +294,21 @@ export default function ExamPage() {
   }
 
   if (phase === "error") {
+    const isNoTest =
+      fatal?.includes("mavjud emas") ||
+      fatal?.includes("modullar yo'q") ||
+      fatal?.includes("savollar yo'q") ||
+      fatal?.includes("topilmadi");
     return (
-      <CenterMessage title={t("ex.error")} detail={fatal ?? undefined}>
-        <button onClick={() => router.push("/app")} className="rounded bg-brand px-4 py-2 text-white">
-          {t("rs.toCabinet")}
+      <CenterMessage
+        title={isNoTest ? "Testlar mavjud emas" : t("ex.error")}
+        detail={fatal ?? undefined}
+      >
+        <button
+          onClick={() => router.push("/app/tests")}
+          className="rounded-xl bg-primary px-6 py-2.5 font-bold text-on-primary shadow-md transition hover:bg-primary-soft active:scale-95"
+        >
+          Testlar ro&apos;yxatiga qaytish
         </button>
       </CenterMessage>
     );
@@ -367,7 +427,7 @@ export default function ExamPage() {
               {hasPassage && (
                 <>
                   <section
-                    className={`min-w-0 bg-white text-gray-900 md:basis-[var(--split)] ${
+                    className={`min-w-0 bg-card text-ink md:basis-[var(--split)] ${
                       mobileTab === "passage" ? "block w-full" : "hidden"
                     } md:block`}
                     // Inline styles can't be media-queried, so the split width

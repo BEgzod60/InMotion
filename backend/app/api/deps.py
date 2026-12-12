@@ -7,9 +7,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.security import (
     ACCESS_COOKIE_NAME,
+    ADMIN_2FA_COOKIE_NAME,
     CSRF_COOKIE_NAME,
     CSRF_HEADER_NAME,
     decode_access_token,
+    decode_admin_2fa_token,
 )
 from app.models.user import User
 
@@ -89,18 +91,24 @@ async def get_optional_user(
 OptionalUser = Annotated[Optional[User], Depends(get_optional_user)]
 
 
-def require_roles(*roles: str):
+def require_roles(*roles: str, enforce_2fa: bool = True):
     """Admin panel role gate — matches the tech spec's role table: Admin
     sees everything; Kontent muharriri is confined to tests/questions and
     never sees payments or user data.
 
     Role comes from the database row, never from the identity provider: a
     Google or Telegram sign-in grants no privilege by itself.
+
+    If 2FA is enabled for this user, a valid inmotion_admin_2fa cookie is required.
     """
 
-    async def _check(user: CurrentUser) -> User:
+    async def _check(request: Request, user: CurrentUser) -> User:
         if user.role not in roles:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Ruxsat yo'q")
+        if enforce_2fa and user.totp_enabled:
+            token = request.cookies.get(ADMIN_2FA_COOKIE_NAME)
+            if not token or decode_admin_2fa_token(token) != user.id:
+                raise HTTPException(status.HTTP_403_FORBIDDEN, "2FA_REQUIRED")
         return user
 
     return _check

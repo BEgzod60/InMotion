@@ -1,9 +1,9 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { FileUp, PenLine, Sparkles, Wand2 } from "lucide-react";
+import { Camera, FileUp, Image, PenLine, Sparkles, Upload, Wand2, X } from "lucide-react";
 import { adminCategories } from "@/lib/adminCatalogApi";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { AdminPage, Field, inputClass, StatusBadge, STATUS_LABEL, tdClass, thClass } from "@/components/admin/AdminPage";
@@ -32,6 +32,23 @@ interface ImportRow {
   created_at: string;
 }
 
+const ACCEPT = ".docx,.pdf,.txt,.md,.jpg,.jpeg,.png,.webp,.gif,.bmp,.heic,.heif";
+
+function isAcceptedFile(file: File): boolean {
+  const name = file.name.toLowerCase();
+  const exts = ACCEPT.split(",");
+  return exts.some((ext) => name.endsWith(ext));
+}
+
+function FileIcon({ name }: { name: string }) {
+  const ext = name.split(".").pop()?.toLowerCase() ?? "";
+  if (["jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif"].includes(ext))
+    return <Image className="h-8 w-8 text-emerald-500" />;
+  if (ext === "pdf") return <FileUp className="h-8 w-8 text-rose-500" />;
+  if (ext === "docx") return <FileUp className="h-8 w-8 text-blue-500" />;
+  return <FileUp className="h-8 w-8 text-muted" />;
+}
+
 export default function AdminImportsPage() {
   const router = useRouter();
   const [tests, setTests] = useState<TestRow[]>([]);
@@ -41,9 +58,15 @@ export default function AdminImportsPage() {
   const [testId, setTestId] = useState("");
   const [moduleId, setModuleId] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [imports, setImports] = useState<ImportRow[]>([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Drag-and-drop state
+  const [dragging, setDragging] = useState(false);
+  const dragCounter = useRef(0);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     adminFetch<TestRow[]>("/admin/tests").then(setTests).catch(() => undefined);
@@ -68,6 +91,35 @@ export default function AdminImportsPage() {
       })
       .catch(() => undefined);
   }, [testId]);
+
+  const handleFile = useCallback((f: File) => {
+    if (!isAcceptedFile(f)) {
+      setError("Qabul qilinadigan formatlar: PDF, Word, TXT, rasm (JPG, PNG, WebP, GIF)");
+      return;
+    }
+    setError(null);
+    setFile(f);
+    if (f.type.startsWith("image/")) {
+      setPreview(URL.createObjectURL(f));
+    } else {
+      setPreview(null);
+    }
+  }, []);
+
+  const handleDragEnter = (e: React.DragEvent) => { e.preventDefault(); e.stopPropagation(); dragCounter.current++; setDragging(true); };
+  const handleDragLeave = (e: React.DragEvent) => { e.preventDefault(); e.stopPropagation(); dragCounter.current--; if (dragCounter.current === 0) setDragging(false); };
+  const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); e.stopPropagation(); };
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault(); e.stopPropagation(); setDragging(false); dragCounter.current = 0;
+    const files = e.dataTransfer.files;
+    if (files.length > 0) handleFile(files[0]);
+  };
+
+  const formatSize = (bytes: number) => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
 
   async function upload(e: FormEvent) {
     e.preventDefault();
@@ -95,7 +147,7 @@ export default function AdminImportsPage() {
     <AdminPage
       icon="Sparkles"
       title="AI import"
-      description="Bo'limni tanlang, so'ng savollarni PDF/Word fayldan yuklang yoki o'zingiz yozing. Yuklangan savollarni tasdiqlashdan oldin ko'rib, tahrirlay olasiz."
+      description="Bo'limni tanlang, so'ng savollarni PDF, Word, matn yoki rasm fayldan yuklang. AI har qanday formatni o'qiy oladi."
       error={error}
     >
       <section className="card mb-6 grid gap-5 p-6 md:grid-cols-3" aria-label="Qayerga qo'shamiz">
@@ -152,26 +204,102 @@ export default function AdminImportsPage() {
         >
           <div className="flex items-center gap-3">
             <span className="neon-chip tint-blue flex h-12 w-12 items-center justify-center rounded-2xl">
-              <FileUp className="h-6 w-6" aria-hidden />
+              <Upload className="h-6 w-6" aria-hidden />
             </span>
             <div>
               <h3 className="neon-title text-lg font-bold text-ink">Fayldan yuklash</h3>
-              <p className="text-sm text-muted">PDF yoki Word. Keyin har bir savolni o&apos;zingiz ko&apos;rib chiqasiz.</p>
+              <p className="text-sm text-muted">
+                PDF, Word, matn yoki <span className="font-medium text-emerald-600 dark:text-emerald-400">rasm</span>. AI o&apos;qib chiqadi.
+              </p>
             </div>
           </div>
-          <input
-            type="file"
-            accept=".docx,.pdf"
-            disabled={!testId}
-            aria-label="PDF yoki DOCX fayl"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            className={`${inputClass} w-full min-w-0 cursor-pointer`}
-          />
+
+          {/* Drag and drop zone */}
+          <div
+            onDragEnter={handleDragEnter}
+            onDragLeave={handleDragLeave}
+            onDragOver={handleDragOver}
+            onDrop={handleDrop}
+            onClick={() => testId && !uploading && fileRef.current?.click()}
+            className={`group relative cursor-pointer rounded-2xl border-2 border-dashed p-5 text-center transition-all duration-300 ${
+              dragging
+                ? "border-primary bg-primary/10 shadow-[0_0_20px_rgb(var(--primary)/0.2)]"
+                : file
+                  ? "border-line bg-card-hover"
+                  : "border-line hover:border-primary/50 hover:bg-card-hover"
+            } ${!testId || uploading ? "pointer-events-none" : ""}`}
+          >
+            <input
+              ref={fileRef}
+              type="file"
+              accept={ACCEPT}
+              disabled={!testId}
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) handleFile(f);
+              }}
+            />
+            {!file ? (
+              <div className="space-y-2">
+                <Upload className="mx-auto h-8 w-8 text-primary/60 transition-transform group-hover:scale-110" />
+                <p className="text-sm font-medium text-ink">
+                  {dragging ? "Faylni shu yerga tashlang" : "Faylni tashlang yoki bosing"}
+                </p>
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  {[
+                    { label: "PDF", color: "bg-rose-500/10 text-rose-600 dark:text-rose-400" },
+                    { label: "Word", color: "bg-blue-500/10 text-blue-600 dark:text-blue-400" },
+                    { label: "TXT", color: "bg-slate-500/10 text-slate-600 dark:text-slate-400" },
+                    { label: "Rasm", color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" },
+                  ].map(({ label, color }) => (
+                    <span key={label} className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${color}`}>{label}</span>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3" onClick={(e) => e.stopPropagation()}>
+                {preview ? (
+                  <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl border border-line">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={preview} alt="Preview" className="h-full w-full object-cover" />
+                  </div>
+                ) : (
+                  <FileIcon name={file.name} />
+                )}
+                <div className="min-w-0 flex-1 text-left">
+                  <p className="truncate text-sm font-semibold text-ink">{file.name}</p>
+                  <p className="text-xs text-muted">{formatSize(file.size)}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); setFile(null); setPreview(null); }}
+                  className="focusable rounded-lg p-1.5 text-muted hover:bg-card-hover hover:text-ink"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+
           <button type="submit" disabled={uploading || !testId || !file} className="btn-primary focusable h-11 gap-2 px-6 text-base">
-            <FileUp className="h-5 w-5" aria-hidden />
-            {uploading ? "O'qilmoqda…" : "Yuklash va tekshirishga o'tish"}
+            {uploading ? (
+              <>
+                <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-on-primary/30 border-t-on-primary" />
+                AI o&apos;qimoqda…
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-5 w-5" aria-hidden />
+                Yuklash va tekshirishga o&apos;tish
+              </>
+            )}
           </button>
-          <p className="text-xs text-muted">Skaner qilingan (rasm) PDF o&apos;qilmaydi — matnli PDF yoki .docx kerak.</p>
+          <p className="text-xs text-muted">
+            <Camera className="mr-1 inline h-3.5 w-3.5" />
+            Test rasmini suratga olib yuklang — AI o&apos;qib beradi. Skaner qilingan PDF ham qabul qilinadi.
+          </p>
         </form>
 
         <div className={`card neon-card acc-violet flex flex-col gap-4 p-6 ${testId ? "" : "opacity-60"}`}>
