@@ -9,11 +9,11 @@ import { achievementsFor } from "@/lib/progress";
 import type { DashboardStats } from "@/types/catalog";
 
 const GRADIENTS = [
-  "from-[#0165FE] to-[#6D4AEC]",
+  "from-[#EC4899] to-[#6D4AEC]",
   "from-[#0E9F6E] to-[#22D3EE]",
   "from-[#F5B731] to-[#F97316]",
   "from-[#E0398B] to-[#8B5CF6]",
-  "from-[#22D3EE] to-[#0165FE]",
+  "from-[#22D3EE] to-[#EC4899]",
   "from-[#F97316] to-[#E0398B]",
 ];
 
@@ -74,10 +74,10 @@ export function Achievements({ stats, loading }: { stats: DashboardStats | null;
   const { title, text } = headline(earned, items.length, t);
 
   return (
-    <div className="relative isolate overflow-hidden rounded-3xl border border-[#ffd23f]/30 bg-gradient-to-br from-[#12245a] via-[#0b1736] to-[#2a1c05] p-4 sm:p-7">
+    <div className="relative isolate overflow-hidden rounded-3xl border border-[#ffd23f]/30 bg-gradient-to-br from-[#12245a] via-[#150A22] to-[#2a1c05] p-4 sm:p-7">
       {/* warm glow + sparkles */}
       <div
-        className="absolute inset-0 -z-10 bg-[radial-gradient(520px_240px_at_90%_0%,rgba(255,210,63,0.22)_0%,transparent_70%),radial-gradient(420px_260px_at_0%_100%,rgba(1,101,254,0.3)_0%,transparent_70%)]"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(520px_240px_at_90%_0%,rgba(255,210,63,0.22)_0%,transparent_70%),radial-gradient(420px_260px_at_0%_100%,rgba(236,72,153,0.3)_0%,transparent_70%)]"
         aria-hidden
       />
       <Sparkles className="absolute right-5 top-5 -z-10 h-8 w-8 animate-wiggle text-[#ffd23f]/40" aria-hidden />
@@ -112,8 +112,8 @@ export function Achievements({ stats, loading }: { stats: DashboardStats | null;
                 >
                   <Icon name={item.icon} className="h-7 w-7 sm:h-9 sm:w-9" />
                   <span
-                    className={`absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#0b1736] ${
-                      done ? "bg-[#FFD23F] text-[#2a1c05]" : "bg-[#24366f] text-white/60"
+                    className={`absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#150A22] ${
+                      done ? "bg-[#FFD23F] text-[#2a1c05]" : "bg-[#3F2670] text-white/60"
                     }`}
                   >
                     {done ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Lock className="h-3 w-3" aria-hidden />}
@@ -132,7 +132,7 @@ export function Achievements({ stats, loading }: { stats: DashboardStats | null;
                 ) : (
                   <div className="mt-auto flex w-full items-center gap-2">
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
-                      <div className="h-full rounded-full bg-[#4aa0ff]" style={{ width: `${percent}%` }} />
+                      <div className="h-full rounded-full bg-[#F472B6]" style={{ width: `${percent}%` }} />
                     </div>
                     <span className="text-[11px] font-semibold tabular-nums text-white/60 sm:text-xs">
                       {Math.min(item.value, item.goal)}/{item.goal}

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ExternalLink, LogOut, Menu, Moon, Sun, X } from "lucide-react";
 import { AdminProviders } from "@/components/admin/AdminProviders";
+import { TwoFactorGate } from "@/components/admin/TwoFactorGate";
 import { Icon } from "@/components/ui/Icon";
 import { adminFetch, logout } from "@/lib/adminApi";
 import { CurrentUserProvider } from "@/lib/hooks/useCurrentUser";
@@ -112,7 +113,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <AdminProviders>
-      <div className="min-h-screen bg-bg">
+      <TwoFactorGate user={user!}>
+        <div className="min-h-screen bg-bg">
         {drawerOpen && (
           <div
             className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
@@ -131,7 +133,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Link href="/admin" className="focusable flex items-center gap-3 rounded-xl">
               <Image src="/images/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
               <span className="text-lg font-extrabold tracking-tight text-ink">
-                <span className="text-primary">UP</span>score
+                <span className="text-primary">In</span>Motion
                 <span className="ml-2 rounded-md bg-primary-tint px-1.5 py-0.5 text-xs font-bold text-primary">
                   Admin
                 </span>
@@ -224,6 +226,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <ExternalLink className="h-4 w-4" aria-hidden />
                 <span className="hidden sm:inline">Saytga o&apos;tish</span>
               </Link>
+              <span className="hidden items-center gap-1.5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 sm:inline-flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                2FA Faol
+              </span>
               <button
                 type="button"
                 onClick={toggleTheme}
@@ -240,6 +246,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </main>
         </div>
       </div>
+      </TwoFactorGate>
     </AdminProviders>
   );
 }

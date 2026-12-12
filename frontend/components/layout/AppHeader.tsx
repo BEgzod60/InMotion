@@ -83,12 +83,12 @@ function EducationPill({ active }: { active: boolean }) {
     <Link
       href="/education"
       aria-current={active ? "page" : undefined}
-      className="focusable group relative ml-1 flex shrink-0 items-center rounded-full bg-gradient-to-r from-[#7C5CFF] via-[#0165FE] to-[#38BDF8] p-[1.5px] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_22px_rgb(1_101_254/0.45)]"
+      className="focusable group relative ml-1 flex shrink-0 items-center rounded-full bg-gradient-to-r from-[#7C5CFF] via-[#EC4899] to-[#D8B4FE] p-[1.5px] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_22px_rgb(236_72_153/0.45)]"
     >
       <span className={`relative flex items-center gap-2 overflow-hidden rounded-full px-4 py-2 text-[15px] font-semibold ${active ? "bg-primary-tint text-primary" : "bg-bg text-ink"}`}>
-        <GraduationCap className="h-4 w-4 text-[#5B6CFF]" aria-hidden />
+        <GraduationCap className="h-4 w-4 text-[#A855F7]" aria-hidden />
         <span className="whitespace-nowrap"><span className="2xl:hidden">{t("edu.hd.short")}</span><span className="hidden 2xl:inline">{t("edu.hd.long")}</span></span>
-        <span aria-hidden className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#0165FE]/20 to-transparent opacity-0 group-hover:animate-[edu-sheen_0.9s_ease] group-hover:opacity-100" />
+        <span aria-hidden className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#EC4899]/20 to-transparent opacity-0 group-hover:animate-[edu-sheen_0.9s_ease] group-hover:opacity-100" />
       </span>
       <span className="absolute -right-2.5 -top-3 rounded-full bg-[#FF4D6D] px-1.5 py-[1px] text-[9px] font-extrabold uppercase tracking-wide text-white shadow">{t("edu.pr.new")}</span>
     </Link>
@@ -361,10 +361,10 @@ export function AppHeader({
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-[1500px] items-center gap-4 px-4 sm:px-6 lg:h-[88px] lg:gap-4 xl:gap-6 2xl:gap-10">
         <div className="flex shrink-0 items-center xl:mr-4 2xl:mr-8 xl:flex-1 xl:basis-0">
-          <Link href="/app" className="focusable flex shrink-0 items-center gap-2 rounded-xl" aria-label="UPscore">
+          <Link href="/app" className="focusable flex shrink-0 items-center gap-2 rounded-xl" aria-label="InMotion">
             <Image src="/images/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" priority />
             <span className="text-xl font-extrabold tracking-tight text-ink">
-              <span className="text-primary">UP</span>score
+              <span className="text-primary">In</span>Motion
             </span>
           </Link>
         </div>
@@ -575,7 +575,7 @@ export function AppHeader({
           <Link
             href="/education"
             onClick={() => setMobileOpen(false)}
-            className="focusable group relative mb-3 flex items-center gap-3.5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#241670] via-[#2B3FD0] to-[#0165FE] p-4 text-white shadow-lg"
+            className="focusable group relative mb-3 flex items-center gap-3.5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#3B0764] via-[#9333EA] to-[#EC4899] p-4 text-white shadow-lg"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20"><GraduationCap className="h-6 w-6" aria-hidden /></span>
             <span className="min-w-0">

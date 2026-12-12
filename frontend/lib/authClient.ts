@@ -7,7 +7,7 @@
  * echoed back in a header so a cross-origin page cannot forge a write.
  */
 
-const CSRF_COOKIE = "upscore_csrf";
+const CSRF_COOKIE = "inmotion_csrf";
 const CSRF_HEADER = "X-CSRF-Token";
 
 export class ApiError extends Error {

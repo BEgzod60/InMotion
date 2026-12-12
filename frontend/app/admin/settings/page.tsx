@@ -94,6 +94,24 @@ export default function AdminSettingsPage() {
           </div>
         </form>
       )}
+
+      <div className="card mt-6 max-w-2xl p-7">
+        <h3 className="text-base font-bold text-ink">Xavfsizlik: Google Authenticator (2FA)</h3>
+        <p className="mt-1 text-sm text-muted">
+          Admin panelga kirishda ikki bosqichli autentifikatsiya (Google Authenticator) majburiy ravishda faollashtirilgan.
+        </p>
+        <div className="mt-4 flex items-center justify-between rounded-xl border border-line bg-bg p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
+              <span className="h-3 w-3 rounded-full bg-emerald-500 animate-pulse" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-ink">2FA Himoyasi Faol</p>
+              <p className="text-xs text-muted">Google Authenticator orqali xavfsiz himoyalangan</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </AdminPage>
   );
 }

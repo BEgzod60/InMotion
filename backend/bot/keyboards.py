@@ -21,5 +21,5 @@ def open_app_kb(webapp_url: str) -> InlineKeyboardMarkup | None:
     if not webapp_url:
         return None
     return InlineKeyboardMarkup(
-        inline_keyboard=[[InlineKeyboardButton(text="🚀 UPscore'ni ochish", web_app=WebAppInfo(url=webapp_url))]]
+        inline_keyboard=[[InlineKeyboardButton(text="🚀 InMotion'ni ochish", web_app=WebAppInfo(url=webapp_url))]]
     )

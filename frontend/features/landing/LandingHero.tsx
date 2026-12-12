@@ -66,7 +66,7 @@ export function LandingHero({
           on the left, where the text sits, and thins out towards 75%/30% so
           the photograph still shows through on the right. */}
       <div
-        className="absolute inset-0 -z-10 bg-[radial-gradient(1200px_600px_at_75%_30%,rgba(21,101,232,0.45)_0%,rgba(10,53,127,0.82)_45%,rgba(3,27,83,0.95)_100%)]"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(1200px_600px_at_75%_30%,rgba(168,85,247,0.45)_0%,rgba(76,29,149,0.82)_45%,rgba(46,16,101,0.95)_100%)]"
         aria-hidden
       />
 
@@ -85,7 +85,7 @@ export function LandingHero({
             <br />
             <RotatingWord
               words={SUBJECTS.map(tx)}
-              className="my-1.5 -rotate-1 rounded-2xl bg-gradient-to-r from-[#0165FE] to-[#6D4AEC] px-4 py-0.5 text-white shadow-[0_10px_34px_-8px_rgba(1,101,254,0.9)] ring-1 ring-white/30"
+              className="my-1.5 -rotate-1 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#6D4AEC] px-4 py-0.5 text-white shadow-[0_10px_34px_-8px_rgba(236,72,153,0.9)] ring-1 ring-white/30"
             />
             <br />
             {t("land.h1b")}

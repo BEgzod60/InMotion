@@ -19,7 +19,7 @@ Batafsil: `DEPLOY.md`, `PHASE-E-SECURITY.md`, `LOAD-TEST.md`, `LEGAL-PRIVACY.md`
 | ⬜ | `JWT_SECRET` | ≥32 belgi, tasodifiy: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | ⬜ | `COOKIE_SECURE=true` | prod'da majburiy |
 | ⬜ | `POSTGRES_PASSWORD` | kuchli, faqat harf/raqam/-_ |
-| ⬜ | `UPSCORE_DOMAIN`, `FRONTEND_ORIGIN` (https), `TELEGRAM_WEBAPP_URL` (https) | haqiqiy domen |
+| ⬜ | `INMOTION_DOMAIN`, `FRONTEND_ORIGIN` (https), `TELEGRAM_WEBAPP_URL` (https) | haqiqiy domen |
 | ⬜ | `ADMIN_EMAILS` | faqat sizning tasdiqlangan Google email'ingiz |
 | ⬜ | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` | ota-ona Telegram xabarlari va bot uchun |
 | ⬜ | `GOOGLE_CLIENT_ID/SECRET`, `GOOGLE_REDIRECT_URI` | Google Console'dagi bilan bir xil |
@@ -40,7 +40,7 @@ Batafsil: `DEPLOY.md`, `PHASE-E-SECURITY.md`, `LOAD-TEST.md`, `LEGAL-PRIVACY.md`
 | ✅ | `alembic upgrade head` `api` ishga tushganda avtomatik bajariladi; birinchi ishga tushirishda logini kuzating | |
 | ⬜ | **Zaxira**: `scripts/backup.sh` ni cron'ga qo'ying va **tiklashni** sinab ko'ring | tiklanmagan zaxira zaxira emas |
 | ⬜ | Monitoring: `/api/health` uptime tekshiruvi, nginx/api loglari, disk (media + pgdata) | |
-| ⚠️ | Media (`/api/media`) `upscore_media` volume'ida (qayta yaratishda saqlanadi), lekin `backup.sh` uni qamrab olishini tekshiring | zaxiraga media'ni qo'shing |
+| ⚠️ | Media (`/api/media`) `inmotion_media` volume'ida (qayta yaratishda saqlanadi), lekin `backup.sh` uni qamrab olishini tekshiring | zaxiraga media'ni qo'shing |
 | ⬜ | `git` branch: `feature/ecosystem-v2` → review → `main` | |
 
 ## Birinchi deploy'dan keyin tekshiring

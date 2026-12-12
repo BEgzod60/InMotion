@@ -1,4 +1,4 @@
-"""UPscore Education: independent study centers.
+"""InMotion Education: independent study centers.
 
 Every center-scoped row carries `center_id`, and every query in
 `app.services.education` filters on it — that is the isolation boundary.

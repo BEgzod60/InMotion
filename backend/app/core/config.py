@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     # SQLite by default so the API runs with zero extra setup;
     # point DATABASE_URL at Postgres (asyncpg) for staging/prod.
-    database_url: str = "sqlite+aiosqlite:///./upscore.db"
+    database_url: str = "sqlite+aiosqlite:///./inmotion.db"
     redis_url: str = "redis://localhost:6379/0"
 
     jwt_secret: str = "change-me"

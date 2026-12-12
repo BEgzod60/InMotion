@@ -44,7 +44,7 @@ settings = get_settings()
 
 # Short-lived cookie holding the PKCE verifier and CSRF state between the
 # redirect out to Google and the callback back.
-OAUTH_STATE_COOKIE = "upscore_oauth"
+OAUTH_STATE_COOKIE = "inmotion_oauth"
 OAUTH_STATE_MAX_AGE = 600
 
 REFRESH_COOKIE_PATH = "/api/v1/auth"
@@ -181,14 +181,14 @@ async def google_callback(
     code: Optional[str] = Query(None),
     state: Optional[str] = Query(None),
     error: Optional[str] = Query(None),
-    upscore_oauth: Optional[str] = Cookie(default=None),
+    inmotion_oauth: Optional[str] = Cookie(default=None),
 ) -> RedirectResponse:
     if error:
         return _error_redirect("google_denied", request)
-    if not code or not state or not upscore_oauth:
+    if not code or not state or not inmotion_oauth:
         return _error_redirect("invalid_state", request)
 
-    expected_state, _, rest = upscore_oauth.partition(":")
+    expected_state, _, rest = inmotion_oauth.partition(":")
     verifier, _, next_path = rest.partition(":")
     if not secrets.compare_digest(expected_state, state) or not verifier:
         return _error_redirect("invalid_state", request)
@@ -335,7 +335,7 @@ async def refresh_access_token(
     db: DbSession,
     response: Response,
     request: Request,
-    upscore_refresh: Optional[str] = Cookie(default=None),
+    inmotion_refresh: Optional[str] = Cookie(default=None),
 ) -> TokenOut:
     """Silent re-auth for long sessions — a 134-minute mock outlives a
     15-minute access token several times over."""
@@ -348,10 +348,10 @@ async def refresh_access_token(
         _clear_auth_cookies(rejection)
         return rejection
 
-    if not upscore_refresh:
+    if not inmotion_refresh:
         return _rejected("Sessiya topilmadi")  # type: ignore[return-value]
 
-    rotated = await sessions.rotate_session(db, upscore_refresh)
+    rotated = await sessions.rotate_session(db, inmotion_refresh)
     if rotated is None:
         return _rejected("Sessiya muddati tugagan")  # type: ignore[return-value]
 
@@ -369,10 +369,10 @@ async def refresh_access_token(
 async def logout(
     db: DbSession,
     response: Response,
-    upscore_refresh: Optional[str] = Cookie(default=None),
+    inmotion_refresh: Optional[str] = Cookie(default=None),
 ) -> None:
-    if upscore_refresh:
-        await sessions.revoke_session(db, upscore_refresh)
+    if inmotion_refresh:
+        await sessions.revoke_session(db, inmotion_refresh)
     _clear_auth_cookies(response)
 
 

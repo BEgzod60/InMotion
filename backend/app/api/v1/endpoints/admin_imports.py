@@ -30,8 +30,13 @@ async def upload_import(
     module_id: Optional[str] = Form(None),
     file: UploadFile = File(...),  # noqa: B008 — required FastAPI pattern for upload params
 ) -> QuestionImportDetailOut:
-    if not file.filename or not file.filename.lower().endswith((".docx", ".pdf")):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Faqat .docx yoki .pdf fayl qabul qilinadi")
+    if not file.filename or not file.filename.lower().endswith(
+        (".docx", ".pdf", ".txt", ".md", ".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".heic", ".heif")
+    ):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Qabul qilinadigan formatlar: PDF, Word, TXT, rasm (JPG, PNG, WebP, GIF, BMP)"
+        )
 
     test = await db.get(Test, test_id)
     if test is None:

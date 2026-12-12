@@ -22,7 +22,7 @@ from app.core.config import get_settings
 from bot.handlers import router
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout)
-logger = logging.getLogger("upscore.bot")
+logger = logging.getLogger("inmotion.bot")
 
 
 async def main() -> None:
@@ -40,12 +40,12 @@ async def main() -> None:
     if settings.telegram_webapp_url:
         # The blue button next to the message field opens the Mini App.
         await bot.set_chat_menu_button(
-            menu_button=MenuButtonWebApp(text="UPscore", web_app=WebAppInfo(url=settings.telegram_webapp_url))
+            menu_button=MenuButtonWebApp(text="InMotion", web_app=WebAppInfo(url=settings.telegram_webapp_url))
         )
 
     # What a person sees BEFORE pressing "Start": description, short bio, commands.
     await bot.set_my_description(
-        "UPscore — SAT, IELTS va Milliy sertifikat imtihonlariga tayyorlanish platformasi.\n\n"
+        "InMotion — SAT, IELTS va Milliy sertifikat imtihonlariga tayyorlanish platformasi.\n\n"
         "🎯 Haqiqiy formatdagi mock testlar\n📊 Batafsil tahlil\n🏆 Ball va yutuqlar\n\n"
         "Boshlash uchun «Start» tugmasini bosing."
     )
@@ -59,7 +59,7 @@ async def main() -> None:
     )
 
     await bot.delete_webhook(drop_pending_updates=False)
-    logger.info("UPscore bot polling boshlandi")
+    logger.info("InMotion bot polling boshlandi")
     await dp.start_polling(bot)
 
 

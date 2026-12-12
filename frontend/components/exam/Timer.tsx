@@ -95,8 +95,8 @@ export function TimerCard({
           <svg viewBox="0 0 88 88" className="h-full w-full -rotate-90">
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor={warn ? "#fb7185" : "#8DCFF8"} />
-                <stop offset="100%" stopColor={warn ? "#ef4444" : "#0165FE"} />
+                <stop offset="0%" stopColor={warn ? "#fb7185" : "#D8B4FE"} />
+                <stop offset="100%" stopColor={warn ? "#ef4444" : "#EC4899"} />
               </linearGradient>
             </defs>
             {/* 60 minute ticks */}

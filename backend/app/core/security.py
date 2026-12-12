@@ -9,14 +9,17 @@ from app.core.config import get_settings
 
 settings = get_settings()
 
-REFRESH_COOKIE_NAME = "upscore_refresh"
+REFRESH_COOKIE_NAME = "inmotion_refresh"
 # The access token also rides in an HttpOnly cookie so the browser never
 # has to keep it in JavaScript-reachable storage. The Bearer header is
 # still accepted (the Telegram mini app and the API tests use it).
-ACCESS_COOKIE_NAME = "upscore_session"
+ACCESS_COOKIE_NAME = "inmotion_session"
 # Readable by JS on purpose: the double-submit half of the CSRF defence.
-CSRF_COOKIE_NAME = "upscore_csrf"
+CSRF_COOKIE_NAME = "inmotion_csrf"
 CSRF_HEADER_NAME = "X-CSRF-Token"
+
+ADMIN_2FA_COOKIE_NAME = "inmotion_admin_2fa"
+ADMIN_2FA_EXPIRE_HOURS = 12
 
 
 def create_access_token(subject: str, expires_minutes: Optional[int] = None) -> str:
@@ -49,3 +52,19 @@ def hash_refresh_token(token: str) -> str:
 
 def generate_csrf_token() -> str:
     return secrets.token_urlsafe(32)
+
+
+def create_admin_2fa_token(user_id: str, expires_hours: int = ADMIN_2FA_EXPIRE_HOURS) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(hours=expires_hours)
+    payload = {"sub": user_id, "type": "admin_2fa", "exp": expire}
+    return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
+
+
+def decode_admin_2fa_token(token: str) -> Optional[str]:
+    try:
+        payload = jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
+        if payload.get("type") != "admin_2fa":
+            return None
+        return payload.get("sub")
+    except JWTError:
+        return None

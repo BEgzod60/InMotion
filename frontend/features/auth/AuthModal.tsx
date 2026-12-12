@@ -250,7 +250,7 @@ export function AuthModal({
 
         <Image
           src="/images/logo.png"
-          alt="UPscore"
+          alt="InMotion"
           width={160}
           height={160}
           priority

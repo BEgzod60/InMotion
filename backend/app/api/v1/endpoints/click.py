@@ -17,7 +17,7 @@ from app.core.config import get_settings
 from app.models.payment import Payment
 from app.services import payments as svc
 
-logger = logging.getLogger("upscore.click")
+logger = logging.getLogger("inmotion.click")
 router = APIRouter(prefix="/payments/click", tags=["payments"])
 
 OK = (0, "Success")

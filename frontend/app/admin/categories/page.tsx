@@ -215,7 +215,7 @@ export default function AdminCategoriesPage() {
                     type="checkbox"
                     checked={category.is_active}
                     onChange={(e) => patch(category, { is_active: e.target.checked })}
-                    className="h-4 w-4 accent-[#0165FE]"
+                    className="h-4 w-4 accent-[#EC4899]"
                   />
                   Faol
                 </label>
@@ -224,7 +224,7 @@ export default function AdminCategoriesPage() {
                     type="checkbox"
                     checked={category.show_in_nav}
                     onChange={(e) => patch(category, { show_in_nav: e.target.checked })}
-                    className="h-4 w-4 accent-[#0165FE]"
+                    className="h-4 w-4 accent-[#EC4899]"
                   />
                   Menyuda
                 </label>

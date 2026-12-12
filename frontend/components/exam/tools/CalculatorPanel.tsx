@@ -52,7 +52,7 @@ export function CalculatorPanel({
   initialHeight?: number;
   resizable?: boolean;
   open?: boolean;
-  /** "navy" matches the UPscore calculator; "light" is the plain tool window. */
+  /** "navy" matches the InMotion calculator; "light" is the plain tool window. */
   variant?: "light" | "navy";
 }) {
   const isDesktop = useIsDesktop();
@@ -110,11 +110,11 @@ export function CalculatorPanel({
 
   const navy = variant === "navy";
   const shell = navy
-    ? "border-[#2a3f7a] bg-[#0b1736] text-white"
+    ? "border-[#4C1D95] bg-[#150A22] text-white"
     : "border-gray-300 bg-white text-gray-900";
-  const bar = navy ? "border-[#2a3f7a] bg-[#071130]" : "border-gray-200 bg-gray-50";
+  const bar = navy ? "border-[#4C1D95] bg-[#100618]" : "border-gray-200 bg-gray-50";
   const iconBtn = navy
-    ? "text-[#9fb3e8] hover:bg-white/10 hover:text-white"
+    ? "text-[#D8B4FE] hover:bg-white/10 hover:text-white"
     : "text-gray-500 hover:bg-gray-200 hover:text-gray-900";
 
   const controls = (

@@ -1,6 +1,6 @@
 """Creates a few DEMO students with reviews, for local development only.
 
-The users are fake: their e-mails end in `@demo.upscore.invalid`, which is
+The users are fake: their e-mails end in `@demo.inmotion.invalid`, which is
 how `--remove` finds them again. They have no sessions, so they never count
 as active students in the landing-page statistics. Never run this against
 production. Re-running is safe — existing demo users are left alone.
@@ -19,7 +19,7 @@ from app.core.database import AsyncSessionLocal
 from app.models.review import Review
 from app.models.user import User
 
-DEMO_DOMAIN = "@demo.upscore.invalid"
+DEMO_DOMAIN = "@demo.inmotion.invalid"
 
 # email local part, name, exam label, rating, text
 DEMOS = [

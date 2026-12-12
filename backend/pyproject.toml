@@ -1,7 +1,7 @@
 [project]
-name = "upscore-backend"
+name = "inmotion-backend"
 version = "0.1.0"
-description = "UPscore — SAT mock test platformasi backend (REST API, auth, test logikasi, ball tizimi)"
+description = "InMotion — SAT mock test platformasi backend (REST API, auth, test logikasi, ball tizimi)"
 requires-python = ">=3.9"
 dependencies = [
     "fastapi>=0.115.0",

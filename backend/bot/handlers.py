@@ -23,7 +23,7 @@ from app.services.accounts import clean_person_name, get_or_create_user, save_na
 from app.core.config import get_settings
 from bot.keyboards import open_app_kb, remove_kb, share_contact_kb
 
-router = Router(name="upscore")
+router = Router(name="inmotion")
 
 
 class Registration(StatesGroup):
@@ -38,7 +38,7 @@ class Registration(StatesGroup):
 
 
 WELCOME_NEW = (
-    "👋 <b>UPscore'ga xush kelibsiz!</b>\n\n"
+    "👋 <b>InMotion'ga xush kelibsiz!</b>\n\n"
     "SAT, IELTS, Milliy sertifikat va boshqa imtihonlarga <b>bitta joyda</b> tayyorlaning:\n\n"
     "🎯 Haqiqiy imtihon formatidagi mock testlar\n"
     "📊 Har bir savol bo'yicha batafsil tahlil\n"
@@ -102,7 +102,7 @@ async def _finish_sign_in(message: Message, state: FSMContext, user_name: str | 
 
     await message.answer(
         "✅ <b>Tayyor!</b> Ma'lumotlaringiz saqlandi.\n\n"
-        "Endi UPscore ilovasida birinchi mock testingizni boshlashingiz mumkin. Omad! 🍀",
+        "Endi InMotion ilovasida birinchi mock testingizni boshlashingiz mumkin. Omad! 🍀",
         reply_markup=remove_kb,
     )
     app_kb = open_app_kb(get_settings().telegram_webapp_url)
@@ -169,7 +169,7 @@ async def start_handler(message: Message, command: CommandObject, state: FSMCont
             linked = await _consume_link_token(db, payload.removeprefix("link_"), profile)
             if linked:
                 await message.answer(
-                    "✅ Telegram akkauntingiz muvaffaqiyatli bog'landi. UPscore'dagi "
+                    "✅ Telegram akkauntingiz muvaffaqiyatli bog'landi. InMotion'dagi "
                     "natijalaringiz va eslatmalar endi shu yerga keladi."
                 )
                 return
@@ -267,7 +267,7 @@ async def app_handler(message: Message) -> None:
     if app_kb is None:
         await message.answer("Mini App manzili hali sozlanmagan.")
         return
-    await message.answer("UPscore ilovasi 👇", reply_markup=app_kb)
+    await message.answer("InMotion ilovasi 👇", reply_markup=app_kb)
 
 
 @router.message(Command("parent_off"))
@@ -278,15 +278,15 @@ async def parent_off_handler(message: Message) -> None:
     async with AsyncSessionLocal() as db:
         done = await opt_out_by_chat(db, str(message.from_user.id))
     await message.answer(
-        "✅ Ota-ona xabarlari o'chirildi. Qayta yoqish: UPscore → Ota-ona kabineti → Sozlamalar."
-        if done else "Bu Telegram UPscore akkauntiga ulanmagan."
+        "✅ Ota-ona xabarlari o'chirildi. Qayta yoqish: InMotion → Ota-ona kabineti → Sozlamalar."
+        if done else "Bu Telegram InMotion akkauntiga ulanmagan."
     )
 
 
 @router.message(Command("help"))
 async def help_handler(message: Message) -> None:
     await message.answer(
-        "UPscore bot buyruqlari:\n"
+        "InMotion bot buyruqlari:\n"
         "/start — ro'yxatdan o'tish\n"
         "/app — Mini App'ni ochish\n"
         "/parent_off — ota-ona xabarlarini o'chirish\n"
