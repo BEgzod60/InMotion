@@ -5,7 +5,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/app" className="focusable flex items-center gap-2.5 rounded-xl" aria-label="InMotion">
       <Image
-        src="/images/logo.png"
+        src="/images/m-logo.png"
         alt=""
         width={36}
         height={36}

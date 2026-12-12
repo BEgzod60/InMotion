@@ -30,7 +30,7 @@ export function SiteHeader({ onSignIn }: { onSignIn: () => void }) {
         <div className="flex flex-1 items-center">
           <Link href="/" className="focusable flex shrink-0 items-center gap-2 rounded-xl">
             <Image
-              src="/images/logo.png"
+              src="/images/m-logo.png"
               alt=""
               width={36}
               height={36}

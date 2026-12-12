@@ -362,7 +362,7 @@ export function AppHeader({
       <div className="mx-auto flex h-14 max-w-[1500px] items-center gap-4 px-4 sm:px-6 lg:h-[88px] lg:gap-4 xl:gap-6 2xl:gap-10">
         <div className="flex shrink-0 items-center xl:mr-4 2xl:mr-8 xl:flex-1 xl:basis-0">
           <Link href="/app" className="focusable flex shrink-0 items-center gap-2 rounded-xl" aria-label="InMotion">
-            <Image src="/images/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" priority />
+            <Image src="/images/m-logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" priority />
             <span className="text-xl font-extrabold tracking-tight text-ink">
               <span className="text-primary">In</span>Motion
             </span>

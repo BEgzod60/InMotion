@@ -249,7 +249,7 @@ export function AuthModal({
         </button>
 
         <Image
-          src="/images/logo.png"
+          src="/images/m-logo.png"
           alt="InMotion"
           width={160}
           height={160}
