@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/logo-u.png", type: "image/png" },
+      { url: "/m-logo.png", type: "image/png", sizes: "512x489" },
       { url: "/icon.png", type: "image/png", sizes: "192x192" },
     ],
     shortcut: "/favicon.ico",
@@ -64,9 +64,9 @@ export const metadata: Metadata = {
     siteName: "InMotion",
     images: [
       {
-        url: "/logo-u.png",
-        width: 106,
-        height: 85,
+        url: "/m-logo.png",
+        width: 512,
+        height: 489,
         alt: "InMotion Logo",
       },
     ],
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
     title: "InMotion — Imtihonlarga tayyorgarlik",
     description:
       "SAT, IELTS, Milliy sertifikat, DTM va boshqa imtihonlarga onlayn tayyorlaning. Real testlar, mock imtihonlar, batafsil tahlil va natijalar.",
-    images: ["/logo-u.png"],
+    images: ["/m-logo.png"],
   },
 };
 
@@ -106,7 +106,7 @@ const jsonLd = {
       "@id": "https://inmotion.uz/#organization",
       "name": "InMotion",
       "url": "https://inmotion.uz",
-      "logo": "https://inmotion.uz/logo-u.png",
+      "logo": "https://inmotion.uz/m-logo.png",
       "description":
         "SAT, IELTS, Milliy sertifikat va boshqa imtihonlarga onlayn tayyorgarlik platformasi",
       "sameAs": ["https://t.me/inmotion_uz"],
