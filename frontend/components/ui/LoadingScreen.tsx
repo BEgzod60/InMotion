@@ -34,7 +34,7 @@ export function LoadingScreen({
         <div className="absolute inset-x-4 top-4 h-32 rounded-full bg-primary/20 blur-3xl" aria-hidden />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/u-mascot.png"
+          src="/images/yugurish.png"
           alt=""
           width={420}
           height={378}

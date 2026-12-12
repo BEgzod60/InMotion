@@ -3,6 +3,7 @@ import Script from "next/script";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
+import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://inmotion.uz"),
@@ -134,7 +135,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen bg-bg text-base text-ink antialiased">
         <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          {children}
+          {/* Floating help assistant: on every page, in every account state. */}
+          <AssistantWidget />
+        </LanguageProvider>
       </body>
     </html>
   );

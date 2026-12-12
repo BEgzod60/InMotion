@@ -73,7 +73,7 @@ function GreetingMascot({ inline = false }: { inline?: boolean }) {
         <div className="relative animate-mascot-dance origin-bottom">
           <div className="absolute inset-x-4 bottom-2 h-1/2 rounded-full bg-sky/30 blur-3xl" />
           <Image
-            src="/images/salom-mascot.png"
+            src="/images/salom-m-logo.png"
             alt=""
             width={560}
             height={516}

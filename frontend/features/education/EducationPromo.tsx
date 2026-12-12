@@ -66,7 +66,7 @@ function DetailsDialog({ centers, onClose }: { centers: { id: string; name: stri
             <h2 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{t("edu.pr.heroTitle")}</h2>
             <p className="mt-2 text-sm text-white/80">{t("edu.pr.heroText")}</p>
           </div>
-          <Image src="/images/salom-mascot.png" alt="" aria-hidden width={560} height={520} className="animate-float absolute bottom-0 right-4 hidden h-auto w-[170px] drop-shadow-xl sm:block" />
+          <Image src="/images/salom-m-logo.png" alt="" aria-hidden width={560} height={520} className="animate-float absolute bottom-0 right-4 hidden h-auto w-[170px] drop-shadow-xl sm:block" />
         </div>
 
         <div className="px-6 py-6 sm:px-9">
@@ -175,7 +175,7 @@ export function EducationPromo() {
         >
           {t("edu.pr.details")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
         </button>
-        <Image src="/images/salom-mascot.png" alt="" aria-hidden width={560} height={520} className="animate-float pointer-events-none absolute bottom-0 right-2 h-auto w-[78px] drop-shadow-lg sm:right-5 sm:w-[96px]" />
+        <Image src="/images/salom-m-logo.png" alt="" aria-hidden width={560} height={520} className="animate-float pointer-events-none absolute bottom-0 right-2 h-auto w-[78px] drop-shadow-lg sm:right-5 sm:w-[96px]" />
       </section>
     </Reveal>
     {/* Outside <Reveal>: its transform would turn `fixed` into "fixed to the card". */}
